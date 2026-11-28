@@ -8,25 +8,22 @@ execute:
 
 **Goal:** Save the original Stata file for Colombia, 2010 GEIH, GPWG, master V02, harmonization V09. Step 06 reads this file without another download.
 
-**On this Mac:** Mount the approved `pip` share in Finder and run the cell. It looks in `/Volumes/pip/pipsystem` and opens the saved survey. For this read-only check, no environment setting, R restart, or DLW connection is needed. If the share is mounted elsewhere, `PIP_SURVEY_ROOT` can point to its `pipsystem` folder. A normal render does not run the cell.
+**On this Mac:** Run the cell manually. It uses the SMB address in the local
+project setting and asks macOS to connect if needed. It opens the saved file in
+`pipsystem` on that share. If the connection is unavailable, it stops. A normal
+render does not run the cell.
 
 **First download only:** If the file is missing, use an R session with DLW access and `TMPDIR` set to the network survey folder **before R starts**. This keeps download staging and the cache off the Mac's local disk.
 
 ```{r save-one-survey}
 save_one_survey <- function() {
-  root <- Sys.getenv("PIP_SURVEY_ROOT")
-  if (!nzchar(root)) root <- "/Volumes/pip/pipsystem"
-  if (!dir.exists(root)) {
-    stop("Survey folder not found: ", root, ". Mount the pip share in Finder.",
-         call. = FALSE)
-  }
-  root <- normalizePath(root, mustWork = TRUE)
-  mounts <- system2("/sbin/mount", c("-t", "smbfs"), stdout = TRUE)
-  mount_paths <- sub("^.* on (.*) \\(.*$", "\\1", mounts)
-  if (!dirname(root) %in% mount_paths) {
-    stop("The survey folder is not on a mounted SMB share. Check the mount.",
-         call. = FALSE)
-  }
+  project_root <- normalizePath(
+    if (file.exists("experiments/one-survey/local-root.R")) "." else "../../..",
+    mustWork = TRUE
+  )
+  source(file.path(project_root, "experiments/one-survey/local-root.R"),
+         local = TRUE)
+  root <- read_pip_main(project_root, survey_folder = TRUE)
 
   filename <- "COL_2010_GEIH_V02_M_V09_A_GMD_GPWG.dta"
   target <- file.path(root, filename)

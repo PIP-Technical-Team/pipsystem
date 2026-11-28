@@ -1,0 +1,113 @@
+---
+title: "Step 06: Load, validate and format the Colombia 2010 survey"
+format: html
+execute:
+  eval: false
+  cache: false
+---
+
+## Select the project library
+
+Run this cell first. It selects the same library as the project installer, regardless of the editor's working directory. It does not open the survey.
+
+```{r}
+#| label: step-06-setup
+project_root <- normalizePath("~/Developer/pip/pipsystem", mustWork = TRUE)
+source(file.path(project_root, "tools/pipsys/dev-library.R"))
+project_lib <- getOption("pipsystem.dev.library")
+cat("Project:", project_root, "\nR:", R.version.string, R.version$arch,
+    "\nLibrary:", project_lib, "\n")
+for (pkg in c("pipload", "pipdata")) {
+  if (!length(find.package(pkg, lib.loc = project_lib, quiet = TRUE))) {
+    stop(pkg, " is not installed in ", project_lib,
+         ". On this Mac, select the arm64 R 4.6 interpreter.")
+  }
+  path <- getNamespaceInfo(loadNamespace(pkg), "path")
+  if (!identical(dirname(path), project_lib)) {
+    stop(pkg, " loaded from ", path, ". Restart R and run setup first.")
+  }
+  cat(pkg, ":", path, "\n")
+}
+```
+
+## Load the DLW file
+
+Run this cell interactively. It uses the configured SMB address and asks macOS
+to connect if needed. It opens the saved COL 2010 GEIH GPWG Stata file into
+`col_2010`. It does not contact DLW, format the survey, or save a copy. A normal
+render shows the code only.
+
+```{r}
+#| label: load-col-2010
+source(file.path(project_root, "experiments/one-survey/local-root.R"))
+survey_folder <- read_pip_main(project_root, survey_folder = TRUE)
+survey_file <- file.path(survey_folder, "COL_2010_GEIH_V02_M_V09_A_GMD_GPWG.dta")
+if (!file.exists(survey_file)) stop("The saved COL 2010 file is unavailable.")
+
+col_2010 <- pipload::read_by_format(survey_file)
+stopifnot(data.table::is.data.table(col_2010), nrow(col_2010) > 0L)
+cat(basename(survey_file), ":", nrow(col_2010), "rows,", ncol(col_2010), "columns\n")
+```
+
+## Validate and format in memory
+
+Run this cell after loading the file. `pipdata` checks the GPWG input before formatting weights and converting annual welfare to local currency per day. Formatting starts from a copy, so rerunning the cell does not convert twice.
+
+```{r}
+#| label: validate-format-col-2010
+survey_id <- tools::file_path_sans_ext(basename(survey_file))
+formatted_col_2010 <- NULL
+report <- pipdata::dlw_validation_engine(col_2010, survey_id, "gpwg")
+stopifnot(nrow(report) > 0L, all(report$table_name == survey_id),
+          all(report$type %in% c("success", "warning", "error")))
+print(table(report$type))
+stopifnot(!any(report$type == "error"),
+          all(c("hhid", "pid", "weight", "welfare") %in% names(col_2010)))
+
+formatted_col_2010 <- local({
+  result <- pipdata:::format_wgt(data.table::copy(col_2010))
+  result <- pipdata:::format_wlf(result)
+  stopifnot(identical(result$hhid, col_2010$hhid),
+            identical(result$pid, col_2010$pid),
+            identical(result$weight, as.double(col_2010$weight)),
+            identical(result$welfare, as.double(col_2010$welfare) / 365))
+  result
+})
+cat("PASS: daily welfare and person weights checked for every observation.\n")
+```
+
+This check does not validate a full clean artifact or save survey outputs.
+
+## Full validation status
+
+Step 06 resolves the pipeline folder from the SMB address in `.pip-local-root`.
+`pipfun` uses that folder as `main_dir` and builds the auxiliary path by adding
+`aux_repository/aux_data` and the release name. This check can connect to the
+share but does not set up the release or register any storage.
+
+```{r}
+#| label: check-aux-path
+local({
+  source(file.path(project_root, "experiments/one-survey/local-root.R"),
+         local = TRUE)
+  main_dir <- read_pip_main(project_root)
+  aux_base <- file.path(main_dir, "aux_repository", "aux_data")
+  aux_dir <- file.path(aux_base, "20260401_TEST")
+  if (!dir.exists(aux_dir) || file.access(aux_dir, 4L) != 0L) {
+    rlang::abort(paste("Configured auxiliary folder is unavailable:", aux_dir))
+  }
+  options(pipfun.main_dir = main_dir)
+  cat("Auxiliary base:", aux_base, "\nRelease folder:", aux_dir, "\n")
+})
+```
+
+**20260401_TEST version check: FAIL (2026-11-27).** The six table folders exist
+at the configured path. The catalog listed six current versions whose exact
+saved files were not found there. Six other retained
+versions in the same release opened, but their content fingerprints did not
+match the saved records in this Mac environment. The reason for the mismatch
+is not confirmed. No alternatives were selected for use in Step 06, and the
+shared catalog was not changed.
+
+**Full clean validation, clean metadata, and saved-version readback: NOT RUN.**
+See the [auxiliary input check](../../../.cg-docs/orchestration/outputs/pipsystem/m2-step06-format-validate/20261127T204341Z-aux-readback/handoff.md).

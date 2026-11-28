@@ -29,9 +29,17 @@ Evidence links open files in the current checkout. Use the cited Git revisions t
 
 # Real-data setup: COL 2010 GEIH (GPWG)
 
-Run this cell manually; the isolated synthetic render skips it. It configures only this R session and checks directory existence, not data-read or write permission. It does not load pipeline packages or initialize a release, aliases or storage. All real-survey stages remain **NOT RUN** by this cell.
+Run this cell manually; the isolated synthetic render skips it. It configures
+this R session and checks directory existence, not data-read or write permission.
+On the Mac it may connect to the configured share. It does not load pipeline
+packages or initialize a release, aliases or storage. All real-survey stages
+remain **NOT RUN** by this cell.
 
-Shared steps use `.pip-local-root` at the checkout root: one line with the internal pipeline directory's UNC path. Git ignores it. Local checks and the synthetic render do not need this file or access to the share.
+Shared steps use `.pip-local-root` at the checkout root: one line with the full
+pipeline directory for this machine (a UNC path on Windows or the full SMB
+address on the Mac). The Mac helper asks macOS to connect if needed and resolves
+the resulting filesystem path for the packages. Git ignores this setting.
+Local checks and the synthetic render do not need it or access to the share.
 
 ```{r real-data-setup}
 #| eval: false
