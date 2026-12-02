@@ -1,8 +1,12 @@
 name: M2 Step 07 documentation
 
 on:
+  # Also run on the delivery branch while this first workflow is absent from main.
+  push:
+    branches: [docs/m2-step07-mac]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/m2-step07-docs.yml'
       - 'tools/check_step07_docs.py'
