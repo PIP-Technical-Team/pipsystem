@@ -1,0 +1,29 @@
+name: M2 Step 07 documentation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/m2-step07-docs.yml'
+      - 'tools/check_step07_docs.py'
+      - 'experiments/m2/**'
+      - 'experiments/pip-pipeline.qmd'
+      - '.cg-docs/plans/2026-10-10-m2-walking-skeleton.md'
+
+permissions:
+  contents: read
+
+jobs:
+  check-docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install Pandoc
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pandoc
+      - name: Convert documents and check local links
+        run: python3 -B tools/check_step07_docs.py
