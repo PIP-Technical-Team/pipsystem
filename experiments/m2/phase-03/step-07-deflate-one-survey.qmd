@@ -1,0 +1,35 @@
+---
+title: "M2 · Phase 3 · Step 07: Deflate one survey"
+format: html
+execute:
+  eval: false
+  cache: false
+---
+
+## Workflow
+
+For one survey, reopen the validated input, clean it with `pipdata`, and
+deflate it using the recorded input versions. Keep local-currency welfare
+and row identity. Save through `stamp` and reopen the same saved version.
+See [Step 07 in the M2 plan](../../../.cg-docs/plans/2026-10-10-m2-walking-skeleton.md#7-deflate-with-exact-input-and-weight-dependencies)
+for the full contract.
+
+## Mac verification
+
+- **One real survey, 2021 price basis: PASS.** The isolated run reused the
+  exact file already acquired in Step 05. It validated and cleaned the survey,
+  saved deflated welfare, and reopened the exact result in a fresh R process.
+  Deflation did not change the cleaned weights.
+- **Four-row synthetic `20260401_TEST` run: PASS.** All 24 checks passed.
+  The result had price-year columns for 2005, 2011, 2017 and 2021, preserved
+  local-currency welfare, row order and weights, and reopened successfully
+  from the versioned store. The input record identifies the verified copies
+  of clean data, metadata and PFW used in the calculation.
+- **Additional Mac tests: PASS.** The combined run verified an added price
+  year and adjusted weights. None of its 27 invalid cases saved a result.
+  The native Windows junction test was not run; the Mac symbolic-link test
+  passed.
+
+The real run covered only 2021. A full real Step 06 metadata refresh, direct
+use of the producer files without verified copies, and a shared release run
+were not tested. Local verification does not close the shared-code checks.
