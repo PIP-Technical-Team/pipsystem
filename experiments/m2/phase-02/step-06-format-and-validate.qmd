@@ -111,3 +111,5 @@ shared catalog was not changed.
 
 **Full clean validation, clean metadata, and saved-version readback: NOT RUN.**
 See the [auxiliary input check](../../../.cg-docs/orchestration/outputs/pipsystem/m2-step06-format-validate/20261127T204341Z-aux-readback/handoff.md).
+
+The separate [Step 07 Mac run](../phase-03/step-07-deflate-one-survey.qmd) passed the clean-data check and reopened the 2021 deflated result. It did not save a separate clean and metadata pair or change the shared release.

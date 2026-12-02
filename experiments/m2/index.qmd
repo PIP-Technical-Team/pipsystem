@@ -31,4 +31,8 @@ is unavailable, stop and report it. Do not try another location.
 For later evidence, see the [October 30 fixture follow-up](../../.cg-docs/orchestration/outputs/pipsystem/m2-phase2-followup/20261030T163059Z-orchestrator/handoff.md)
 and the [November 25 Step 05 handoff](../../.cg-docs/orchestration/outputs/pipsystem/m2-network-survey/20261125T211550Z-mac/handoff.md).
 
+## Phase 3: Deflate one survey
+
+- [Step 07: Deflate one survey](phase-03/step-07-deflate-one-survey.qmd). The Mac run uses only the Colombia 2010 case and does not write to the shared release.
+
 See the [full M2 plan](../../.cg-docs/plans/2026-10-10-m2-walking-skeleton.md) and the [pipeline overview](../pip-pipeline.qmd).
