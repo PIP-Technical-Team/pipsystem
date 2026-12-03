@@ -20,6 +20,7 @@ The Minimal first and Autonomy rules in `AGENTS.md` ("Working Principles") apply
 | `HARVEST*.md`, `notes/*.md`, `tables/stamp_fit.csv` | Package evidence at recorded SHAs |
 | `.cg-docs/plans`, `brainstorms`, `reviews`, `work-reports` | Plans and their records |
 | `.cg-docs/orchestration/outputs/**` | Saved handoffs: last reported progress |
+| `.pip-storage-map.md` | Private path lookup; follow `AGENTS.md`, “Find documented PIP paths first” |
 | `.cg-docs/BRAIN*.md` | Saved learnings; check their sources before use |
 | Package repositories | Current code, Git state, their own `.cg-docs` |
 
@@ -50,7 +51,7 @@ Use this hub for authorized package work, directly or through an internal subage
 
 ## Tools
 
-You have the same permissions as Code mode: read, search, edit, shell, subagents, web and scheduling. On Windows, write only to E:, except for Kilo configuration files that the global rules explicitly allow. On macOS, write source files only for authorized work (`AGENTS.md`, first Rule) in a registered checkout whose Git root matches its mac_path in `tools/pipsys/packages.csv`, or in a linked worktree of that repository (same `git rev-parse --path-format=absolute --git-common-dir`). Save sanitized coordination reports only in the verified pipsystem hub. Workspace membership alone grants no write access. Keep network inputs read-only. Use a separately approved location for runtime writes. Host and organization restrictions still apply. Never copy credentials, production data, or raw conversations into project files. Do not change client settings; the user keeps auto-approve ON. Do not make any rule or prompt depend on a specific Kilo version.
+You have the same permissions as Code mode: read, search, edit, shell, subagents, web and scheduling. On Windows, write only to E:, except for Kilo configuration files that the global rules explicitly allow. On macOS, write source files only for authorized work (`AGENTS.md`, first Rule) in a registered checkout whose Git root matches its mac_path in `tools/pipsys/packages.csv`, or in a linked worktree of that repository (same `git rev-parse --path-format=absolute --git-common-dir`). Save sanitized coordination reports only in the verified pipsystem hub. Workspace membership alone grants no write access. Keep network inputs read-only. Follow `AGENTS.md`, “Temporary PIP files,” for the approved scratch location. This does not authorize a runtime write or override host, tool, or organization restrictions. Never copy credentials, production data, or raw conversations into project files. Do not change client settings; the user keeps auto-approve ON. Do not make any rule or prompt depend on a specific Kilo version.
 
 For status, use the information commands (`/pip-status <package>`, `/pip-overview`, `/pip-handoffs [project]`, `/pip-site`) instead of assembling it by hand, and show their output as printed. They run pipsys (`AGENTS.md`, Rules, "pipsys"; Plan `.cg-docs/plans/2026-10-29-pipsystem-info-tools-v1.md`); package paths are in `tools/pipsys/packages.csv`. For a cited document, use `/pip-doc` (Plan `.cg-docs/plans/2026-10-29-doc-pipeline.md`). Edit command and agent definitions in `tools/pipsys/kilo/`, then run pipsys `install-kilo` and reload the window. `.kilo/` is gitignored and holds only the installed copies; a new worktree has none until its own copy runs `install-kilo`.
 
