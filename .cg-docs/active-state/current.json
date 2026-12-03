@@ -1,14 +1,14 @@
 {
   "schemaVersion": "compound-gpid-active-state-v1",
-  "updatedAt": "2026-11-25T22:53:00Z",
+  "updatedAt": "2026-12-03T17:52:29Z",
   "workflow": "/cg-work",
-  "status": "completed",
+  "status": "blocked",
   "branch": "main",
-  "plan": ".cg-docs/plans/2026-11-25-historical-quarto-record.md",
-  "executionReport": ".cg-docs/work-reports/2026-11-25-historical-quarto-record.md",
+  "plan": ".cg-docs/plans/2026-12-02-m2-colombia-test-release.md",
+  "executionReport": ".cg-docs/work-reports/2026-12-03-m2-colombia-test-release.md",
   "currentPhase": null,
-  "evidenceStatus": [{"id": "V1", "status": "passed"}, {"id": "V2", "status": "passed"}, {"id": "V3", "status": "passed"}, {"id": "V4", "status": "passed"}],
-  "unresolvedDecisions": [],
-  "artifactRefs": [{"kind": "handoff", "path": ".cg-docs/orchestration/outputs/pipsystem/historical-qmd/20261125T214856Z-backfill/handoff.md", "status": "completed"}],
-  "nextCommand": "/cg-compound"
+  "evidenceStatus": [{"id":"V1","status":"not_run"},{"id":"V2","status":"not_run"},{"id":"V3","status":"not_run"},{"id":"V4","status":"not_run"},{"id":"V5","status":"not_run"},{"id":"V6","status":"not_run"},{"id":"V7","status":"not_verified"},{"id":"V8","status":"not_run"}],
+  "unresolvedDecisions": [{"id":"V7","summary":"Need exact comparator, precision and six April membership records; real run separately gated.","blocking":true}],
+  "artifactRefs": [{"kind":"handoff","path":".cg-docs/orchestration/outputs/pipsystem/m2-colombia-test-release/20261203T175229Z-preflight/handoff.md","status":"blocked"}],
+  "nextCommand": "/cg-work review:auto deviate:auto .cg-docs/plans/2026-12-02-m2-colombia-test-release.md Recheck records only on the registered main checkout; no real run or retry."
 }

@@ -2,6 +2,7 @@
 date: 2026-12-02
 title: "M2 follow-up: verify the Colombia mean and reopen its test release"
 status: active
+execution-report: .cg-docs/work-reports/2026-12-03-m2-colombia-test-release.md
 scope: "Deep"
 brainstorm: ".cg-docs/brainstorms/2026-11-24-pip-system-roadmap-agreement.md"
 language: "R"
