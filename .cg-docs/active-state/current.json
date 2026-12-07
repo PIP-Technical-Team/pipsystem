@@ -1,14 +1,14 @@
 {
   "schemaVersion": "compound-gpid-active-state-v1",
-  "updatedAt": "2026-12-03T17:52:29Z",
+  "updatedAt": "2026-12-07T18:57:33Z",
   "workflow": "/cg-work",
-  "status": "blocked",
+  "status": "handoff",
   "branch": "main",
-  "plan": ".cg-docs/plans/2026-12-02-m2-colombia-test-release.md",
-  "executionReport": ".cg-docs/work-reports/2026-12-03-m2-colombia-test-release.md",
-  "currentPhase": null,
-  "evidenceStatus": [{"id":"V1","status":"not_run"},{"id":"V2","status":"not_run"},{"id":"V3","status":"not_run"},{"id":"V4","status":"not_run"},{"id":"V5","status":"not_run"},{"id":"V6","status":"not_run"},{"id":"V7","status":"not_verified"},{"id":"V8","status":"not_run"}],
-  "unresolvedDecisions": [{"id":"V7","summary":"Need exact comparator, precision and six April membership records; real run separately gated.","blocking":true}],
-  "artifactRefs": [{"kind":"handoff","path":".cg-docs/orchestration/outputs/pipsystem/m2-colombia-test-release/20261203T175229Z-preflight/handoff.md","status":"blocked"}],
-  "nextCommand": "/cg-work review:auto deviate:auto .cg-docs/plans/2026-12-02-m2-colombia-test-release.md Recheck records only on the registered main checkout; no real run or retry."
+  "plan": ".cg-docs/plans/2026-12-03-m2-build-and-reopen-an-offline-test-release.md",
+  "executionReport": ".cg-docs/work-reports/2026-12-07-m2-build-and-reopen-an-offline-test-release-2.md",
+  "currentPhase": 1,
+  "evidenceStatus": [{"id":"V1","status":"passed"},{"id":"V2","status":"passed"},{"id":"V3","status":"passed"},{"id":"V4","status":"passed"},{"id":"V5","status":"passed","artifact":".cg-docs/work-reports/2026-12-07-m2-build-and-reopen-an-offline-test-release.md"},{"id":"V6","status":"passed","artifact":".cg-docs/work-reports/2026-12-07-m2-build-and-reopen-an-offline-test-release.md"},{"id":"V7","status":"not-run","artifact":".cg-docs/work-reports/2026-12-07-m2-build-and-reopen-an-offline-test-release-2.md"}],
+  "unresolvedDecisions": [],
+  "artifactRefs": [{"kind": "handoff", "path": ".cg-docs/orchestration/outputs/pipsystem/m2-offline-test-release/20261207T185733Z-macos-handoff/handoff.md", "status": "partial"}],
+  "nextCommand": "/cg-work review:auto deviate:auto .cg-docs/plans/2026-12-03-m2-build-and-reopen-an-offline-test-release.md"
 }
