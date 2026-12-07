@@ -1,0 +1,209 @@
+# Run a PIP release on real data, one stage at a time.
+#
+# From the pipsystem root:
+#   Rscript --no-init-file tools/release-run/run-release.R <stage>
+#
+# Stages, in order:
+#   check     read only: drive, package versions, is the release registered
+#   release   create the release           pipfun::new_pip_release()
+#   aux       auxiliary data               pipaux::update_aux_measures()
+#   surveys   download and validate        pipdata::pipdata_dlw_process()
+#   process   clean, deflate and save      pipdata::pd_run_pipeline()
+#
+# Every stage starts a fresh R session, finds the pipeline drive by its
+# address, and points R at the release. If the drive is lost, the stage waits
+# and starts again; work already saved is not redone.
+
+release  <- "20261207"
+identity <- "TEST"
+
+retry_wait_seconds <- 300
+drive_lost_status  <- 75L
+
+stages    <- c("check", "release", "aux", "surveys", "process")
+arguments <- commandArgs(trailingOnly = TRUE)
+stage     <- arguments[1L]
+is_worker <- identical(arguments[2L], "--worker")
+
+if (is.na(stage) || !stage %in% stages) {
+  stop("Give one stage: ", paste(stages, collapse = ", "), call. = FALSE)
+}
+
+source("tools/release-run/main-library.R")
+source("experiments/one-survey/local-root.R")
+
+
+# ---- Supervisor: start the stage, and start it again if the drive is lost --
+
+if (!is_worker) {
+  script <- "tools/release-run/run-release.R"
+  # caffeinate keeps the Mac awake while the stage runs.
+  command <- c("-i", "Rscript", "--no-init-file", script, stage, "--worker")
+
+  repeat {
+    status <- system2("/usr/bin/caffeinate", command)
+
+    if (status != drive_lost_status) {
+      quit(save = "no", status = status)
+    }
+
+    message(
+      format(Sys.time(), "%H:%M"),
+      " Pipeline drive not reachable. Trying again in ",
+      retry_wait_seconds / 60,
+      " minutes."
+    )
+    Sys.sleep(retry_wait_seconds)
+  }
+}
+
+
+# ---- Worker: one attempt at one stage -------------------------------------
+
+# Step 0. Find the pipeline folder by address, whatever name macOS gave the
+# drive. Connects the share when it is not attached.
+find_pipeline_folder <- function() {
+  tryCatch(
+    read_pip_main("."),
+    error = function(e) {
+      message("Drive: ", conditionMessage(e))
+      quit(save = "no", status = drive_lost_status)
+    }
+  )
+}
+
+pipeline_folder <- find_pipeline_folder()
+
+Sys.setenv(PIP_ROOT_DIR = dirname(pipeline_folder))
+options(pipfun.main_dir = pipeline_folder)
+
+# GitHub sign-in for this session, taken from the gh command-line sign-in.
+# pipfun does not accept a token that comes without a user name and falls
+# back to GH_PASS, so both are set. It still prints "Git credentials are
+# missing"; that message is harmless here.
+github_token <- Sys.getenv("GITHUB_PAT")
+if (!nzchar(github_token)) {
+  github_token <- system2("gh", c("auth", "token"), stdout = TRUE)
+}
+Sys.setenv(GITHUB_PAT = github_token, GH_PASS = github_token)
+
+use_main_library()
+
+release_is_registered <- function() {
+  registered <- pipfun::get_pip_releases()
+
+  any(
+    as.character(registered$release) == release &
+      registered$identity == identity
+  )
+}
+
+# Step 2. Point this R session at the release. This must happen before
+# pipaux or pipdata are loaded, because they read it when they load.
+set_working_release <- function() {
+  pipfun::setup_working_release(
+    release  = release,
+    identity = identity,
+    main_dir = pipeline_folder,
+    verbose  = FALSE
+  )
+}
+
+run_stage <- list(
+
+  check = function() {
+    message("Pipeline folder: ", pipeline_folder)
+
+    for (package in c("pipfun", "pipaux", "pipload", "stamp", "dlw", "pipdata")) {
+      installed <- utils::packageDescription(package, lib.loc = main_library)
+      message(sprintf(
+        "%-8s %-8s %s",
+        package,
+        installed$Version,
+        substr(installed$RemoteSha, 1L, 10L)
+      ))
+    }
+
+    message(
+      "Release ", release, "_", identity, " registered: ",
+      release_is_registered()
+    )
+  },
+
+  # Step 1. Adds the release to the team list on GitHub. Its folders are
+  # created by setup_working_release() in the next stages.
+  release = function() {
+    if (release_is_registered()) {
+      message("Release ", release, "_", identity, " already exists. Nothing done.")
+      return(invisible(NULL))
+    }
+
+    pipfun::new_pip_release(
+      release  = release,
+      identity = identity
+    )
+  },
+
+  # Step 3. One file per auxiliary dataset in the release folder.
+  aux = function() {
+    set_working_release()
+
+    # pipaux does not stop when a dataset fails; it writes the error in its
+    # log and goes on. It keeps that log only when called from the console,
+    # unless a log name is given, so give one. Show warnings as they happen.
+    options(warn = 1)
+    pipfun::log_init("pipaux_update_log", overwrite = TRUE)
+    pipaux::update_aux_measures(verbose = TRUE, log_name = "pipaux_update_log")
+
+    update_log <- pipfun::log_get("pipaux_update_log")
+    message("What pipaux recorded for each dataset:")
+    for (i in seq_len(nrow(update_log))) {
+      message("  [", update_log$event[[i]], "] ", update_log$message[[i]])
+    }
+
+    # One entry per dataset in the release folder.
+    aux_folder <- pipfun::get_pip_folders("aux_data", verbose = FALSE)
+    saved      <- fs::dir_info(aux_folder, regexp = "[.]qs2$")
+    print(data.frame(
+      dataset  = sub("[.]qs2$", "", basename(saved$path)),
+      modified = format(saved$modification_time, "%Y-%m-%d %H:%M")
+    ))
+  },
+
+  # Step 4. Uses what is already downloaded; downloads what is missing or
+  # changed; then validates.
+  surveys = function() {
+    set_working_release()
+    pipdata::pipdata_dlw_process(
+      inv_gmd_list = "dlw_gmd_inv",
+      release      = release,
+      identity     = identity
+    )
+  },
+
+  # Step 5. Clean, deflate with this release's CPI and PPP, and save.
+  process = function() {
+    set_working_release()
+    pipdata::pd_run_pipeline(verbose = TRUE)
+  }
+)
+
+result <- tryCatch(
+  run_stage[[stage]](),
+  error = function(e) {
+    # A stage that failed because the drive went away is tried again later.
+    # Any other error is a real one: show it and stop.
+    if (!dir.exists(pipeline_folder)) {
+      message("Stage '", stage, "' stopped: ", conditionMessage(e))
+      quit(save = "no", status = drive_lost_status)
+    }
+
+    stop(e)
+  }
+)
+
+if (!is.null(result) && stage %in% c("surveys", "process")) {
+  print(result)
+}
+
+message("Stage '", stage, "' finished.")
