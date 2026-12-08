@@ -58,11 +58,12 @@ overrides <- c(
   # from a script; PFW keeps its own region codes; GDM finds its inventory
   # file without a fixed Y: drive.
   pipaux = "PIP-Technical-Team/pipaux@aa712fbc13414ae3f97bf3cf18e7f9e638bdf0e4",
-  # pipdata branch feat/dlw-save-through-stamp (pull request 45): main plus
-  # two changes. (1) The download stage saves each survey through stamp, in
-  # the layout validation and the pipeline read; dlw master saves in its own
-  # layout. (2) Download and validation take a `countries` argument.
-  pipdata = "PIP-Technical-Team/pipdata@cd7ca3153485d8eeae7f2a47ec655287c93a5030",
+  # pipdata branch fix/validation-report-real-data (pull request 46): main
+  # plus one fix in the validation engine. Without it a real validation run
+  # cannot save its report: the count of violations has a different type when
+  # every check of a survey passes, and a check that runs twice on one
+  # variable makes that survey fail.
+  pipdata = "PIP-Technical-Team/pipdata@202e17c5cbdb9aeb1fe1fdb45b5fe6dd45c1d5e8",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
