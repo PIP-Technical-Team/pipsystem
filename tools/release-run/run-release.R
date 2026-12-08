@@ -7,7 +7,8 @@
 #   check     read only: drive, package versions, is the release registered
 #   release   create the release           pipfun::new_pip_release()
 #   aux       auxiliary data               pipaux::update_aux_measures()
-#   surveys   download and validate        pipdata::pipdata_dlw_process()
+#   download  download what is missing     pipdata::pipdata_dlw_process()
+#   validate  check the downloaded files   pipdata::pipdata_dlw_process()
 #   process   clean, deflate and save      pipdata::pd_run_pipeline()
 #
 # Every stage starts a fresh R session, finds the pipeline drive by its
@@ -20,7 +21,7 @@ identity <- "TEST"
 retry_wait_seconds <- 300
 drive_lost_status  <- 75L
 
-stages    <- c("check", "release", "aux", "surveys", "process")
+stages    <- c("check", "release", "aux", "download", "validate", "process")
 arguments <- commandArgs(trailingOnly = TRUE)
 stage     <- arguments[1L]
 is_worker <- identical(arguments[2L], "--worker")
@@ -170,14 +171,28 @@ run_stage <- list(
     ))
   },
 
-  # Step 4. Uses what is already downloaded; downloads what is missing or
-  # changed; then validates.
-  surveys = function() {
+  # Step 4a. Uses what is already downloaded; downloads what is missing or
+  # changed. No validation.
+  download = function() {
     set_working_release()
     pipdata::pipdata_dlw_process(
-      inv_gmd_list = "dlw_gmd_inv",
-      release      = release,
-      identity     = identity
+      inv_gmd_list      = "dlw_gmd_inv",
+      get_dlw_data      = TRUE,
+      validate_dlw_data = FALSE,
+      release           = release,
+      identity          = identity
+    )
+  },
+
+  # Step 4b. Checks the downloaded files against PIP's rules. No download.
+  validate = function() {
+    set_working_release()
+    pipdata::pipdata_dlw_process(
+      inv_gmd_list      = "dlw_gmd_inv",
+      get_dlw_data      = FALSE,
+      validate_dlw_data = TRUE,
+      release           = release,
+      identity          = identity
     )
   },
 
@@ -202,7 +217,7 @@ result <- tryCatch(
   }
 )
 
-if (!is.null(result) && stage %in% c("surveys", "process")) {
+if (!is.null(result) && stage %in% c("download", "validate", "process")) {
   print(result)
 }
 
