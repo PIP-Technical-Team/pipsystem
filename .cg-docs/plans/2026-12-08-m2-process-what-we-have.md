@@ -1,21 +1,25 @@
 ---
 date: 2026-12-08
 title: "Process what we have: country choice, release name, PFW completeness report"
-status: proposed
+status: active
 scope: "Standard"
 brainstorm: null
 language: "R"
 estimated-effort: "medium"
 deviation-policy: "autonomous"
 artifact-schema-version: 1
-current-phase: 0
+current-phase: 2
 phases: 5
 tags: [m2, release-run, pipdata, scope, pfw]
 ---
 
 # Plan: Process what we have
 
-Status: **proposed, not approved.** No code changes until Andres approves.
+Status: **approved by Andres in chat, 2026-12-08** ("Plan approved. D1 yes,
+D2 yes, D3 yes, D4 yes."). In the same message he explained how survey data
+arrive and how PFW relates to releases. That explanation is written in
+`notes/survey-data-flow.md` and in `SYSTEM_DESIGN.md` (sections 3.1, 3.3, 8,
+9). It changes this plan in two places, marked "(2026-12-08 update)".
 
 ## Objective
 
@@ -61,6 +65,12 @@ request 46 open at `202e17c5cbdb9aeb1fe1fdb45b5fe6dd45c1d5e8`); pipfun `PROD`
 | D3 | A survey processed in an earlier release and not validated now: leave its stored files untouched and list it. | Yes |
 | D4 | A survey we have that PFW does not list: no special handling now; list it. (Today there are none.) | Yes |
 
+All four approved. (2026-12-08 update) D4 is now sharper: such a survey is
+processed and at least saved, and the user is told before processing begins.
+Today cleaning cannot run without a PFW row (`R/get_country_pfw.R:88-105`),
+so how far such a survey is processed is Question 1 of
+`notes/survey-data-flow.md`. This plan does not change cleaning.
+
 Proposed wording for D1:
 
 > **Decided. Work with what is available.** A run processes the surveys that
@@ -83,9 +93,12 @@ irreversible; installed tools only. Package changes go on one pipdata branch
 from `PROD` (after pull request 46 is merged, or on top of it), with a pull
 request. Nothing is merged without Andres.
 
-### Phase 1. Record the rule (pipsystem)
+### Phase 1. Record the rule (pipsystem). DONE 2026-12-08
 1. Add the D1 text to `SYSTEM_DESIGN.md`, section 9, with this chat as the
    approval source. Check: `pipsys check-doc` passes.
+   Done, together with Andres's explanation of the survey flow. One existing
+   Decided sentence was reworded (PFW role 1, section 3.3). `check-doc`
+   reports no problems.
 
 ### Phase 2. Release name (pipdata)
 2. `pd_dependency_context()` takes release and identity from pipfun's working
@@ -120,7 +133,9 @@ request. Nothing is merged without Andres.
    one table with the PFW surveys that are not available and the available
    surveys PFW does not list, by country, year and survey. It prints a short
    notice and returns the table. It never stops. With a country choice it
-   covers those countries only.
+   covers those countries only. (2026-12-08 update) It runs before processing
+   begins as well as at the end, so the user knows in advance which surveys
+   are not in the current PFW.
    Check: a test with one missing and one extra survey; on real data it must
    give 0 and 0 for Colombia (F7).
 8. Preview on real data, no writes: `pd_change_report()` for Colombia. It
