@@ -112,6 +112,10 @@ A commit that changes nothing in the data triggers nothing.
 1. It decides which surveys exist in the system. A new row adds a survey. An exclusion removes one.
 2. It holds settings for each survey.
 
+**Decided. PFW is the source of truth.** PFW is the source of truth for everything done in every release. What PFW says and what any other auxiliary file says must match. When they differ, PFW is right and the other file is wrong; fix the other file. Code never replaces a PFW value with a value from another file. This holds even when PFW does not yet reflect a known change (for example, a country that moved to another region): the change is made in PFW itself, and until then the release uses what PFW says. The `aux_` repositories remain the source of the raw data of their own series (section 3.2).
+
+Approval source: Andres, in chat, 2026-12-08, recorded in [the release-run handoff](.cg-docs/orchestration/outputs/pipsystem/real-data-release-run-20261207-test/20261208T145748Z-pfw-rule-prs-dryrun/handoff.md).
+
 **Decided.** One survey per country, year ID, and welfare type. If two surveys exist with the same welfare type, only one is included. Two surveys can coexist only if they have different welfare types.
 
 **Open. Module selection rule.** Which module a survey uses is decided by a rule in code. Its location is unknown.

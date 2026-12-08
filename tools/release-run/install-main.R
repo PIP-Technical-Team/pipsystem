@@ -42,16 +42,19 @@ references <- c(references[install_order], pipdata = "PIP-Technical-Team/pipdata
 # Overrides: a version other than the one pipdata's main asks for, each with
 # its reason. Remove a line once main asks for that version itself.
 overrides <- c(
-  # pipfun pull request 28 (pipfun 1.0.2): finds the pipeline folder when the
-  # package loads, and makes new_pip_release() register the release only.
-  pipfun = "PIP-Technical-Team/pipfun@fe703b2ac39286db112b7273bd772426d70434ed",
+  # pipfun PROD after pull request 28 was merged (pipfun 1.0.2): finds the
+  # pipeline folder when the package loads, and makes new_pip_release()
+  # register the release only. pipdata main still pins an older commit.
+  pipfun = "PIP-Technical-Team/pipfun@a5b8ca60d180921a373080f6a1da0299ebc2629f",
   # stamp branch fix/lock-unsupported-filesystem: the version main asks for
   # plus two changes for a network share mounted on macOS: save without a
   # lock where files cannot be locked, and retry the snapshot folder move.
   stamp = "randrescastaneda/stamp@99dc1345565620359e74711c81f4ddb6aeb384a2",
-  # pipaux branch fix/validate-is-uniq-namespace: main plus one change, so the
-  # duplicate-key check works when pipaux is run from a script.
-  pipaux = "PIP-Technical-Team/pipaux@a54ebfadd9f1604f73c724c2a85d503c42c8af72"
+  # pipaux branch run/release-20261207-test: main plus three fixes that each
+  # have their own branch: the duplicate-key check works when pipaux is run
+  # from a script; PFW keeps its own region codes; GDM finds its inventory
+  # file without a fixed Y: drive.
+  pipaux = "PIP-Technical-Team/pipaux@aa712fbc13414ae3f97bf3cf18e7f9e638bdf0e4"
 )
 references[names(overrides)] <- overrides
 
