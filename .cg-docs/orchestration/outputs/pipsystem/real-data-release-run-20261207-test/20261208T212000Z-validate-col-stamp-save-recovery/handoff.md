@@ -4,13 +4,13 @@ project: pipsystem
 task: real-data-release-run-20261207-test
 run: 20261208T212000Z-validate-col-stamp-save-recovery
 status: partial
-updated: 2026-12-08T22:45:00Z
+updated: 2026-12-08T23:10:00Z
 owner: claude-code main session
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
 head: 1336402f6d6604e3dc164ff8a9fa66c33e4870e9
-plan: NONE (short plan approved in chat, "PLAN OK", 2026-12-07)
-next: Andres reviews stamp pull request 25 and pipdata pull request 46, and decides how the processing stage is made to run for Colombia (Gaps, decision 1); the session then writes the short plan for it.
+plan: .cg-docs/plans/2026-12-08-m2-process-what-we-have.md (proposed, not approved)
+next: Andres approves or corrects the plan and its four decisions (D1 to D4); the session then starts Phase 1. He also reviews stamp pull request 25 and pipdata pull request 46.
 ---
 
 # Release run 20261207_TEST: Colombia validation, stamp save recovery
@@ -47,6 +47,14 @@ save problems on a new branch from master."
      171 countries; pipdata's own change report names 4,075 as removed.
    - pipdata reads the release from the options `pipfun.working_release` and
      `pipfun.identity`; pipfun does not set them.
+
+6. **Plan written, not started.** Andres chose option A and added a rule in
+   chat: process what is available; report missing and extra surveys against
+   PFW at the end; never stop because of them. The plan
+   `.cg-docs/plans/2026-12-08-m2-process-what-we-have.md` follows it. It
+   proposes a new Decided text for `SYSTEM_DESIGN.md`, section 9 (D1), and a
+   change to three pipdata tests that today require the stop (D2). Neither is
+   applied.
 
 ## Changes
 
@@ -167,6 +175,14 @@ save problems on a new branch from master."
   105, GROUP 4, HIST 4); stamp's latest version is `2b4fb19522e10429`. The
   report has 7,907 rows for 191 surveys (6,560 `success`, 1,347 `warning`, no
   `error`), `num.violations` integer; latest version `f308890540c54474`.
+- PFW against what is available, read only: PFW of the release has 2,542
+  rows, 2,527 country-year-survey combinations, 30 for Colombia; all 30 are
+  in the validated list; the master inventory has 26 of them. World: 244 PFW
+  combinations are not in the master inventory, 0 the other way.
+- pipdata `R/dependency_plan.R:231-282` (`pd_assert_bootstrap()`): with
+  `bootstrap = TRUE` and `bootstrap_entities`, the plan's actions are cut to
+  the chosen surveys. `pip_deflated` is registered only in
+  `R/pipdata_dlw_process.R:710-712`.
 - Processing stage, read only, NOT a run of the stage:
   - After `pipfun::setup_working_release()` (pipfun `a5b8ca6…`) the session
     has no option `pipfun.working_release` or `pipfun.identity`, and

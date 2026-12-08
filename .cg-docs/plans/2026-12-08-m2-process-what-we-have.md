@@ -1,0 +1,160 @@
+---
+date: 2026-12-08
+title: "Process what we have: country choice, release name, PFW completeness report"
+status: proposed
+scope: "Standard"
+brainstorm: null
+language: "R"
+estimated-effort: "medium"
+deviation-policy: "autonomous"
+artifact-schema-version: 1
+current-phase: 0
+phases: 5
+tags: [m2, release-run, pipdata, scope, pfw]
+---
+
+# Plan: Process what we have
+
+Status: **proposed, not approved.** No code changes until Andres approves.
+
+## Objective
+
+Make the processing stage of release `20261207_TEST` run for Colombia alone,
+and for any set of countries, with what is available at that moment. Missing
+or extra surveys are reported against PFW at the end. They never stop a run.
+
+## The rule this plan follows
+
+Andres, in chat, 2026-12-08 (short form of his words):
+
+- Processing one survey does not depend on other surveys being there.
+- Surveys arrive at different times. We process as we receive data and always
+  work with what we have.
+- For the final release, every survey PFW lists should be available before
+  the API takes it in. If some are not, or if we have surveys PFW does not
+  list, the user is told. The system does not stop because of that.
+
+## What the code does today (verified, read only)
+
+Baseline: pipdata `PROD` `c00002713a065cc8085388f004aa6b169fc9b872` (pull
+request 46 open at `202e17c5cbdb9aeb1fe1fdb45b5fe6dd45c1d5e8`); pipfun `PROD`
+`a5b8ca60d180921a373080f6a1da0299ebc2629f`; pipsystem
+`b354d4f929bb4fc27dd8441a5ff261d7cf9c7413`. Evidence: handoff
+`20261208T212000Z-validate-col-stamp-save-recovery`.
+
+| # | Fact | Where |
+|---|---|---|
+| F1 | The stage stops when a survey processed before is not in the validated list. With Colombia validated it names 4,075 surveys. | `R/pd_run_pipeline.R:481,516`; `R/dependency_execution.R:412-438` |
+| F2 | Three tests require that stop. | `test-pd-run-pipeline.R:406`; `test-dependency-execution.R:416-441`; `test-pd-change-report.R:283` |
+| F3 | pipdata reads the release from two options that pipfun never sets. The stage would stop with "A single working release and identity are required." | `R/dependency_contract.R:266-273` |
+| F4 | The store for price-adjusted surveys (`pip_deflated`) is registered only by the download and validation function, not by the processing function. | `R/pipdata_dlw_process.R:710-712` |
+| F5 | pipdata can already limit a first run to chosen surveys (`bootstrap = TRUE`, `bootstrap_entities`). It filters the work list and leaves the shared survey list whole. | `R/dependency_plan.R:231-282` |
+| F6 | The stage writes the shared survey list (master inventory) from the table it was given. | `R/pipeline_stage_cores.R:196,217` |
+| F7 | PFW of this release: 2,542 rows, 2,527 country-year-survey combinations, 30 for Colombia. All 30 are validated (191 files, several versions each). The shared survey list has 26 of the 30. World: 244 PFW surveys are not in the shared list; none in the list is missing from PFW. | read-only comparison, 2026-12-08 |
+
+## Decisions for Andres
+
+| ID | Decision | Recommendation |
+|---|---|---|
+| D1 | Record the rule in `SYSTEM_DESIGN.md`, section 9, with the wording below. | Yes |
+| D2 | Change the three tests of F2: today they require the stop; they would require "no stop, and the survey is listed in the report". | Yes. This needs your word, because project rules protect such tests. |
+| D3 | A survey processed in an earlier release and not validated now: leave its stored files untouched and list it. | Yes |
+| D4 | A survey we have that PFW does not list: no special handling now; list it. (Today there are none.) | Yes |
+
+Proposed wording for D1:
+
+> **Decided. Work with what is available.** A run processes the surveys that
+> are available and valid at that time. It does not wait for missing surveys
+> and does not stop because of them. Survey-level results do not depend on
+> other surveys.
+>
+> **Decided. Completeness is reported, not enforced.** PFW is the list of
+> surveys a release should have (section 3.3). At the end of a run, and
+> before a release goes to the API, the system reports the surveys PFW lists
+> that are not available and the surveys available that PFW does not list.
+> The report informs the user and never stops a run. Whether the final
+> ingestion needs the user to acknowledge the report stays Open.
+
+## Steps
+
+Working rules (Minimal first): smallest version that works end to end; one
+check per change; no new safeguard unless a failure would be almost
+irreversible; installed tools only. Package changes go on one pipdata branch
+from `PROD` (after pull request 46 is merged, or on top of it), with a pull
+request. Nothing is merged without Andres.
+
+### Phase 1. Record the rule (pipsystem)
+1. Add the D1 text to `SYSTEM_DESIGN.md`, section 9, with this chat as the
+   approval source. Check: `pipsys check-doc` passes.
+
+### Phase 2. Release name (pipdata)
+2. `pd_dependency_context()` takes release and identity from pipfun's working
+   release when the two options are not set (F3). The options still win when
+   set, so existing tests keep working.
+   Check: a test that sets a working release the pipfun way and gets a valid
+   context; a real read-only call after `setup_working_release()`.
+3. The processing function registers the `pip_deflated` store itself, the
+   same way the validation function does (F4). Check: one test.
+
+### Phase 3. Missing surveys do not stop the run (pipdata)
+4. At the two call sites of F1 the stop becomes a record: the run goes on,
+   and the surveys are returned in the run result under "processed before,
+   not validated now". Their stored files and their rows in the shared list
+   are not touched (D3).
+   Check: the three tests of F2, changed as in D2, plus one new test that the
+   untouched rows are still in the shared list after a run.
+
+### Phase 4. Country choice (pipdata and pipsystem)
+5. `pd_run_pipeline(countries = NULL)`. With codes, the work list keeps only
+   the surveys of those countries, through the existing selection of F5. The
+   shared list is never cut, so the rows of other countries survive every
+   write (F6). Codes are checked with the helper download and validation
+   already use.
+   Check: tests with two countries: only the chosen one is processed, the
+   other's rows and files are unchanged; a wrong code is refused.
+6. `tools/release-run/run-release.R` passes the country codes to `process`,
+   as it does for `download` and `validate`.
+
+### Phase 5. Completeness report and real evidence
+7. New function in pipdata, called at the end of the stage and usable alone:
+   one table with the PFW surveys that are not available and the available
+   surveys PFW does not list, by country, year and survey. It prints a short
+   notice and returns the table. It never stops. With a country choice it
+   covers those countries only.
+   Check: a test with one missing and one extra survey; on real data it must
+   give 0 and 0 for Colombia (F7).
+8. Preview on real data, no writes: `pd_change_report()` for Colombia. It
+   shows how many surveys would be cleaned and why. Record the result.
+9. Real run `process COL`. **Needs Andres's approval at that moment**, with
+   the preview in hand. It writes new versions into the shared surveys store,
+   the shared survey list and the price-adjusted store; earlier versions are
+   kept.
+10. Compare one Colombia number with published PIP. PASS, FAIL or NOT RUN is
+    recorded as it comes out.
+
+## Out of scope
+
+- Sending a release to the API, and any check at that door.
+- Validating or processing all countries.
+- The rule for which version of a survey is used when several are validated.
+- Windows and server runs.
+
+## Later
+
+- Comparing PFW and available surveys also by welfare type (PFW has 2,542
+  rows for 2,527 country-year-survey combinations).
+- Saving the completeness table in the release folder.
+- pipfun setting the two options itself, if the team prefers that side.
+
+## Gaps
+
+- UNKNOWN: whether anything else stops the stage after F1, F3 and F4. It has
+  never run on this data from the Mac. Step 8 is there to find out before
+  anything is written.
+- UNKNOWN: how many of the 191 validated Colombia files the stage cleans. The
+  shared list holds 47 Colombia rows, so a choice of version happens
+  somewhere; its place in the code was not traced.
+- The price-adjusted store is one shared folder
+  (`pip_repository/pip_deflated`), not one per release. Whether that is
+  intended was not checked against the design.
+- F4 was seen in a preview and in the code, not in a run of the stage.
