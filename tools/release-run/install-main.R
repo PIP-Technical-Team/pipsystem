@@ -58,10 +58,6 @@ overrides <- c(
   # from a script; PFW keeps its own region codes; GDM finds its inventory
   # file without a fixed Y: drive.
   pipaux = "PIP-Technical-Team/pipaux@aa712fbc13414ae3f97bf3cf18e7f9e638bdf0e4",
-  # pipdata branch fix/dlw-catalog-real-rows: main plus one fix. The download
-  # stage accepts the datalibweb list as it is published: rows that are not
-  # survey files are dropped, and a survey file may have no checksum.
-  pipdata = "PIP-Technical-Team/pipdata@964d381d6e08a72f54fa6626bad8db74f09d5be8",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
