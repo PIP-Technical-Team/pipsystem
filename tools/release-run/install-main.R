@@ -46,15 +46,22 @@ overrides <- c(
   # pipeline folder when the package loads, and makes new_pip_release()
   # register the release only. pipdata main still pins an older commit.
   pipfun = "PIP-Technical-Team/pipfun@a5b8ca60d180921a373080f6a1da0299ebc2629f",
-  # stamp branch fix/lock-unsupported-filesystem: the version main asks for
-  # plus two changes for a network share mounted on macOS: save without a
-  # lock where files cannot be locked, and retry the snapshot folder move.
-  stamp = "randrescastaneda/stamp@99dc1345565620359e74711c81f4ddb6aeb384a2",
+  # stamp branch run/release-20261207-test: stamp's ready_cran branch plus
+  # two fixes that each have their own branch. (1) For a network share
+  # mounted on macOS: save without a lock where files cannot be locked, and
+  # retry the snapshot folder move. (2) A saved file is identified by its
+  # place inside its store, not by its full address, so files saved from
+  # Windows or under another mount name are found.
+  stamp = "randrescastaneda/stamp@f25aa9db28d8e8cc2e247e6c178ea65872865624",
   # pipaux branch run/release-20261207-test: main plus three fixes that each
   # have their own branch: the duplicate-key check works when pipaux is run
   # from a script; PFW keeps its own region codes; GDM finds its inventory
   # file without a fixed Y: drive.
-  pipaux = "PIP-Technical-Team/pipaux@aa712fbc13414ae3f97bf3cf18e7f9e638bdf0e4"
+  pipaux = "PIP-Technical-Team/pipaux@aa712fbc13414ae3f97bf3cf18e7f9e638bdf0e4",
+  # pipdata branch fix/dlw-catalog-real-rows: main plus one fix. The download
+  # stage accepts the datalibweb list as it is published: rows that are not
+  # survey files are dropped, and a survey file may have no checksum.
+  pipdata = "PIP-Technical-Team/pipdata@964d381d6e08a72f54fa6626bad8db74f09d5be8"
 )
 references[names(overrides)] <- overrides
 
