@@ -61,7 +61,11 @@ overrides <- c(
   # pipdata branch fix/dlw-catalog-real-rows: main plus one fix. The download
   # stage accepts the datalibweb list as it is published: rows that are not
   # survey files are dropped, and a survey file may have no checksum.
-  pipdata = "PIP-Technical-Team/pipdata@964d381d6e08a72f54fa6626bad8db74f09d5be8"
+  pipdata = "PIP-Technical-Team/pipdata@964d381d6e08a72f54fa6626bad8db74f09d5be8",
+  # dlw branch fix/inventory-filename-case: master plus one fix. A file is
+  # found by its name whatever its case; without it pipdata's download call,
+  # which names the exact file, finds nothing.
+  dlw = "worldbank/dlw@5315636f9a09d823af03f8a9a81f24d684071598"
 )
 references[names(overrides)] <- overrides
 
