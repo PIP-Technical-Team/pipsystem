@@ -149,7 +149,7 @@ Same commits as Phase 3. The frozen-signature tests of `pd_run_pipeline()`
 6. `tools/release-run/run-release.R` passes the country codes to `process`,
    as it does for `download` and `validate`.
 
-### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 to D9 DONE; 9 FAIL (first run), PARTIAL (second and third runs); 10 NOT RUN
+### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 to D9 DONE; D10 DONE; 9 FAIL (first run), PARTIAL (second, third and fourth runs); 10 NOT RUN
 Step 7: `pd_completeness_report()`, pipdata
 `fbc4e66c74522df5c5bdb897febae3530d401d28`. It is called by
 `tools/release-run/run-release.R` before and after the stage, not from
@@ -204,7 +204,27 @@ files cleaned (27 saved as new versions, 22 unchanged since the second run),
 nonmissing scalar values." (F24). The metadata and price-adjustment steps
 did not start. Step 10: **NOT RUN** (the price-adjusted store is empty).
 F24 is fixed in code (pipdata `bea6cb8a5aded4f9144f0fc9a9302b3f92c10d4e`).
-A fourth run needs D10 and a new approval.
+D10 was approved and saved on 2026-12-09 (21:58 UTC).
+
+Step 9, fourth run (2026-12-09 22:15 to 22:39 UTC, approved once by Andres,
+pipdata `bea6cb8…`, stamp `df67ba4…`): **PARTIAL**. Result line: "partial
+(terminal) selected=101, attempted=53, succeeded=49, failed=4, skipped=48,
+cached=0, blocked=48, warnings=0, errors=4". The clean step finished: 49
+files cleaned, every save skipped as unchanged, 3 refused (F16). The
+metadata step started for the first time and stopped at its first survey:
+"metadata COL_1991_ENH_INC_GROUP: simpleError: unused argument (alias =
+"pip")" (F26); the other 48 were blocked. The run saved nothing: the two
+lists are still the versions of D10. Step 10: **NOT RUN** (the
+price-adjusted store is empty). F26 is fixed in code (pipdata
+`a2328c84b35d29f8cddbad97684c430873535c4c`, installed). A fifth run needs a
+new approval; the review below advises one survey, not all of Colombia.
+
+Review of the process (2026-12-09, Opus sub-agent, read only, asked by
+Andres): `.cg-docs/orchestration/outputs/pipsystem/process-complexity-assessment/20261209T215740Z-opus/handoff.md`.
+Verdict "partly yes": most faults came from the safety and bookkeeping
+code, none from the data; order the work as one survey compared with
+published PIP, then Colombia, then hardening. Its recommendations are
+proposals; none is applied here.
 7. New function in pipdata, called at the end of the stage and usable alone:
    one table with the PFW surveys that are not available and the available
    surveys PFW does not list, by country, year and survey. It prints a short
@@ -244,6 +264,7 @@ A fourth run needs D10 and a new approval.
 | F23 | A run that starts from the record of an earlier run stopped at its first survey: "pipdata_dependency_snapshot_stale: The execution context or code fingerprint changed." Nothing had changed. `pd_snapshot_facts()` filtered the snapshot's table of code fingerprints with `table[stage == x]`, which leaves a data.table index on that table; `pd_revalidate_snapshot()` compares it with `identical()`. The filter runs only for a survey that already has a record, so the first and second runs did not meet it. Found by the no-write check before the third run (3 refused, 49 "would stop the run"). Fixed in pipdata `278e0b323527577a7a153ae1272aa396dc2bf618`: the rows are chosen by position, as `pd_finalize_checkpoint()` already does; the comparison is unchanged. One test added; it fails on the old code. | `R/dependency_execution.R:968-971,1014-1018` at `eb60d76…`; log `process-dry-run-COL-20261209T193440Z.log` |
 | F24 | Third run: the two surveys new to the shared list (`COL_2024_GEIH_INC_ALL`, `COL_2024_GEIH_INC_GPWG`) got rows without `welfare_type`. The planning of the metadata step needs it for every row in scope (`pd_dependency_key_adapter()`), so it stopped the step for all 49 surveys. The older route fills it from the fourth part of the output name (`build_pip_inventory()`); the clean checkpoint did not. Fixed in code, pipdata `bea6cb8a5aded4f9144f0fc9a9302b3f92c10d4e` (two tests added; one fails on the old code). The two rows already saved still have no welfare type: decision D10. Read-only check: with the welfare type of the two rows filled in memory, the planning passes and gives 49 metadata and 49 price-adjustment steps. The same rows have no `path_data`, `size_bytes_data`, `created_at_data`, recode version, auxiliary hashes, `*_dlw` fields or `first_release_version_id`; the checkpoint does not write those for any survey (for the 47 older rows they keep their August values). | `R/dependency_inputs.R:147-171`; `R/build_pip_inventory.R:330-357`; `R/reconcile_pip_inventory.R`; run log `process-COL-20261209T200009Z.log` |
 | F25 | Every run cleans every file again. In the third run the 22 files saved by the second run were cleaned again and their save was skipped as unchanged. The read-only plan after the third run again lists 49 clean steps with the reason `output_drift`. Cause UNKNOWN. Cost: about 30 minutes for Colombia per run. | run log; read-only plan, pipdata `278e0b3…` |
+| F26 | Fourth run: the metadata step stopped at its first survey with "unused argument (alias = "pip")". `pd_reconstruct_metadata_base()` and `pd_execute_metadata()` called `pipload::load_pip_data()` with an `alias` and a `pip_id`; that function has neither argument on any branch of pipload. The tests replaced the function with a stand-in that had them. A plain R error is not a recoverable class, so the run stopped. Fixed: both calls use `pipload::pip_read()`, which already has an argument-list test (`test-dependency-api-contract.R:27`). Read only, after the fix: `pip_read()` returns the 1991 and 2023 cleaned files with the hash the shared list records. | run log; `R/pd_metadata_refresh.R:63,101` at `bea6cb8…`; pipload `4ef0d90…` `R/load_pip_data.R:54-70` |
 | F17 | A file processed on the Mac differs from the Windows version in the last digits of `welfare`, so its content hash differs and it gets a new version although the numbers are equal for practical use. Seen on one file. | F12 |
 
 No-write check (`tools/release-run/process-dry-run.R`, clean step only,
@@ -262,7 +283,7 @@ New decision for Andres:
 | D7 | F20: fix `pd_reconcile_inventory()` so a checkpoint keeps the list's own columns, with a test that the column names do not change; then save one new version of the shared list and of the release inventory without the 418 extra columns. | Yes to both. The code fix is a package change on the same branch. The one-off save writes to the shared store, so it needs Andres's word; earlier versions stay. **Approved by Andres on 2026-12-09 ("D7 yes").** Done: pipdata `efe644d2` (two tests added); lists saved once, shared list `21a6c62919b112bb`, release inventory `3efd9a4728bf2fb7`, both 4,148 rows and 38 columns. |
 | D8 | F18: add stamp's half-finished-save fix (pull request 25) to the stamp branch the run uses, and lengthen the wait for the folder rename (today 5 tries in 2 seconds). | Yes. Without the first, the next save of `COL_2011_GEIH_INC_GPWG` is expected to fail again (seen on 2026-12-08 with 7 files; not tried again today). **Approved by Andres on 2026-12-09 ("D8 yes").** Done: stamp branch `run/release-20261207-test` at `df67ba4b5a8ce37990a14acd008fbdbad62e1c97` = master + pull request 25 + `fix/snapshot-move-longer-wait` (`f52636f`: 10 tries, pause doubling to 8 seconds, about 47 seconds). stamp suite: 414 tests, 0 failed. |
 | D9 | F19: a failed save of one survey is recorded and the run goes on with the other surveys, as it does for a survey that fails cleaning. | Yes. It follows "survey-level results do not depend on other surveys" (`SYSTEM_DESIGN.md`, section 9). It changes what a run does on a failed save and the tests that pin it, so it needs Andres's word. **Approved by Andres on 2026-12-09 ("D9 yes").** Done in pipdata `eb60d763`: clean step and metadata step (the price step already did it, `R/pd_deflate_pipeline.R:536-552`); the reason stamp gives is kept in the message. One existing test changed: `V10 crash restart matrix` in `test-pd-run-pipeline.R` expects `entity_failed`, before `fatal_uncommitted`, for a metadata save that failed; its other checks are unchanged. Four tests added. A survey whose save fails loses its pointers in the shared list for this release until a later run saves it (`pd_invalidate_failed_action()`), as a survey that fails cleaning does. |
-| D10 | F24: save one new version of the shared list and of the release inventory in which the two `COL_2024_GEIH` rows have `welfare_type` "INC" (the fourth part of their output name). Nothing else changes. Script, read-only pass done: `repair-welfare-type-20261209.R` on the temp share. | Yes. Without it no run for Colombia can be planned (verified read only). It writes to the shared store, so it needs Andres's word; earlier versions stay. **Open.** |
+| D10 | F24: save one new version of the shared list and of the release inventory in which the two `COL_2024_GEIH` rows have `welfare_type` "INC" (the fourth part of their output name). Nothing else changes. Script, read-only pass done: `repair-welfare-type-20261209.R` on the temp share. | Yes. Without it no run for Colombia can be planned (verified read only). It writes to the shared store, so it needs Andres's word; earlier versions stay. **Approved by Andres 2026-12-09 and done**: release inventory `a5c825503438dc15`, shared list `729c4a59ce8687d2`; besides the two cells, the save sets the list's pointer to the new release inventory, as every save does. |
 
 ## Out of scope
 
@@ -335,9 +356,22 @@ New decision for Andres:
   (`pip_repository/pip_deflated`), not one per release. Whether that is
   intended was not checked against the design.
 - F4 was seen in a preview and in the code, not in a run of the stage.
-- NOT RUN after the third run: the metadata and price-adjustment steps, on
-  any file. Their planning passes read only once D10 is done; what they do
-  when they write is UNKNOWN.
+- NOT RUN after the fourth run: the metadata step past its first read, and
+  the price-adjustment step, on any file. What they do when they write is
+  UNKNOWN.
+- A static check of pipdata's calls to the other PIP packages (164 calls,
+  named arguments against the installed functions) found only F26. It does
+  not check arguments passed by position or what a function returns. It
+  also lists `wbpip::md_clean_data`, `pipaux::compare_aux_releases` and
+  `pipaux::compare_aux_vintages` as not exported; not followed up (the
+  clean step runs).
+- F25 in the fourth run: all 49 files were cleaned again (24 minutes) and no
+  save was needed. Cause still UNKNOWN.
+- The run script has no way to process one survey; `pd_run_pipeline()` has
+  an `inv` argument that could carry it (not tried).
+- On 2026-12-09 the main branches of pipdata, pipload, pipfun, pipaux, wbpip
+  and stamp moved by documentation commits only (0 code lines in `R/`,
+  checked by diff). The run library pins commits and is unaffected.
 - UNKNOWN: why the share refused the rename for one save out of 66 in the
   second run. The third run made 81 saves (27 survey files, 27 of each
   list) and none was refused; whether the longer wait was ever needed is

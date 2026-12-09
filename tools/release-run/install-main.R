@@ -71,9 +71,11 @@ overrides <- c(
   # columns of the shared list at each checkpoint (D7), records a survey
   # that could not be saved and goes on with the others (D9), and can start
   # from the record of an earlier run (its planning left a search index on
-  # the table that the run's safety check compares exactly), and gives a
-  # survey that is new to the shared list its welfare type.
-  pipdata = "PIP-Technical-Team/pipdata@bea6cb8a5aded4f9144f0fc9a9302b3f92c10d4e",
+  # the table that the run's safety check compares exactly), gives a survey
+  # that is new to the shared list its welfare type, and reads the files the
+  # metadata step needs with pipload's reader that takes a store and a
+  # version.
+  pipdata = "PIP-Technical-Team/pipdata@a2328c84b35d29f8cddbad97684c430873535c4c",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
