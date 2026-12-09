@@ -149,7 +149,7 @@ Same commits as Phase 3. The frozen-signature tests of `pd_run_pipeline()`
 6. `tools/release-run/run-release.R` passes the country codes to `process`,
    as it does for `download` and `validate`.
 
-### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 DONE; 9 and 10 NOT RUN
+### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 DONE; 9 FAIL (first run); 10 NOT RUN
 Step 7: `pd_completeness_report()`, pipdata
 `fbc4e66c74522df5c5bdb897febae3530d401d28`. It is called by
 `tools/release-run/run-release.R` before and after the stage, not from
@@ -167,7 +167,11 @@ list are among the 52 files; 5 files are new to the shared list
 (`COL_1980_ENH_v01_M_v01_A_GMD_GROUP`, `COL_1988_ENH_v01_M_v01_A_GMD_GROUP`,
 `COL_1989_ENH_v01_M_v01_A_GMD_GROUP`, `COL_2024_GEIH_V01_M_V01_A_GMD_ALL`,
 `COL_2024_GEIH_V01_M_V01_A_GMD_GPWG`); still needs `--bootstrap`.
-Step 9 now waits only for Andres's approval of the run.
+Step 9, first run (2026-12-09 16:15 UTC, approved by Andres, pipdata
+`08ab04a16035fcbe2bce14b86ce08b1dc80ad419`): **FAIL**. Result line:
+"failed (terminal) selected=52, attempted=4, succeeded=0, failed=4,
+skipped=48". Findings F11 to F15 below. Step 10: NOT RUN (no price-adjusted
+output exists). A second run needs D6 and a new approval.
 7. New function in pipdata, called at the end of the stage and usable alone:
    one table with the PFW surveys that are not available and the available
    surveys PFW does not list, by country, year and survey. It prints a short
@@ -193,12 +197,27 @@ Step 9 now waits only for Andres's approval of the run.
 | F8 | The 191 validated Colombia files are 52 survey-module groups with 1 to 7 versions each. The stage would clean all 191. The output name does not carry the version, so 42 output names would be written by more than one version (example: `COL_2001_ECH_INC_ALL` by versions 6 and 5). The older route kept the newest version (`last_ver_inv()`, `R/utils.R:335-366`, called in `R/valid_dlw_load.R:123,593`); the new route does not call it. The shared list holds 47 Colombia rows, all the newest validated version. April: 10,533 validated files, 4,511 groups, 4,148 rows in the shared list. | read-only counts, pipdata `fbc4e66…` |
 | F9 | 354 of 4,148 rows in the shared list (60 countries; none Colombian) cannot match PCE (349) or CPI (5) in this release's auxiliary data. The planning checked every row and stopped. It now checks the surveys in scope only (pipdata `5e01ba3…`). A run for all countries would still stop on them. | read-only count |
 | F10 | At every checkpoint the stage writes the release inventory as a full copy of the shared list. | `R/dependency_manifest.R`, `pd_finalize_checkpoint()` |
+| F11 | The run script printed the one-line result and not the errors, so the four error messages of the first real run were lost. Fixed: `tools/release-run/run-release.R` now prints every error and warning of the run and of each step. | log `process-COL-20261209T161533Z.log` on the temp share |
+| F12 | What the failed run wrote: first version of the release inventory (4,148 rows) and of `recode_spec` for `20261207_TEST`; a new version of the shared list in which only `latest_release_version_id` differs (all rows); a new version `62ce3e174090ca15` of `COL_1991_ENH_INC_GROUP` in the surveys store that the shared list does not point to. That version equals the August one except for rounding in the last digits of `welfare` (`all.equal()` is TRUE). No manifest was written. | read-only comparison of store versions |
+| F13 | Cause of the stop: `pd_revalidate_snapshot()` matched the receipt of a saved file to its catalog row by the address as text. The catalog holds the Windows address in lower case; a save from the Mac reports the Mac address. Fixed in pipdata `ee97c097f59f90dde962285a7a6ac72a504c8607` (`pd_catalog_path()`), also in `pd_advance_execution_state()`. | `R/dependency_execution.R`; emulation on real data |
+| F14 | In a session that only processes, haven is not loaded and cleaning micro data stops hard with "Can't convert `x` <haven_labelled> to <character>". Fixed in pipdata `6a6bc5b0a33a2a1d76aae0c0b9216ae32826cdd0` (`inv_dlw_load()` loads haven). | `R/inv_dlw_load.R`; `COL_2001_ECH_V01_M_V06_A_GMD_ALL` |
+| F15 | 38 of the 52 Colombia files have rows with no welfare value (0.25% to 1.5% of rows in the six files measured). `format_wlf()` refuses the survey when any value is missing. That check was added on 2026-11-02 (pipdata `57006c2f39fc6f3e03413515ee941d122e44c6dd`) and runs before `wbpip_clean()`, the step that drops those rows. The August versions in the store have exactly those rows dropped (2018: 762,753 raw rows, 3,000 without welfare, 759,753 stored). Not fixed: decision D6. | `R/pd_dlw_clean.R:75-76,190-213`; read-only counts |
+| F16 | `COL_1980`, `COL_1988` and `COL_1989` `ENH` GROUP files have no `gd_type` variable; cleaning refuses them (`gd_type_miss`) and the run goes on. They were never in the shared list. PFW lists them. | no-write check |
+| F17 | A file processed on the Mac differs from the Windows version in the last digits of `welfare`, so its content hash differs and it gets a new version although the numbers are equal for practical use. Seen on one file. | F12 |
+
+No-write check (`tools/release-run/process-dry-run.R`, clean step only,
+pipdata `6a6bc5b…` installed, nothing saved): 11 files pass (1991 GROUP and
+the ten ECH files of 2001 to 2005), 41 are refused and the run goes on (38
+for F15, 3 for F16), none stops the run. With the F15 check tried after the
+drop step (`--welfare-check-after`, in memory only): 49 pass, 3 are refused
+(F16), none stops the run.
 
 New decision for Andres:
 
 | ID | Decision | Recommendation |
 |---|---|---|
 | D5 | Before step 9: the processing stage keeps the newest version of each survey and module (highest master version, then highest alternative version), as the older route did. | Yes. Without it the real run is not safe to start. This is Question 2 of `notes/survey-data-flow.md`. **Approved by Andres on 2026-12-09 ("D5: option A").** Done in pipdata `08ab04a16035fcbe2bce14b86ce08b1dc80ad419` (`pd_newest_survey_versions()`). |
+| D6 | The check "no missing welfare value" (F15) runs after the step that drops rows with missing values, not before. The check on the cleaned output (`.validate_clean_survey()`) still refuses any missing value in what is saved. | Yes. Without it 38 of 52 Colombia surveys cannot be processed. It changes a validation rule added on 2026-11-02 and the tests that pin it, so it needs Andres's word. **Open.** |
 
 ## Out of scope
 
@@ -221,6 +240,12 @@ New decision for Andres:
   `pd_run_pipeline()` passes `metadata_measures = c("cpi", "ppp", "pop")`;
   whether that is intended is UNKNOWN.
 - What the release inventory should hold (F10; Question 5 of the note).
+- F15: when rows are dropped for a missing welfare value, say how many in
+  the run's warnings.
+- F17: whether a content hash should ignore rounding in the last digits.
+- F16: whether PFW should list the three old GROUP files, or the files
+  should get a `gd_type`.
+- A unit test for F14 (it needs a session without haven loaded).
 - D5, to confirm with Andres: the newest version is chosen among all the
   files that were checked. When it is not valid, the older valid version
   does not take its place (as `last_ver_inv()` does). Colombia has no such

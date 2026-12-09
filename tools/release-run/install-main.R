@@ -63,8 +63,10 @@ overrides <- c(
   # have": the release name comes from pipfun; the processing function
   # registers its own stores, works with the surveys validated now and with
   # the newest version of each survey and module, takes a country choice,
-  # and has a completeness report against PFW.
-  pipdata = "PIP-Technical-Team/pipdata@08ab04a16035fcbe2bce14b86ce08b1dc80ad419",
+  # has a completeness report against PFW, matches a file saved from this
+  # machine to a store row that was written from Windows, and loads haven
+  # before it reads a survey file.
+  pipdata = "PIP-Technical-Team/pipdata@6a6bc5b0a33a2a1d76aae0c0b9216ae32826cdd0",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.

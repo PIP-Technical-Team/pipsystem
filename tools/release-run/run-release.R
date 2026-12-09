@@ -283,4 +283,33 @@ if (!is.null(result) && stage %in% c("download", "validate", "process")) {
   print(result)
 }
 
+# The printed result is a one-line summary. The reasons are inside it: show
+# every error and warning of the run, so the log says which survey failed and
+# why. Without this the reasons are lost when the R session ends.
+show_conditions <- function(records, label) {
+  for (record in records) {
+    if (!is.list(record)) {
+      next
+    }
+    where <- record$entity_id
+    if (is.null(where) || is.na(where)) {
+      where <- "(run)"
+    }
+    message(
+      "  [", label, "] ", record$stage, " ", where, ": ",
+      record$code, ": ", record$message
+    )
+  }
+}
+if (identical(stage, "process") && is.list(result)) {
+  # Conditions of the whole run, then those of each step (clean, metadata,
+  # price adjustment).
+  show_conditions(result$warnings, "warning")
+  show_conditions(result$errors, "error")
+  for (step in result$stage_results) {
+    show_conditions(step$warnings, "warning")
+    show_conditions(step$errors, "error")
+  }
+}
+
 message("Stage '", stage, "' finished.")
