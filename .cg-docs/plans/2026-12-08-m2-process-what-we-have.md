@@ -8,7 +8,7 @@ language: "R"
 estimated-effort: "medium"
 deviation-policy: "autonomous"
 artifact-schema-version: 1
-current-phase: 2
+current-phase: 5
 phases: 5
 tags: [m2, release-run, pipdata, scope, pfw]
 ---
@@ -97,10 +97,16 @@ request. Nothing is merged without Andres.
 1. Add the D1 text to `SYSTEM_DESIGN.md`, section 9, with this chat as the
    approval source. Check: `pipsys check-doc` passes.
    Done, together with Andres's explanation of the survey flow. One existing
-   Decided sentence was reworded (PFW role 1, section 3.3). `check-doc`
-   reports no problems.
+   Decided sentence was reworded (PFW role 1, section 3.3).
+   Correction, 2026-12-08: an earlier version of this line said `check-doc`
+   reports no problems. That was wrong. It lists 53 problems: 49 were there
+   before this plan (one "no ## Gaps section", the rest are citations of
+   package files, which the tool looks for inside pipsystem), and 4 are new
+   citations of the same kind added with this plan. No local citation is
+   broken.
 
-### Phase 2. Release name (pipdata)
+### Phase 2. Release name (pipdata). DONE 2026-12-08
+pipdata `76518dc0aea74ccb0436321b58505c7966349b4b`.
 2. `pd_dependency_context()` takes release and identity from pipfun's working
    release when the two options are not set (F3). The options still win when
    set, so existing tests keep working.
@@ -109,7 +115,19 @@ request. Nothing is merged without Andres.
 3. The processing function registers the `pip_deflated` store itself, the
    same way the validation function does (F4). Check: one test.
 
-### Phase 3. Missing surveys do not stop the run (pipdata)
+### Phase 3. Missing surveys do not stop the run (pipdata). DONE 2026-12-08
+pipdata `f64e858ef607f613defe3f612c4d40c5c0c16752` and
+`5e01ba366e1fafe360419a7ee5cf21cc2461c6d8`. Three things differ from the
+text below:
+- The stop sat in three places, not two; all three are changed.
+- To keep D3 true, the work list is limited to the surveys validated now.
+  Listing a survey is not enough: the engine planned later steps for every
+  survey in the shared list.
+- The run result has a fixed shape, so the list is in its `warnings` (code
+  `pipdata_surveys_not_validated`), not in a new field.
+One column of the shared list, `latest_release_version_id`, is one value for
+the whole table and changes on every row at each write. Survey rows are
+otherwise untouched.
 4. At the two call sites of F1 the stop becomes a record: the run goes on,
    and the surveys are returned in the run result under "processed before,
    not validated now". Their stored files and their rows in the shared list
@@ -117,7 +135,10 @@ request. Nothing is merged without Andres.
    Check: the three tests of F2, changed as in D2, plus one new test that the
    untouched rows are still in the shared list after a run.
 
-### Phase 4. Country choice (pipdata and pipsystem)
+### Phase 4. Country choice (pipdata and pipsystem). DONE 2026-12-08
+Same commits as Phase 3. The frozen-signature tests of `pd_run_pipeline()`
+(three) gain the new argument. `run-release.R process` also takes
+`--bootstrap` for the first processing run of a release.
 5. `pd_run_pipeline(countries = NULL)`. With codes, the work list keeps only
    the surveys of those countries, through the existing selection of F5. The
    shared list is never cut, so the rows of other countries survive every
@@ -128,7 +149,16 @@ request. Nothing is merged without Andres.
 6. `tools/release-run/run-release.R` passes the country codes to `process`,
    as it does for `download` and `validate`.
 
-### Phase 5. Completeness report and real evidence
+### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; 9 and 10 NOT RUN
+Step 7: `pd_completeness_report()`, pipdata
+`fbc4e66c74522df5c5bdb897febae3530d401d28`. It is called by
+`tools/release-run/run-release.R` before and after the stage, not from
+inside `pd_run_pipeline()` (that function's tests count every read; see
+Later). Real data, Colombia: PFW lists 30 surveys, 30 validated, 0 missing,
+0 extra.
+Step 8: the preview plans in 10 seconds: 191 clean steps, 47 metadata, 47
+price adjustment, Colombia only; needs `--bootstrap`. **It also shows that
+step 9 must wait** (F8 below).
 7. New function in pipdata, called at the end of the stage and usable alone:
    one table with the PFW surveys that are not available and the available
    surveys PFW does not list, by country, year and survey. It prints a short
@@ -147,6 +177,20 @@ request. Nothing is merged without Andres.
 10. Compare one Colombia number with published PIP. PASS, FAIL or NOT RUN is
     recorded as it comes out.
 
+## Found by the preview (2026-12-08)
+
+| # | Fact | Where |
+|---|---|---|
+| F8 | The 191 validated Colombia files are 52 survey-module groups with 1 to 7 versions each. The stage would clean all 191. The output name does not carry the version, so 42 output names would be written by more than one version (example: `COL_2001_ECH_INC_ALL` by versions 6 and 5). The older route kept the newest version (`last_ver_inv()`, `R/utils.R:335-366`, called in `R/valid_dlw_load.R:123,593`); the new route does not call it. The shared list holds 47 Colombia rows, all the newest validated version. April: 10,533 validated files, 4,511 groups, 4,148 rows in the shared list. | read-only counts, pipdata `fbc4e66…` |
+| F9 | 354 of 4,148 rows in the shared list (60 countries; none Colombian) cannot match PCE (349) or CPI (5) in this release's auxiliary data. The planning checked every row and stopped. It now checks the surveys in scope only (pipdata `5e01ba3…`). A run for all countries would still stop on them. | read-only count |
+| F10 | At every checkpoint the stage writes the release inventory as a full copy of the shared list. | `R/dependency_manifest.R`, `pd_finalize_checkpoint()` |
+
+New decision for Andres:
+
+| ID | Decision | Recommendation |
+|---|---|---|
+| D5 | Before step 9: the processing stage keeps the newest version of each survey and module (highest master version, then highest alternative version), as the older route did. | Yes. Without it the real run is not safe to start. This is Question 2 of `notes/survey-data-flow.md`. |
+
 ## Out of scope
 
 - Sending a release to the API, and any check at that door.
@@ -160,15 +204,23 @@ request. Nothing is merged without Andres.
   rows for 2,527 country-year-survey combinations).
 - Saving the completeness table in the release folder.
 - pipfun setting the two options itself, if the team prefers that side.
+- Calling the completeness report from inside `pd_run_pipeline()`.
+- A survey in scope that cannot match its inputs (F9): report it and skip it
+  instead of stopping the plan. Needed before a run for all countries.
+- `pd_snapshot_current()` asks for GDP and PCE in the metadata step although
+  `pd_run_pipeline()` passes `metadata_measures = c("cpi", "ppp", "pop")`;
+  whether that is intended is UNKNOWN.
+- What the release inventory should hold (F10; Question 5 of the note).
 
 ## Gaps
 
-- UNKNOWN: whether anything else stops the stage after F1, F3 and F4. It has
-  never run on this data from the Mac. Step 8 is there to find out before
-  anything is written.
-- UNKNOWN: how many of the 191 validated Colombia files the stage cleans. The
-  shared list holds 47 Colombia rows, so a choice of version happens
-  somewhere; its place in the code was not traced.
+- UNKNOWN: whether anything else stops the stage once it starts writing. The
+  plan-only preview passes; the stage itself has never run on this data from
+  the Mac.
+- Answered by the preview: the stage would clean all 191 Colombia files; the
+  choice of version is not made in this route (F8).
+- UNKNOWN: what the reconciliation of the shared list does when two versions
+  give the same output name. Not tried; D5 avoids the case.
 - The price-adjusted store is one shared folder
   (`pip_repository/pip_deflated`), not one per release. Whether that is
   intended was not checked against the design.

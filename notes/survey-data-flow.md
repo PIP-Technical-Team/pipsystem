@@ -97,8 +97,17 @@ releases; "per release" means one copy in each release's folder.
 | Tell the user what PFW lists and we lack, and the reverse | No such report was found | UNKNOWN whether one exists elsewhere |
 | The release name reaches every package | pipdata reads two R options that pipfun does not set | `R/dependency_contract.R:266-273` |
 
+| The release inventory says which surveys and versions belong to the release | At every checkpoint the processing function writes the release inventory as a full copy of the shared survey list (master inventory): every survey ever processed, whatever the release and whatever PFW lists. It then writes the version of that copy on every row of the shared list (column `latest_release_version_id`). | pipdata `R/dependency_manifest.R` (`pd_finalize_checkpoint()`, `pd_release_inventory_candidate()`), seen at `76518dc…` plus the working changes |
+
 The plan `.cg-docs/plans/2026-12-08-m2-process-what-we-have.md` covers rows
-1, 3 and 4. Row 2 waits for Question 1.
+1, 3 and 4. Row 2 waits for Question 1. Row 5 was found on 2026-12-08 while
+testing that plan; it waits for Question 5.
+
+Status on 2026-12-08, pipdata branch `feat/process-what-we-have`: rows 1, 3
+and 4 are changed in code. The run goes on, limits its work list to the
+surveys validated now (and to the chosen countries), and reports the others
+in the `warnings` of its result. `pd_completeness_report()` compares PFW with
+what is available. The release name comes from pipfun.
 
 ## 6. Questions for Andres (open on 2026-12-08)
 
@@ -110,16 +119,39 @@ The plan `.cg-docs/plans/2026-12-08-m2-process-what-we-have.md` covers rows
    surveys. Proposed: process only the newest version of each module; an
    older version is in storage only if it was processed when it was the
    newest. (The older code route does this in `last_ver_inv()`,
-   `R/utils.R:335-366`; whether the new route does is UNKNOWN.)
+   `R/utils.R:335-366`.) Seen on 2026-12-08: the new route
+   (`pd_run_pipeline()`) does not. The 191 files are 52 survey-module groups
+   with 1 to 7 versions each; the route would clean all 191, and 42 output
+   names would be written by more than one version, because the output name
+   does not carry the version (example: `COL_2001_ECH_INC_ALL` from versions
+   6 and 5). The shared survey list holds 47 Colombia rows and all 47 are
+   the newest validated version, so earlier releases did keep the newest
+   only. April (`20260401_TEST`): 10,533 validated files, 4,511 groups,
+   4,148 rows in the shared list. **The real Colombia run waits for this
+   answer.**
 3. **How PFW leaves a survey out.** By deleting its row, or by setting
    `inpovcal` to 0? The code keeps rows with `inpovcal == 1`.
 4. **The notice before processing.** Proposed: a printed notice and a saved
    table; the run does not wait for an answer.
+5. **What the release inventory holds.** Today it is a full copy of the
+   shared survey list (section 5, row 5). After a Colombia-only run, the
+   release inventory of `20261207_TEST` would list about 4,100 surveys, most
+   of them not processed in this release. Under the rules of section 3 it
+   should hold the surveys of this release only, each with the version the
+   release uses. Proposed: keep the copy as it is for this test run (it is
+   what the code does and earlier versions are kept), and decide the right
+   content of the release inventory as its own design item before any
+   release that leaves the team.
 
 ## 7. UNKNOWN
 
-- Whether the April release inventory was filtered by PFW (it has the same
-  number of rows as the master inventory).
+- Whether the April release inventory was filtered by PFW. It has the same
+  number of rows as the master inventory, and the processing code writes it
+  as a full copy of that list (section 5, row 5), so probably not; the April
+  run itself was not traced.
+- 354 of 4,148 rows in the shared list (60 countries, none Colombian) have
+  no PCE (349) or CPI (5) value in the auxiliary data of `20261207_TEST`.
+  Whether PCE is expected to be missing for them was not checked.
 - What the log files in `pip_repository/pip_logs` record, and which other
   logs exist.
 - Whether the price-adjusted store (`pip_repository/pip_deflated`, one

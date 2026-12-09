@@ -58,12 +58,12 @@ overrides <- c(
   # from a script; PFW keeps its own region codes; GDM finds its inventory
   # file without a fixed Y: drive.
   pipaux = "PIP-Technical-Team/pipaux@aa712fbc13414ae3f97bf3cf18e7f9e638bdf0e4",
-  # pipdata branch fix/validation-report-real-data (pull request 46): main
-  # plus one fix in the validation engine. Without it a real validation run
-  # cannot save its report: the count of violations has a different type when
-  # every check of a survey passes, and a check that runs twice on one
-  # variable makes that survey fail.
-  pipdata = "PIP-Technical-Team/pipdata@202e17c5cbdb9aeb1fe1fdb45b5fe6dd45c1d5e8",
+  # pipdata branch feat/process-what-we-have: main plus pull request 46 (a
+  # real validation run can save its report) plus the plan "Process what we
+  # have": the release name comes from pipfun; the processing function
+  # registers its own stores, works with the surveys validated now, takes a
+  # country choice, and has a completeness report against PFW.
+  pipdata = "PIP-Technical-Team/pipdata@fbc4e66c74522df5c5bdb897febae3530d401d28",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.

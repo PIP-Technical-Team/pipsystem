@@ -4,8 +4,12 @@
 #   Rscript --no-init-file tools/release-run/run-release.R <stage> [country ...]
 #
 # Without country codes a stage works on every country. With codes (for
-# example COL, or COL PRY) the stages `download` and `validate` work only on
-# those countries.
+# example COL, or COL PRY) the stages `download`, `validate` and `process`
+# work only on those countries.
+#
+# Add --bootstrap to `process` the first time a release is processed. pipdata
+# keeps a record of what it built from which inputs. A new release has no
+# such record yet, and without the flag pipdata stops instead of rebuilding.
 #
 # Stages, in order:
 #   check     read only: drive, package versions, is the release registered
@@ -29,9 +33,10 @@ stages    <- c("check", "release", "aux", "download", "validate", "process")
 arguments <- commandArgs(trailingOnly = TRUE)
 stage     <- arguments[1L]
 is_worker <- "--worker" %in% arguments
+bootstrap <- "--bootstrap" %in% arguments
 
 # Country codes after the stage; NULL means every country.
-countries <- setdiff(arguments[-1L], "--worker")
+countries <- setdiff(arguments[-1L], c("--worker", "--bootstrap"))
 if (length(countries) == 0L) {
   countries <- NULL
 }
@@ -50,7 +55,9 @@ if (!is_worker) {
   script <- "tools/release-run/run-release.R"
   # caffeinate keeps the Mac awake while the stage runs.
   command <- c(
-    "-i", "Rscript", "--no-init-file", script, stage, countries, "--worker"
+    "-i", "Rscript", "--no-init-file", script, stage, countries,
+    if (bootstrap) "--bootstrap",
+    "--worker"
   )
 
   repeat {
@@ -120,6 +127,25 @@ set_working_release <- function() {
     main_dir = pipeline_folder,
     verbose  = FALSE
   )
+}
+
+# PFW against what is available, for the chosen countries. It prints a short
+# notice and the list of differences. A problem in the report itself must
+# never stop a stage, so it is caught and shown.
+report_completeness <- function(...) {
+  tryCatch(
+    {
+      report <- pipdata::pd_completeness_report(countries = countries, ...)
+      if (nrow(report) > 0L) {
+        print(report)
+      }
+    },
+    error = function(e) {
+      message("Completeness report not available: ", conditionMessage(e))
+    }
+  )
+
+  invisible(NULL)
 }
 
 run_stage <- list(
@@ -210,10 +236,32 @@ run_stage <- list(
     )
   },
 
-  # Step 5. Clean, deflate with this release's CPI and PPP, and save.
+  # Step 5. Clean, deflate with this release's CPI and PPP, and save. Works
+  # with the surveys that are validated now; the others are left as they are.
   process = function() {
     set_working_release()
-    pipdata::pd_run_pipeline(verbose = TRUE)
+
+    # Before: which surveys PFW lists are validated, and which validated
+    # surveys PFW does not list. The notice informs; the stage goes on.
+    report_completeness(available_label = "validated")
+
+    result <- pipdata::pd_run_pipeline(
+      verbose   = TRUE,
+      bootstrap = bootstrap,
+      countries = countries
+    )
+
+    # After: the same comparison with the surveys that came out of the last
+    # step (price adjustment), in this run or in an earlier one.
+    deflated <- result$stage_results$deflate$units
+    if (!is.null(deflated)) {
+      report_completeness(
+        available       = deflated[deflated$status %in% c("success", "cached"), ],
+        available_label = "processed"
+      )
+    }
+
+    result
   }
 )
 
