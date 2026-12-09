@@ -1,0 +1,72 @@
+[
+  {
+    "objectID": "architecture.html",
+    "href": "architecture.html",
+    "title": "System architecture",
+    "section": "",
+    "text": "A revised CPI value can affect a subset of surveys. The project aims to identify the affected inputs and rerun their dependent calculations. The charter describes the objective and delivery milestones. Project charter."
+  },
+  {
+    "objectID": "architecture.html#why-incremental-execution-matters",
+    "href": "architecture.html#why-incremental-execution-matters",
+    "title": "System architecture",
+    "section": "",
+    "text": "A revised CPI value can affect a subset of surveys. The project aims to identify the affected inputs and rerun their dependent calculations. The charter describes the objective and delivery milestones. Project charter."
+  },
+  {
+    "objectID": "architecture.html#follow-an-estimate-through-the-system",
+    "href": "architecture.html#follow-an-estimate-through-the-system",
+    "title": "System architecture",
+    "section": "Follow an estimate through the system",
+    "text": "Follow an estimate through the system\nThe design associates work with a release and records the versions of data, code and decisions behind published estimates. The package repositories own their pipeline components. The system design records agreed contracts and open questions. Read the system design."
+  },
+  {
+    "objectID": "architecture.html#find-the-package-responsible",
+    "href": "architecture.html#find-the-package-responsible",
+    "title": "System architecture",
+    "section": "Find the package responsible",
+    "text": "Find the package responsible\nUse the MetaPIP directory to move between auxiliary data, survey preparation, loading, estimation and the API. Browse the PIP packages."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Understand and coordinate the PIP pipeline",
+    "section": "",
+    "text": "Poverty and Inequality Platform\n\n\nFind the operating guide, architecture and milestones for the project that coordinates incremental work across the PIP packages.\nDaily workflow System architecture"
+  },
+  {
+    "objectID": "index.html#project-guides",
+    "href": "index.html#project-guides",
+    "title": "Understand and coordinate the PIP pipeline",
+    "section": "Project guides",
+    "text": "Project guides\n\nDaily workflow covers how to get oriented, choose a task and follow its handoff.\nSystem architecture explains how changes to data and code determine which work must run.\nProject charter gives the current focus, constraints and deliverables.\nMetaPIP package directory connects the project to the R package documentation."
+  },
+  {
+    "objectID": "workflow.html",
+    "href": "workflow.html",
+    "title": "Daily workflow",
+    "section": "",
+    "text": "Begin in the pipsystem checkout. The user wiki explains how the coordinator reviews saved handoffs and how a contributor identifies the next task. Read the user wiki."
+  },
+  {
+    "objectID": "workflow.html#get-oriented",
+    "href": "workflow.html#get-oriented",
+    "title": "Daily workflow",
+    "section": "",
+    "text": "Begin in the pipsystem checkout. The user wiki explains how the coordinator reviews saved handoffs and how a contributor identifies the next task. Read the user wiki."
+  },
+  {
+    "objectID": "workflow.html#work-in-the-owning-repository",
+    "href": "workflow.html#work-in-the-owning-repository",
+    "title": "Daily workflow",
+    "section": "Work in the owning repository",
+    "text": "Work in the owning repository\nUse the current project scope, package branch and evidence requirements to identify where each change belongs. The package repository holds the implementation and tests. The project hub records progress and links the work across packages. Follow the usage guide."
+  },
+  {
+    "objectID": "workflow.html#review-progress",
+    "href": "workflow.html#review-progress",
+    "title": "Daily workflow",
+    "section": "Review progress",
+    "text": "Review progress\nCheck the handoff for the source revision, test outcomes and remaining work. The charter records the current focus. Configuration and project boundaries · Project charter."
+  }
+]
