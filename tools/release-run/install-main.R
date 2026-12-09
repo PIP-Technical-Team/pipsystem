@@ -46,13 +46,14 @@ overrides <- c(
   # pipeline folder when the package loads, and makes new_pip_release()
   # register the release only. pipdata main still pins an older commit.
   pipfun = "PIP-Technical-Team/pipfun@a5b8ca60d180921a373080f6a1da0299ebc2629f",
-  # stamp branch run/release-20261207-test: stamp's ready_cran branch plus
-  # two fixes that each have their own branch. (1) For a network share
-  # mounted on macOS: save without a lock where files cannot be locked, and
-  # retry the snapshot folder move. (2) A saved file is identified by its
-  # place inside its store, not by its full address, so files saved from
-  # Windows or under another mount name are found.
-  stamp = "randrescastaneda/stamp@f25aa9db28d8e8cc2e247e6c178ea65872865624",
+  # stamp branch run/release-20261207-test: stamp's master (which now holds
+  # the two earlier fixes: saving on a network share mounted on macOS, and
+  # finding a file by its place inside its store) plus two fixes that each
+  # have their own branch. (1) Pull request 25: a save that stopped half way
+  # is saved again, so its version is recorded, and a failed save keeps its
+  # reason. (2) The move of the snapshot folder is tried for about 47
+  # seconds, not 2 (decision D8).
+  stamp = "randrescastaneda/stamp@df67ba4b5a8ce37990a14acd008fbdbad62e1c97",
   # pipaux branch run/release-20261207-test: main plus three fixes that each
   # have their own branch: the duplicate-key check works when pipaux is run
   # from a script; PFW keeps its own region codes; GDM finds its inventory
@@ -65,9 +66,14 @@ overrides <- c(
   # the newest version of each survey and module, takes a country choice,
   # has a completeness report against PFW, matches a file saved from this
   # machine to a store row that was written from Windows, loads haven
-  # before it reads a survey file, and checks for missing welfare values
-  # after the step that drops the rows without welfare (decision D6).
-  pipdata = "PIP-Technical-Team/pipdata@13d264ac13c6790ef891f0ff40a83fd2e35cace2",
+  # before it reads a survey file, checks for missing welfare values after
+  # the step that drops the rows without welfare (decision D6), keeps the
+  # columns of the shared list at each checkpoint (D7), records a survey
+  # that could not be saved and goes on with the others (D9), and can start
+  # from the record of an earlier run (its planning left a search index on
+  # the table that the run's safety check compares exactly), and gives a
+  # survey that is new to the shared list its welfare type.
+  pipdata = "PIP-Technical-Team/pipdata@bea6cb8a5aded4f9144f0fc9a9302b3f92c10d4e",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
