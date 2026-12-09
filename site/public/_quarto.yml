@@ -11,7 +11,7 @@ website:
     left:
       - workflow.qmd
       - architecture.qmd
-      - text: PIP ecosystem
+      - text: MetaPIP · Ecosystem
         href: https://pip-technical-team.github.io/metapip/
     right:
       - text: GitHub

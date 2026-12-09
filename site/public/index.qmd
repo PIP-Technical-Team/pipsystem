@@ -15,9 +15,32 @@ Find the operating guide, architecture and milestones for the project that coord
 [Daily workflow](workflow.qmd){.btn .btn-primary} [System architecture](architecture.qmd){.btn .btn-outline-primary}
 :::
 
+Use pipsystem to understand the pipeline design and coordinate work that crosses package boundaries. The daily guide covers where to start, and the architecture guide explains how changes should determine what reruns.
+
+## Setup
+
+Clone [the GitHub repository](https://github.com/PIP-Technical-Team/pipsystem) to work on the project. Install Quarto if you want to render the public guides locally. Use [MetaPIP](https://pip-technical-team.github.io/metapip/#installation) to set up the R packages.
+
 ## Project guides
 
 - [Daily workflow](workflow.qmd) covers how to get oriented, choose a task and follow its handoff.
 - [System architecture](architecture.qmd) explains how changes to data and code determine which work must run.
 - [Project charter](https://github.com/PIP-Technical-Team/pipsystem/blob/main/compound-gpid.md) gives the current focus, constraints and deliverables.
 - [MetaPIP package directory](https://pip-technical-team.github.io/metapip/) connects the project to the R package documentation.
+
+## Where it fits
+
+pipsystem documents and coordinates the incremental pipeline across the R packages. This Quarto site provides the project workflow and architecture.
+
+```{=html}
+<nav class="pip-map" aria-label="PIP ecosystem map">
+<p class="pip-map-flow"><strong>From inputs to indicators</strong> · Prepare data → Estimate indicators → Serve results</p>
+<div class="pip-stages">
+<section><h3>Prepare</h3><ul><li><a href="https://pip-technical-team.github.io/pipaux/">pipaux</a></li><li><a href="https://pip-technical-team.github.io/pipdata/">pipdata</a></li><li><a href="https://pip-technical-team.github.io/pipload/">pipload</a></li></ul></section>
+<section><h3>Estimate</h3><ul><li><a href="https://pip-technical-team.github.io/wbpip/">wbpip</a></li><li><a href="https://pip-technical-team.github.io/pipster/">pipster</a></li></ul></section>
+<section><h3>Serve</h3><ul><li><a href="https://pip-technical-team.github.io/pipapi/">pipapi</a></li></ul></section>
+<section><h3>Set up and coordinate</h3><ul><li><a href="https://pip-technical-team.github.io/metapip/">metapip</a></li><li><a href="https://pip-technical-team.github.io/pipfun/">pipfun</a></li><li><a href="https://pip-technical-team.github.io/pipsystem/" aria-current="page">pipsystem</a></li></ul></section>
+<section><h3>Test separately</h3><ul><li><a href="https://pip-technical-team.github.io/pipfaker/">pipfaker (in progress)</a></li></ul></section>
+</div>
+</nav>
+```
