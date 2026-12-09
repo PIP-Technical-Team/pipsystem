@@ -149,7 +149,7 @@ Same commits as Phase 3. The frozen-signature tests of `pd_run_pipeline()`
 6. `tools/release-run/run-release.R` passes the country codes to `process`,
    as it does for `download` and `validate`.
 
-### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 DONE; 9 FAIL (first run); 10 NOT RUN
+### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 and D6 DONE; 9 FAIL (first run), PARTIAL (second run); 10 NOT RUN
 Step 7: `pd_completeness_report()`, pipdata
 `fbc4e66c74522df5c5bdb897febae3530d401d28`. It is called by
 `tools/release-run/run-release.R` before and after the stage, not from
@@ -172,6 +172,22 @@ Step 9, first run (2026-12-09 16:15 UTC, approved by Andres, pipdata
 "failed (terminal) selected=52, attempted=4, succeeded=0, failed=4,
 skipped=48". Findings F11 to F15 below. Step 10: NOT RUN (no price-adjusted
 output exists). A second run needs D6 and a new approval.
+D6 (2026-12-09, approved by Andres, "D6: option A"): done in pipdata
+`13d264ac13c6790ef891f0ff40a83fd2e35cace2`. The check moved from
+`format_wlf()` to the new `check_wlf()`, called right after `wbpip_clean()`
+(`R/pd_dlw_clean.R:82-87,236`). No existing test was changed; four were
+added. Full suite: 717 tests, 0 failed, 45 errors (the baseline's 45, by
+name), 5 skipped. No-write check with it installed: 49 pass, 3 refused
+(F16), as expected.
+Step 9, second run (2026-12-09 17:48 to 18:02 UTC, approved once by Andres,
+pipdata `13d264a…`): **PARTIAL**. Result line: "partial (terminal)
+selected=52, attempted=26, succeeded=22, failed=4, skipped=26, cached=0,
+blocked=26, warnings=0, errors=4". The four errors: the three of F16, and
+`COL_2011_GEIH_V04_M_V01_A_GMD_GPWG`: "pipdata_clean_receipt_invalid: Clean
+artifact receipt was not verified." (F18). The metadata and price-adjustment
+steps did not start. Findings F18 to F22. Step 10: **NOT RUN** (the
+price-adjusted store has no Colombia file). A third run needs D7 to D9 and a
+new approval.
 7. New function in pipdata, called at the end of the stage and usable alone:
    one table with the PFW surveys that are not available and the available
    surveys PFW does not list, by country, year and survey. It prints a short
@@ -203,6 +219,11 @@ output exists). A second run needs D6 and a new approval.
 | F14 | In a session that only processes, haven is not loaded and cleaning micro data stops hard with "Can't convert `x` <haven_labelled> to <character>". Fixed in pipdata `6a6bc5b0a33a2a1d76aae0c0b9216ae32826cdd0` (`inv_dlw_load()` loads haven). | `R/inv_dlw_load.R`; `COL_2001_ECH_V01_M_V06_A_GMD_ALL` |
 | F15 | 38 of the 52 Colombia files have rows with no welfare value (0.25% to 1.5% of rows in the six files measured). `format_wlf()` refuses the survey when any value is missing. That check was added on 2026-11-02 (pipdata `57006c2f39fc6f3e03413515ee941d122e44c6dd`) and runs before `wbpip_clean()`, the step that drops those rows. The August versions in the store have exactly those rows dropped (2018: 762,753 raw rows, 3,000 without welfare, 759,753 stored). Not fixed: decision D6. | `R/pd_dlw_clean.R:75-76,190-213`; read-only counts |
 | F16 | `COL_1980`, `COL_1988` and `COL_1989` `ENH` GROUP files have no `gd_type` variable; cleaning refuses them (`gd_type_miss`) and the run goes on. They were never in the shared list. PFW lists them. | no-write check |
+| F18 | Second run: the share refused the folder rename that ends a stamp save of `COL_2011_GEIH_INC_GPWG` ("[EACCES] Failed to move …/versions/snapshot-152dcbf6ed7 to …/versions/c34f3c07c9023be0: permission denied"). The installed stamp tries 5 times, 0.5 seconds apart. The 65 saves before it in this run (21 survey files, 22 of the shared list, 22 of the release inventory) passed the same step. Left behind: the survey's main file and its small record are the new content (content hash `55b958cb4cb72111`, 18:02:31 UTC), no version folder for it, and an empty folder `snapshot-152dcbf6ed7`. The shared list still points to the August version `58f28f17889df19f`, which is intact. stamp's fix for a half-finished save (pull request 25, open, `4d06f4f`) is not in the installed stamp `f25aa9d…`. | run log `process-COL-20261209T174850Z.log`; stamp `R/version_store.R:911-961` at `f25aa9d…`; folder listing |
+| F19 | pipdata stops the whole run when one save fails: the class `pipdata_clean_receipt_invalid` is not in the list of errors the run survives. 26 files were never tried. | `R/pd_process_data.R:264-268`; `R/pipeline_stage_cores.R:130-134` |
+| F20 | Each clean checkpoint of a survey that already has a row adds 19 columns to the shared list and to the release inventory: the join `old[add, on = "pip_id"]` keeps both sides' columns (15 named `i.…`, plus `pipeline_version`, `latest_version_id`, `file_path`, `Checksum`), and the final `rbindlist(fill = TRUE)` spreads them to all rows. Shared list: 38 columns before the run (`24756edb0a45dc4e`), 57 after the first survey, 456 after the 22nd (`f1bbbe4e393e4044`). Rows: 4,148, same `pip_id` set, no duplicates. The run wrote 22 new versions of each list. The no-write check could not see this: it replaces the two list writers. | `R/reconcile_pip_inventory.R:41-52`; read-only comparison of versions |
+| F21 | After the second run, 22 Colombia rows of the shared list point to the data versions written today and have no metadata version (the clean step empties the later fields on purpose, `R/reconcile_pip_inventory.R:25-49`; the metadata step never ran). The other 25 Colombia rows and every other country are unchanged in the 38 original columns, except `latest_release_version_id` (all rows, now `1ea29f505ad2bc8e`). | read-only comparison |
+| F22 | pipdata's own record of a release (the manifest) and its lock are kept in a cache folder of the machine that runs (`tools::R_user_dir("pipdata", "cache")`), not on the shared drive. This Mac holds generations 20 to 22 for `20261207_TEST`; no lock is left. A run from another machine would not see them. | `R/zzz.R:4`; `R/dependency_manifest.R:1-4,53-66`; folder listing |
 | F17 | A file processed on the Mac differs from the Windows version in the last digits of `welfare`, so its content hash differs and it gets a new version although the numbers are equal for practical use. Seen on one file. | F12 |
 
 No-write check (`tools/release-run/process-dry-run.R`, clean step only,
@@ -217,7 +238,10 @@ New decision for Andres:
 | ID | Decision | Recommendation |
 |---|---|---|
 | D5 | Before step 9: the processing stage keeps the newest version of each survey and module (highest master version, then highest alternative version), as the older route did. | Yes. Without it the real run is not safe to start. This is Question 2 of `notes/survey-data-flow.md`. **Approved by Andres on 2026-12-09 ("D5: option A").** Done in pipdata `08ab04a16035fcbe2bce14b86ce08b1dc80ad419` (`pd_newest_survey_versions()`). |
-| D6 | The check "no missing welfare value" (F15) runs after the step that drops rows with missing values, not before. The check on the cleaned output (`.validate_clean_survey()`) still refuses any missing value in what is saved. | Yes. Without it 38 of 52 Colombia surveys cannot be processed. It changes a validation rule added on 2026-11-02 and the tests that pin it, so it needs Andres's word. **Open.** |
+| D6 | The check "no missing welfare value" (F15) runs after the step that drops rows with missing values, not before. The check on the cleaned output (`.validate_clean_survey()`) still refuses any missing value in what is saved. | Yes. Without it 38 of 52 Colombia surveys cannot be processed. **Approved by Andres on 2026-12-09 ("D6: option A").** Done in pipdata `13d264ac13c6790ef891f0ff40a83fd2e35cace2`. No existing test changed; four added. |
+| D7 | F20: fix `pd_reconcile_inventory()` so a checkpoint keeps the list's own columns, with a test that the column names do not change; then save one new version of the shared list and of the release inventory without the 418 extra columns. | Yes to both. The code fix is a package change on the same branch. The one-off save writes to the shared store, so it needs Andres's word; earlier versions stay. **Open.** |
+| D8 | F18: add stamp's half-finished-save fix (pull request 25) to the stamp branch the run uses, and lengthen the wait for the folder rename (today 5 tries in 2 seconds). | Yes. Without the first, the next save of `COL_2011_GEIH_INC_GPWG` is expected to fail again (seen on 2026-12-08 with 7 files; not tried again today). **Open.** |
+| D9 | F19: a failed save of one survey is recorded and the run goes on with the other surveys, as it does for a survey that fails cleaning. | Yes. It follows "survey-level results do not depend on other surveys" (`SYSTEM_DESIGN.md`, section 9). It changes what a run does on a failed save and the tests that pin it, so it needs Andres's word. **Open.** |
 
 ## Out of scope
 
@@ -245,6 +269,14 @@ New decision for Andres:
 - F17: whether a content hash should ignore rounding in the last digits.
 - F16: whether PFW should list the three old GROUP files, or the files
   should get a `gd_type`.
+- F22: where the manifest and the lock should live so that every machine
+  sees them. Evidence for an Open design item; not changed.
+- `format_wgt()` still refuses a survey with any missing weight before the
+  drop step, which also drops rows without weight. Colombia has no such
+  file.
+- A save failure reaches the run result without its reason; the reason is
+  only in an R warning. stamp pull request 25 keeps the reason in the save
+  result; pipdata could then put it in the error message.
 - A unit test for F14 (it needs a session without haven loaded).
 - D5, to confirm with Andres: the newest version is chosen among all the
   files that were checked. When it is not valid, the older valid version
@@ -271,3 +303,13 @@ New decision for Andres:
   (`pip_repository/pip_deflated`), not one per release. Whether that is
   intended was not checked against the design.
 - F4 was seen in a preview and in the code, not in a run of the stage.
+- NOT RUN after the second run: the metadata and price-adjustment steps, on
+  any file; the clean step for the 26 files after `COL_2011_GEIH_INC_GPWG`
+  (the no-write check passes for them).
+- UNKNOWN: why the share refused the rename for one save out of 66.
+- UNKNOWN: what a rerun does with the half-finished save of
+  `COL_2011_GEIH_INC_GPWG` on the installed stamp; not tried.
+- The one existing test that sends a missing welfare value through the
+  clean step (`test-m2-one-survey-acquire-format.R:598`, Case A) needs an E:
+  drive and does not run on the Mac. Its input also has an infinite value,
+  so by reading it still expects a refusal; that was not executed.
