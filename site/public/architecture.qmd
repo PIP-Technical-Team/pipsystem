@@ -1,0 +1,15 @@
+---
+title: System architecture
+---
+
+## Why incremental execution matters
+
+A revised CPI value can affect a subset of surveys. The project aims to identify the affected inputs and rerun their dependent calculations. The charter describes the objective and delivery milestones. [Project charter](https://github.com/PIP-Technical-Team/pipsystem/blob/main/compound-gpid.md).
+
+## Follow an estimate through the system
+
+The design associates work with a release and records the versions of data, code and decisions behind published estimates. The package repositories own their pipeline components. The system design records agreed contracts and open questions. [Read the system design](https://github.com/PIP-Technical-Team/pipsystem/blob/main/SYSTEM_DESIGN.md).
+
+## Find the package responsible
+
+Use the MetaPIP directory to move between auxiliary data, survey preparation, loading, estimation and the API. [Browse the PIP packages](https://pip-technical-team.github.io/metapip/).

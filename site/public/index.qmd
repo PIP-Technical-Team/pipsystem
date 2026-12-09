@@ -1,0 +1,23 @@
+---
+pagetitle: pipsystem
+page-layout: full
+toc: false
+---
+
+::: {.pip-hero}
+![](logo.svg){.logo width=120}
+[Poverty and Inequality Platform]{.pip-kicker}
+
+# Understand and coordinate the PIP pipeline
+
+Find the operating guide, architecture and milestones for the project that coordinates incremental work across the PIP packages.
+
+[Daily workflow](workflow.qmd){.btn .btn-primary} [System architecture](architecture.qmd){.btn .btn-outline-primary}
+:::
+
+## Project guides
+
+- [Daily workflow](workflow.qmd) covers how to get oriented, choose a task and follow its handoff.
+- [System architecture](architecture.qmd) explains how changes to data and code determine which work must run.
+- [Project charter](https://github.com/PIP-Technical-Team/pipsystem/blob/main/compound-gpid.md) gives the current focus, constraints and deliverables.
+- [MetaPIP package directory](https://pip-technical-team.github.io/metapip/) connects the project to the R package documentation.
