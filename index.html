@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-e902c46716b98bda461e297ae703de14.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-b65754b5d666718315ecfbec3906acf8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -106,7 +106,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="https://pip-technical-team.github.io/metapip/"> 
-<span class="menu-text">PIP ecosystem</span></a>
+<span class="menu-text">MetaPIP · Ecosystem</span></a>
   </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
@@ -141,6 +141,11 @@ ul.task-list li input[type="checkbox"] {
 <p><a href="./workflow.html" class="btn btn-primary">Daily workflow</a> <a href="./architecture.html" class="btn btn-outline-primary">System architecture</a></p>
 </section>
 </div>
+<p>Use pipsystem to understand the pipeline design and coordinate work that crosses package boundaries. The daily guide covers where to start, and the architecture guide explains how changes should determine what reruns.</p>
+<section id="setup" class="level2">
+<h2 class="anchored" data-anchor-id="setup">Setup</h2>
+<p>Clone <a href="https://github.com/PIP-Technical-Team/pipsystem">the GitHub repository</a> to work on the project. Install Quarto if you want to render the public guides locally. Use <a href="https://pip-technical-team.github.io/metapip/#installation">MetaPIP</a> to set up the R packages.</p>
+</section>
 <section id="project-guides" class="level2">
 <h2 class="anchored" data-anchor-id="project-guides">Project guides</h2>
 <ul>
@@ -149,6 +154,20 @@ ul.task-list li input[type="checkbox"] {
 <li><a href="https://github.com/PIP-Technical-Team/pipsystem/blob/main/compound-gpid.md">Project charter</a> gives the current focus, constraints and deliverables.</li>
 <li><a href="https://pip-technical-team.github.io/metapip/">MetaPIP package directory</a> connects the project to the R package documentation.</li>
 </ul>
+</section>
+<section id="where-it-fits" class="level2">
+<h2 class="anchored" data-anchor-id="where-it-fits">Where it fits</h2>
+<p>pipsystem documents and coordinates the incremental pipeline across the R packages. This Quarto site provides the project workflow and architecture.</p>
+<nav class="pip-map" aria-label="PIP ecosystem map">
+<p class="pip-map-flow"><strong>From inputs to indicators</strong> · Prepare data → Estimate indicators → Serve results</p>
+<div class="pip-stages">
+<section><h3 class="anchored">Prepare</h3><ul><li><a href="https://pip-technical-team.github.io/pipaux/">pipaux</a></li><li><a href="https://pip-technical-team.github.io/pipdata/">pipdata</a></li><li><a href="https://pip-technical-team.github.io/pipload/">pipload</a></li></ul></section>
+<section><h3 class="anchored">Estimate</h3><ul><li><a href="https://pip-technical-team.github.io/wbpip/">wbpip</a></li><li><a href="https://pip-technical-team.github.io/pipster/">pipster</a></li></ul></section>
+<section><h3 class="anchored">Serve</h3><ul><li><a href="https://pip-technical-team.github.io/pipapi/">pipapi</a></li></ul></section>
+<section><h3 class="anchored">Set up and coordinate</h3><ul><li><a href="https://pip-technical-team.github.io/metapip/">metapip</a></li><li><a href="https://pip-technical-team.github.io/pipfun/">pipfun</a></li><li><a href="https://pip-technical-team.github.io/pipsystem/" aria-current="page">pipsystem</a></li></ul></section>
+<section><h3 class="anchored">Test separately</h3><ul><li><a href="https://pip-technical-team.github.io/pipfaker/">pipfaker (in progress)</a></li></ul></section>
+</div>
+</nav>
 
 
 </section>

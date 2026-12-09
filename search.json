@@ -32,7 +32,14 @@
     "href": "index.html",
     "title": "Understand and coordinate the PIP pipeline",
     "section": "",
-    "text": "Poverty and Inequality Platform\n\n\nFind the operating guide, architecture and milestones for the project that coordinates incremental work across the PIP packages.\nDaily workflow System architecture"
+    "text": "Poverty and Inequality Platform\n\n\nFind the operating guide, architecture and milestones for the project that coordinates incremental work across the PIP packages.\nDaily workflow System architecture\nUse pipsystem to understand the pipeline design and coordinate work that crosses package boundaries. The daily guide covers where to start, and the architecture guide explains how changes should determine what reruns."
+  },
+  {
+    "objectID": "index.html#setup",
+    "href": "index.html#setup",
+    "title": "Understand and coordinate the PIP pipeline",
+    "section": "Setup",
+    "text": "Setup\nClone the GitHub repository to work on the project. Install Quarto if you want to render the public guides locally. Use MetaPIP to set up the R packages."
   },
   {
     "objectID": "index.html#project-guides",
@@ -40,6 +47,13 @@
     "title": "Understand and coordinate the PIP pipeline",
     "section": "Project guides",
     "text": "Project guides\n\nDaily workflow covers how to get oriented, choose a task and follow its handoff.\nSystem architecture explains how changes to data and code determine which work must run.\nProject charter gives the current focus, constraints and deliverables.\nMetaPIP package directory connects the project to the R package documentation."
+  },
+  {
+    "objectID": "index.html#where-it-fits",
+    "href": "index.html#where-it-fits",
+    "title": "Understand and coordinate the PIP pipeline",
+    "section": "Where it fits",
+    "text": "Where it fits\npipsystem documents and coordinates the incremental pipeline across the R packages. This Quarto site provides the project workflow and architecture.\n\nFrom inputs to indicators · Prepare data → Estimate indicators → Serve results\n\nPreparepipauxpipdatapipload\nEstimatewbpippipster\nServepipapi\nSet up and coordinatemetapippipfunpipsystem\nTest separatelypipfaker (in progress)"
   },
   {
     "objectID": "workflow.html",
