@@ -1,6 +1,10 @@
 project:
   type: website
   output-dir: _site
+  render:
+    - "**/*.md"
+    - "**/*.qmd"
+    - "!public/**"
   resources:
     - assets/table-tools.js
 

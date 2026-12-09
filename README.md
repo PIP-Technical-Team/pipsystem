@@ -1,4 +1,4 @@
-# pipsystem
+# pipsystem <img src="site/public/logo.svg" align="right" width="104" alt="" />
 
 Design, evidence and project coordination for the PIP data pipeline. The project aim is to rerun only the work affected by a data or code change. This repository is not the production pipeline runner.
 

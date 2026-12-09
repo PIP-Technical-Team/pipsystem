@@ -1,0 +1,15 @@
+---
+title: Daily workflow
+---
+
+## Get oriented
+
+Begin in the pipsystem checkout. The user wiki explains how the coordinator reviews saved handoffs and how a contributor identifies the next task. [Read the user wiki](https://github.com/PIP-Technical-Team/pipsystem/blob/main/wiki/README.md).
+
+## Work in the owning repository
+
+Use the current project scope, package branch and evidence requirements to identify where each change belongs. The package repository holds the implementation and tests. The project hub records progress and links the work across packages. [Follow the usage guide](https://github.com/PIP-Technical-Team/pipsystem/blob/main/wiki/usage.md).
+
+## Review progress
+
+Check the handoff for the source revision, test outcomes and remaining work. The charter records the current focus. [Configuration and project boundaries](https://github.com/PIP-Technical-Team/pipsystem/blob/main/wiki/configuration.md) · [Project charter](https://github.com/PIP-Technical-Team/pipsystem/blob/main/compound-gpid.md).

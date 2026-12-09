@@ -1,0 +1,27 @@
+name: Public project documentation
+on:
+  push:
+    branches: [main]
+    paths: ["site/public/**", ".github/workflows/pages.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["site/public/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - name: Render public guides
+        run: quarto render site/public
+      - name: Publish public guides
+        if: github.event_name != 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: site/public/_site
