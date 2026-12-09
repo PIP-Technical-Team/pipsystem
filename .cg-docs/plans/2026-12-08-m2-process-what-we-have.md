@@ -149,7 +149,7 @@ Same commits as Phase 3. The frozen-signature tests of `pd_run_pipeline()`
 6. `tools/release-run/run-release.R` passes the country codes to `process`,
    as it does for `download` and `validate`.
 
-### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; 9 and 10 NOT RUN
+### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 DONE; 9 and 10 NOT RUN
 Step 7: `pd_completeness_report()`, pipdata
 `fbc4e66c74522df5c5bdb897febae3530d401d28`. It is called by
 `tools/release-run/run-release.R` before and after the stage, not from
@@ -159,6 +159,15 @@ Later). Real data, Colombia: PFW lists 30 surveys, 30 validated, 0 missing,
 Step 8: the preview plans in 10 seconds: 191 clean steps, 47 metadata, 47
 price adjustment, Colombia only; needs `--bootstrap`. **It also shows that
 step 9 must wait** (F8 below).
+D5 (2026-12-09, approved by Andres): the stage keeps the newest version of
+each survey and module. Preview again, read only, pipdata `08ab04a16035fcbe2bce14b86ce08b1dc80ad419`: 52 clean
+steps, 47 metadata, 47 price adjustment, Colombia only; 52 output names and
+none expected from more than one file; all 47 Colombia rows of the shared
+list are among the 52 files; 5 files are new to the shared list
+(`COL_1980_ENH_v01_M_v01_A_GMD_GROUP`, `COL_1988_ENH_v01_M_v01_A_GMD_GROUP`,
+`COL_1989_ENH_v01_M_v01_A_GMD_GROUP`, `COL_2024_GEIH_V01_M_V01_A_GMD_ALL`,
+`COL_2024_GEIH_V01_M_V01_A_GMD_GPWG`); still needs `--bootstrap`.
+Step 9 now waits only for Andres's approval of the run.
 7. New function in pipdata, called at the end of the stage and usable alone:
    one table with the PFW surveys that are not available and the available
    surveys PFW does not list, by country, year and survey. It prints a short
@@ -189,13 +198,14 @@ New decision for Andres:
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| D5 | Before step 9: the processing stage keeps the newest version of each survey and module (highest master version, then highest alternative version), as the older route did. | Yes. Without it the real run is not safe to start. This is Question 2 of `notes/survey-data-flow.md`. |
+| D5 | Before step 9: the processing stage keeps the newest version of each survey and module (highest master version, then highest alternative version), as the older route did. | Yes. Without it the real run is not safe to start. This is Question 2 of `notes/survey-data-flow.md`. **Approved by Andres on 2026-12-09 ("D5: option A").** Done in pipdata `08ab04a16035fcbe2bce14b86ce08b1dc80ad419` (`pd_newest_survey_versions()`). |
 
 ## Out of scope
 
 - Sending a release to the API, and any check at that door.
 - Validating or processing all countries.
-- The rule for which version of a survey is used when several are validated.
+- How a release uses an older version of a survey on purpose. (The newest
+  version rule itself came into scope with D5.)
 - Windows and server runs.
 
 ## Later
@@ -211,6 +221,14 @@ New decision for Andres:
   `pd_run_pipeline()` passes `metadata_measures = c("cpi", "ppp", "pop")`;
   whether that is intended is UNKNOWN.
 - What the release inventory should hold (F10; Question 5 of the note).
+- D5, to confirm with Andres: the newest version is chosen among all the
+  files that were checked. When it is not valid, the older valid version
+  does not take its place (as `last_ver_inv()` does). Colombia has no such
+  case. The run prints how many valid files are left out as older versions;
+  it does not list a survey whose newest version is not valid.
+- D5: a file of the shared list that is valid and no longer the newest
+  version is reported with the surveys "not validated now". The wording
+  should name the two cases. Colombia has none.
 
 ## Gaps
 
@@ -218,9 +236,12 @@ New decision for Andres:
   plan-only preview passes; the stage itself has never run on this data from
   the Mac.
 - Answered by the preview: the stage would clean all 191 Colombia files; the
-  choice of version is not made in this route (F8).
+  choice of version is not made in this route (F8). Fixed by D5.
 - UNKNOWN: what the reconciliation of the shared list does when two versions
-  give the same output name. Not tried; D5 avoids the case.
+  give the same output name. Not tried; D5 avoids the case within one run.
+  It can still happen across runs: a new version of a survey arrives while
+  the shared list holds the row of the older version. Colombia has no such
+  row today (47 of 47 are the newest).
 - The price-adjusted store is one shared folder
   (`pip_repository/pip_deflated`), not one per release. Whether that is
   intended was not checked against the design.

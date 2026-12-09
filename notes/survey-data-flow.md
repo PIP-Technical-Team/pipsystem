@@ -127,8 +127,17 @@ what is available. The release name comes from pipfun.
    6 and 5). The shared survey list holds 47 Colombia rows and all 47 are
    the newest validated version, so earlier releases did keep the newest
    only. April (`20260401_TEST`): 10,533 validated files, 4,511 groups,
-   4,148 rows in the shared list. **The real Colombia run waits for this
-   answer.**
+   4,148 rows in the shared list.
+   **Answered 2026-12-09 (decision D5 of the plan): yes, newest version
+   only.** The new route now keeps, for each survey and module, the highest
+   master version and then the highest alternative version, chosen among all
+   the files that were checked (`pd_newest_survey_versions()`,
+   `R/dependency_execution.R`, pipdata branch `feat/process-what-we-have`).
+   My own reading, not yet confirmed by Andres: when the newest version is
+   not valid, the older valid version does not take its place (this is what
+   `last_ver_inv()` does). Colombia has no such case (0 of 52). Still open:
+   how a release uses an older version on purpose (the Colombia 2011 case in
+   section 3); that needs PFW or the release inventory to name the version.
 3. **How PFW leaves a survey out.** By deleting its row, or by setting
    `inpovcal` to 0? The code keeps rows with `inpovcal == 1`.
 4. **The notice before processing.** Proposed: a printed notice and a saved
