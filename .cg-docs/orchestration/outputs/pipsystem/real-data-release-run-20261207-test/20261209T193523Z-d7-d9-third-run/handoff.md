@@ -8,7 +8,7 @@ updated: 2026-12-09T21:20:00Z
 owner: claude-code main session
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
-head: bcd18efb6baef77f9f4d7c38b6d803fdcdf5835c (before the commit that holds this handoff)
+head: 6133e7998ce5aac49ac395588b08ccf5e0f3507f (the commit that holds this run's plan and install script)
 plan: .cg-docs/plans/2026-12-08-m2-process-what-we-have.md (phase 5: D7 to D9 DONE, step 9 PARTIAL on the third run, step 10 NOT RUN)
 next: Andres decides D10 (one-off save of the welfare type of two rows) and approves or declines a fourth real run. Then the run and step 10.
 ---
@@ -207,3 +207,5 @@ or less. Script ready, not run: `compare-published-COL.R` (temp share).
   `COL_2011_GEIH_INC_GPWG` is still in the surveys store.
 - Temp share folder `kilo_temp/release-run-20261207/` holds this run's
   logs and scripts; keep until the release run is closed.
+- ClickUp: comment "Progress 15" posted on `1gar0bkpawp` (id
+  `1700670000038214`, marker `progress-15`); status left "in progress".
