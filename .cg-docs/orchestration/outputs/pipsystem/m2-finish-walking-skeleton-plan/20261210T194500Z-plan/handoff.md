@@ -4,11 +4,11 @@ project: pipsystem
 task: m2-finish-walking-skeleton-plan
 run: 20261210T194500Z-plan
 status: completed
-updated: 2026-12-10T21:58:00Z
+updated: 2026-12-10T22:03:00Z
 owner: claude-code main session
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
-head: d5ca953995adfe5acca8f6701ac9f8d3dc0441d0 (before the commit that holds this handoff; the commit SHA is in the last section)
+head: 1037b7ac4f46fdd5fab4f29b82d7a438f82c8881 (the Plan's commit; one later commit adds the last section of this handoff)
 plan: .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md (first saved version, reviewed, findings fixed)
 next: Andres answers D1, D2 and D3; then a coding session starts step 1 of the Plan (the mean) in pipdata.
 ---
@@ -141,4 +141,12 @@ pins the SHA.
 
 ## Commit and ClickUp
 
-Filled in after the first commit (second commit of this task).
+- First commit (Plan, status line of the closed plan, this handoff):
+  `1037b7ac4f46fdd5fab4f29b82d7a438f82c8881`, on `feat/release-run-20261207`,
+  local, not pushed. Its first try failed on a passing `.git/index.lock`;
+  the lock was gone seconds later and the second try worked. Nothing was
+  removed by hand.
+- This section is added by a second local commit.
+- ClickUp: one comment on Step 08 (`1gar0bknz21`), id `1700670000041061`,
+  marker `[host-op:pipsystem-m2-finish-plan-20261210-v1]`. Status left
+  "in progress". No task created.
