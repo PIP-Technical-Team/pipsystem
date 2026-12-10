@@ -4,8 +4,8 @@
 #   Rscript --no-init-file tools/release-run/run-release.R <stage> [country ...]
 #
 # Without country codes a stage works on every country. With codes (for
-# example COL, or COL PRY) the stages `download`, `validate` and `process`
-# work only on those countries.
+# example COL, or COL PRY) the stages `download`, `validate`, `process` and
+# `means` work only on those countries.
 #
 # Add --bootstrap to `process` the first time a release is processed. pipdata
 # keeps a record of what it built from which inputs. A new release has no
@@ -24,6 +24,7 @@
 #   download  download what is missing     pipdata::pipdata_dlw_process()
 #   validate  check the downloaded files   pipdata::pipdata_dlw_process()
 #   process   clean, deflate and save      pipdata::pd_run_pipeline()
+#   means     save each survey's mean      pipdata::pd_survey_means()
 #
 # Every stage starts a fresh R session, finds the pipeline drive by its
 # address, and points R at the release. If the drive is lost, the stage waits
@@ -35,7 +36,9 @@ identity <- "TEST"
 retry_wait_seconds <- 300
 drive_lost_status  <- 75L
 
-stages    <- c("check", "release", "aux", "download", "validate", "process")
+stages    <- c(
+  "check", "release", "aux", "download", "validate", "process", "means"
+)
 arguments <- commandArgs(trailingOnly = TRUE)
 stage     <- arguments[1L]
 is_worker <- "--worker" %in% arguments
@@ -167,7 +170,10 @@ run_stage <- list(
   check = function() {
     message("Pipeline folder: ", pipeline_folder)
 
-    for (package in c("pipfun", "pipaux", "pipload", "stamp", "dlw", "pipdata")) {
+    packages <- c(
+      "pipfun", "pipaux", "pipload", "stamp", "dlw", "pipster", "pipdata"
+    )
+    for (package in packages) {
       installed <- utils::packageDescription(package, lib.loc = main_library)
       message(sprintf(
         "%-8s %-8s %s",
@@ -295,6 +301,19 @@ run_stage <- list(
     }
 
     result
+  },
+
+  # Step 6. The mean of each price-adjusted file, saved in the store
+  # pip_means. stamp decides what is current: a file whose mean is saved and
+  # whose price-adjusted file has no newer version is not computed again.
+  means = function() {
+    set_working_release()
+
+    result <- pipdata::pd_survey_means(countries = countries, verbose = TRUE)
+    options(width = 200L)
+    print(result, nrows = 1000L)
+
+    invisible(result)
   }
 )
 

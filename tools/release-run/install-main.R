@@ -37,7 +37,14 @@ names(references) <- tolower(sub("@.*$", "", basename(references)))
 # Dependencies first, pipdata last.
 install_order <- c("stamp", "pipfun", "pipload", "wbpip", "dlw", "pipaux")
 stopifnot(all(install_order %in% names(references)))
-references <- c(references[install_order], pipdata = "PIP-Technical-Team/pipdata@PROD")
+references <- c(
+  references[install_order],
+  # pipster computes the survey mean that pipdata saves (stage `means`).
+  # pipdata main does not ask for it yet, and its mean function is on branch
+  # feat/m2-offline-test-release, not on PROD: pinned by commit.
+  pipster = "PIP-Technical-Team/pipster@1a3555647f7389f0e7e19ac24abba959181970e0",
+  pipdata = "PIP-Technical-Team/pipdata@PROD"
+)
 
 # Overrides: a version other than the one pipdata's main asks for, each with
 # its reason. Remove a line once main asks for that version itself.
@@ -77,8 +84,11 @@ overrides <- c(
   # version, leaves the 2005 PPP round out of every survey's CPI and PPP
   # values (decision D11), and the price step reports the content hashes
   # that its own checkpoint checks (fault F28), and the clean fingerprints
-  # leave out the file address (F25).
-  pipdata = "PIP-Technical-Team/pipdata@2949f67b4f2d01c3a7b16e000718d5ceb8c11ea7",
+  # leave out the file address (F25), and the new step that saves each
+  # survey's mean (pd_survey_means(), stage `means`; plan "Finish the M2
+  # walking skeleton", step 1). This commit must be pushed before the
+  # install can find it.
+  pipdata = "PIP-Technical-Team/pipdata@53f6cf699a30cbfc9a35591e0267a2b70e8ec092",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
