@@ -76,8 +76,9 @@ overrides <- c(
   # metadata step needs with pipload's reader that takes a store and a
   # version, leaves the 2005 PPP round out of every survey's CPI and PPP
   # values (decision D11), and the price step reports the content hashes
-  # that its own checkpoint checks (fault F28).
-  pipdata = "PIP-Technical-Team/pipdata@a01cb960474afce53a9de877b9b3cb560b7f53c0",
+  # that its own checkpoint checks (fault F28), and the clean fingerprints
+  # leave out the file address (F25).
+  pipdata = "PIP-Technical-Team/pipdata@2949f67b4f2d01c3a7b16e000718d5ceb8c11ea7",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
