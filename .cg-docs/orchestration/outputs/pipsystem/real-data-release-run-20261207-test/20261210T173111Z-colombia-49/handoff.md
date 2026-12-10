@@ -4,13 +4,13 @@ project: pipsystem
 task: real-data-release-run-20261207-test
 run: 20261210T173111Z-colombia-49
 status: partial
-updated: 2026-12-10T18:55:00Z
+updated: 2026-12-10T19:20:00Z
 owner: claude-code main session
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
-head: 6e7d4c8 (before the commit that holds this handoff; start 3c9b801a58e384ba4cd14c1a19eae89be5ce8911)
-plan: .cg-docs/plans/2026-12-08-m2-process-what-we-have.md (phase 5: step 9 PASS for 49 files; step 10 20 PASS, 6 FAIL)
-next: Andres decides how to treat the 6 FAIL years (cause in the welfare data, UNKNOWN) and which review recommendations to adopt.
+head: 876e7a1 (before the commit that holds this update; start 3c9b801a58e384ba4cd14c1a19eae89be5ce8911)
+plan: .cg-docs/plans/2026-12-08-m2-process-what-we-have.md (phase 5: step 9 PASS for 49 files; step 10 20 PASS, 6 FAIL; F25 fixed)
+next: continue building the process. The 6 FAIL years are postponed (Andres). The next full Colombia run cleans every file once more, then no more (F25).
 ---
 
 # Release run 20261207_TEST: all of Colombia (eighth real run)
@@ -124,9 +124,57 @@ Read-only split of the gap (`diagnose-compare-fail.R`, log
   to +7.9%, so published keeps those rows; ruled out.
 - Every year, PASS or FAIL, is below published. UNKNOWN why.
 
+## Update, 2026-12-10 19:20 UTC: Andres's decisions, FAIL diagnosis, F25
+
+Andres, in chat: approves reruns after a plain fix ("This approval applies
+to all reruns"); asks to fix F25; asks to diagnose the 6 FAIL years read
+only and, if nothing is found, note it and move on.
+
+**FAIL years, second test** (`diagnose-fail-versions.R`, log
+`diagnose-fail-versions-20261210T190148Z.log`), read only:
+- Cleaning lost nothing: the raw file's weighted mean equals ours exactly
+  (raw is yearly, ours daily, ratio 365.0000). Rows dropped had no usable
+  welfare or weight.
+- An older version does not match either: 2001 V03/V04 about -4.1%, V05
+  +0.36%; 2020 V01 -2.4%, V02/V03 +0.92% (computed from the log's ratios
+  with our price factor). HIST years have one version only.
+- PFW has no version column, so the version is not PFW's choice.
+- Cause still UNKNOWN. Postponed as Andres asked.
+
+**F25 fixed.** Cause (`diagnose-f25.R`, log `diagnose-f25-20261210T190325Z.log`):
+for `COL_2023_GEIH_INC_GPWG`, the build record and the plan agree on
+version `8682cf8f1f999284` and hash `8557c92f3dc5cb2a`; only the path
+differs (`/Volumes/pip-1/…/COL_2023_GEIH_INC_GPWG.qs2` recorded by the Mac
+run, `\\w1wbgencifs01/pip/…/col_2023_geih_inc_gpwg.qs2` in the stamp
+catalog). The clean fingerprint included the path
+(`R/dependency_inputs.R:656-662` at `a01cb96`), so every run saw
+`output_drift`. The metadata and price steps use version and hash only.
+
+Fix: pipdata `2949f67b4f2d01c3a7b16e000718d5ceb8c11ea7`, pushed to
+`feat/process-what-we-have`: the clean fingerprints leave out `path`. New
+test in `test-reconcile-pip-inventory.R` (Mac and Windows address give the
+same fingerprint; a new version gives another). Tests: that file 22,
+`test-pd-run-pipeline.R` 23, `test-dependency-inputs.R` 14; 0 failed, 0
+errors. Installed (receipt `2949f67…`); pinned in `install-main.R`
+(pipsystem `876e7a1`).
+
+Check on real data: rerun of one survey (covered by the rerun approval),
+log `process-COL-one-survey-20261210T190747Z.log`, 19:07:47 to 19:10:04
+UTC, exit 0: "success selected=3, attempted=3, succeeded=3, failed=0 …
+errors=0"; 3 "Skip save", 6 "Saved" (list checkpoints). Then the read-only
+plan (`plan-one-survey-20261210T191010Z.log`): 3 steps, all action `none`,
+0 reasons. **PASS.** Before the fix, the same plan gave `output_drift`.
+
+The other 48 files still carry the old fingerprint in the build record:
+the next full Colombia run cleans them once more (about 24 minutes), then
+no more. Not run.
+
 ## Evidence for Open items (proposals, not applied)
 
-- None new.
+- Fingerprint coverage is Open (`SYSTEM_DESIGN.md:219`). Proposal: say
+  that a file's address is not part of any fingerprint; version and
+  content hash identify a stored file (F25, and the same address issue
+  fixed in `6a6bc5b`).
 
 ## Gaps
 
@@ -136,11 +184,13 @@ Read-only split of the gap (`diagnose-compare-fail.R`, log
 - Which file stands for a year (GPWG, else HIST) is my choice, not taken
   from PFW. The ALL files were not compared.
 - F16 still refuses the 1980, 1988, 1989 GROUP files.
-- F25 not checked in this run (whether the clean step recomputed files).
+- F25: shown for one survey only. NOT RUN: a full Colombia run after the
+  fix (expected: one more re-clean of 48 files, then none).
+- The full pipdata suite was not run (touched files and neighbours only).
 - 53 versions of each list in one run; the review's open point on how often
   checkpoints save stands.
 - The first try of `diagnose-compare-fail.R` failed on my own variable
   name (`pip_id`, also a column); fixed, log `…184528Z`.
 - Temp share folder `kilo_temp/release-run-20261207/`: keep until the
   release run is closed.
-- ClickUp: comment "Progress 20" on `1gar0bkpawp` (id `1700670000040468`); status left "in progress".
+- ClickUp: comments "Progress 20" (id `1700670000040468`) and "Progress 21" (id `1700670000040530`) on `1gar0bkpawp`; status left "in progress".
