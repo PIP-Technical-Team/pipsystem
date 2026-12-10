@@ -149,7 +149,7 @@ Same commits as Phase 3. The frozen-signature tests of `pd_run_pipeline()`
 6. `tools/release-run/run-release.R` passes the country codes to `process`,
    as it does for `download` and `validate`.
 
-### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 to D10 DONE; 9 FAIL (first run), PARTIAL (second to sixth runs), PASS for one survey (seventh run); 10 PASS for one survey; D11 DONE; all of Colombia waits for Andres
+### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 to D10 DONE; 9 FAIL (first run), PARTIAL (second to sixth runs), PASS for one survey (seventh run), PARTIAL for Colombia with only F16 (eighth run); 10: 20 PASS, 6 FAIL of 26 years; D11 DONE
 Step 7: `pd_completeness_report()`, pipdata
 `fbc4e66c74522df5c5bdb897febae3530d401d28`. It is called by
 `tools/release-run/run-release.R` before and after the stage, not from
@@ -282,6 +282,10 @@ Colombia rows). F28's fix is shown by this run. Step 10 again, log
 list, same file, mean 18.9798266653 against 18.9814528689, -0.008567%,
 **PASS**. This is one survey; the other 48 Colombia files have not gone
 through the metadata and price steps.
+
+Eighth real run, all of Colombia (2026-12-10, 17:31 to 18:44 UTC, approved once): PARTIAL, 147 of 150 steps; all 49 files have metadata and a price-adjusted file; errors only F16 (3 GROUP files).
+Step 10, all 26 published years: 20 PASS, 6 FAIL (1992, 1996, 1999, 2000, 2001, 2020; -0.03% to -0.20%); CPI × PPP equal to published, so the gap is in welfare or weights, cause UNKNOWN.
+Details: handoff `20261210T173111Z-colombia-49`; second process review `process-complexity-assessment/20261210T173116Z-opus` ("partly overcomplicated"; nothing applied).
 
 Review of the process (2026-12-09, Opus sub-agent, read only, asked by
 Andres): `.cg-docs/orchestration/outputs/pipsystem/process-complexity-assessment/20261209T215740Z-opus/handoff.md`.
