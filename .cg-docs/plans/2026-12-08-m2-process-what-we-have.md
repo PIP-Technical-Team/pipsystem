@@ -149,7 +149,7 @@ Same commits as Phase 3. The frozen-signature tests of `pd_run_pipeline()`
 6. `tools/release-run/run-release.R` passes the country codes to `process`,
    as it does for `download` and `validate`.
 
-### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 to D10 DONE; 9 FAIL (first run), PARTIAL (second to sixth runs); 10 PASS on the sixth run's file (not yet recorded in the shared list); D11 DONE; a seventh run waits for Andres
+### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 to D10 DONE; 9 FAIL (first run), PARTIAL (second to sixth runs), PASS for one survey (seventh run); 10 PASS for one survey; D11 DONE; all of Colombia waits for Andres
 Step 7: `pd_completeness_report()`, pipdata
 `fbc4e66c74522df5c5bdb897febae3530d401d28`. It is called by
 `tools/release-run/run-release.R` before and after the stage, not from
@@ -266,6 +266,23 @@ the shared list does not record it yet. F28 is fixed and installed
 (pipdata `a01cb960474afce53a9de877b9b3cb560b7f53c0`); a seventh run, which
 would record the version, needs a new approval.
 
+Seventh real run (2026-12-10 16:40:36 to 16:42:58 UTC, exit 0), approved
+once by Andres in chat ("Seventh real run: approved once, same survey").
+pipdata `a01cb96…`, the same command. Result line: "run=341f1cc6034eca8c43dcd99f126b1ce0:
+success selected=3, attempted=3, succeeded=3, failed=0, skipped=0,
+cached=0, blocked=0, warnings=1, errors=0". **First run of the processing
+stage that finishes on real data.** The three files were unchanged and not
+written again (3 "Skip save"); the price-adjusted version of the sixth run,
+`2e1eef30d308b4e2`, was reused. Each of the three checkpoints saved the
+release inventory and the shared list (6 "Saved"); the last are
+`7f9bfb4b793c7e87` and `a5cf523c75ec540b`. The survey's row now has
+`version_id_deflated` `2e1eef30d308b4e2` and `deflated` TRUE (1 of 49
+Colombia rows). F28's fix is shown by this run. Step 10 again, log
+`compare-published-COL-20261210T164308Z.log`: version taken from the shared
+list, same file, mean 18.9798266653 against 18.9814528689, -0.008567%,
+**PASS**. This is one survey; the other 48 Colombia files have not gone
+through the metadata and price steps.
+
 Review of the process (2026-12-09, Opus sub-agent, read only, asked by
 Andres): `.cg-docs/orchestration/outputs/pipsystem/process-complexity-assessment/20261209T215740Z-opus/handoff.md`.
 Verdict "partly yes": most faults came from the safety and bookkeeping
@@ -313,7 +330,7 @@ proposals; none is applied here.
 | F25 | Every run cleans every file again. In the third run the 22 files saved by the second run were cleaned again and their save was skipped as unchanged. The read-only plan after the third run again lists 49 clean steps with the reason `output_drift`. Cause UNKNOWN. Cost: about 30 minutes for Colombia per run. | run log; read-only plan, pipdata `278e0b3…` |
 | F26 | Fourth run: the metadata step stopped at its first survey with "unused argument (alias = "pip")". `pd_reconstruct_metadata_base()` and `pd_execute_metadata()` called `pipload::load_pip_data()` with an `alias` and a `pip_id`; that function has neither argument on any branch of pipload. The tests replaced the function with a stand-in that had them. A plain R error is not a recoverable class, so the run stopped. Fixed: both calls use `pipload::pip_read()`, which already has an argument-list test (`test-dependency-api-contract.R:27`). Read only, after the fix: `pip_read()` returns the 1991 and 2023 cleaned files with the hash the shared list records. | run log; `R/pd_metadata_refresh.R:63,101` at `bea6cb8…`; pipload `4ef0d90…` `R/load_pip_data.R:54-70` |
 | F27 | Fifth run: the metadata step refuses every survey of this release. The CPI file has one row per survey and base year (2005, 2011, 2017, 2021). All 2,557 rows of base year 2005 have no value (172 countries; all 30 Colombia surveys); the other base years have none missing. `pd_validate_metadata_base()` refuses a measure with any missing value (`!anyNA(value)`). The check is from 2026-09-01 (pipdata `047df24`). The April release had the same CPI rows (2,557 of 2,557 missing for 2005), and the metadata it stored for this survey on 2026-08-07 holds the empty 2005 value. The test of the check pins four refusals (a measure absent, text, no names, duplicate names) and none for a missing value. Fixed 2026-12-10 by D11: pipdata `22bccf9b5add1c26e223b7161aeb2b73e8a17e7a`, `filter_aux_data()` leaves the 2005 round out of CPI and PPP; the check is unchanged. In the sixth run the metadata step passed. | run log `process-COL-one-survey-20261210T145337Z.log`; `R/pd_metadata_refresh.R:19-35`; `R/pd_aux_attr.R:195-202`; `tests/testthat/test-pd-metadata-refresh.R:267-281`; logs `diagnose-metadata-one-survey-20261210T145455Z.log`, `diagnose-cpi-missing-20261210T145556Z.log` |
-| F28 | Sixth run: the price step saves its file and then its checkpoint refuses it: "Checkpoint clean_data does not match its committed receipt". The worker `pd_execute_deflate()` returned the versions of the cleaned file and of the metadata without their content hashes; `pd_assert_checkpoint_provenance()` (since `d302b42`, 2026-08-31) requires both hashes, and a missing one gives this message. Read after the run, the build record and the shared list agree on the cleaned file (`8682cf8f1f999284`, `8557c92f3dc5cb2a`), so the receipts were right and only the worker's answer was short. The test stand-in for the worker returns the hashes, so the tests passed (the F26 pattern). Fixed: pipdata `a01cb960474afce53a9de877b9b3cb560b7f53c0`, the worker returns `data_hash` and `metadata_hash`; its own test checks the four fields. Not yet shown by a real run. | run log `process-COL-one-survey-20261210T160445Z.log`; `R/pd_deflate_pipeline.R:555-565`; `R/dependency_manifest.R:395-404`; `tests/testthat/helper-dependency-fixtures.R:601-611`; log `diagnose-checkpoint-one-survey-20261210T160735Z.log` |
+| F28 | Sixth run: the price step saves its file and then its checkpoint refuses it: "Checkpoint clean_data does not match its committed receipt". The worker `pd_execute_deflate()` returned the versions of the cleaned file and of the metadata without their content hashes; `pd_assert_checkpoint_provenance()` (since `d302b42`, 2026-08-31) requires both hashes, and a missing one gives this message. Read after the run, the build record and the shared list agree on the cleaned file (`8682cf8f1f999284`, `8557c92f3dc5cb2a`), so the receipts were right and only the worker's answer was short. The test stand-in for the worker returns the hashes, so the tests passed (the F26 pattern). Fixed: pipdata `a01cb960474afce53a9de877b9b3cb560b7f53c0`, the worker returns `data_hash` and `metadata_hash`; its own test checks the four fields. Shown by the seventh run (the deflate checkpoint passed). | run log `process-COL-one-survey-20261210T160445Z.log`; `R/pd_deflate_pipeline.R:555-565`; `R/dependency_manifest.R:395-404`; `tests/testthat/helper-dependency-fixtures.R:601-611`; log `diagnose-checkpoint-one-survey-20261210T160735Z.log` |
 | F17 | A file processed on the Mac differs from the Windows version in the last digits of `welfare`, so its content hash differs and it gets a new version although the numbers are equal for practical use. Seen on one file. | F12 |
 
 No-write check (`tools/release-run/process-dry-run.R`, clean step only,
@@ -416,19 +433,22 @@ New decision for Andres:
   (`pip_repository/pip_deflated`), not one per release. Whether that is
   intended was not checked against the design.
 - F4 was seen in a preview and in the code, not in a run of the stage.
-- After the sixth run: the metadata step and the price step both wrote from
-  the Mac without a refused save. NOT RUN: the price step's checkpoint
-  past its check (F28 is fixed, not yet shown by a run), so no survey has a
-  price-adjusted version recorded in the shared list.
+- After the seventh run: one survey has gone through the three steps and
+  their checkpoints. NOT RUN: the metadata and price steps for the other
+  48 Colombia files, and for any other country.
+- A run of one survey saves three versions of the release inventory and
+  three of the shared list (one per checkpoint), also when no file
+  changed. How many a run of 49 files saves was not counted.
+- In the seventh run the clean step computed the file again although
+  nothing changed (F25), then skipped the save.
 - The sixth run's metadata checkpoint added the three price-adjustment
   columns to the shared list (`version_id_deflated`,
   `content_hash_deflated`, `deflated`), empty for every row.
   `compare-published-COL.R` took the newest version in the price-adjusted
   store and says so; after a run that passes the checkpoint it will take
   the version from the shared list.
-- Version `2e1eef30d308b4e2` of the price-adjusted file is in its store and
-  in no list. A seventh run is expected to compute the same content; what
-  it does with the existing version (reuse or a new one) is UNKNOWN.
+- Answered by the seventh run: the price-adjusted version saved by the
+  sixth run (`2e1eef30d308b4e2`) was reused and is now in the shared list.
 - The static check after F26 looked at argument names, not at what a
   function returns; F28 is of the second kind. The other two workers
   (clean, metadata) passed their checkpoints in real runs.
