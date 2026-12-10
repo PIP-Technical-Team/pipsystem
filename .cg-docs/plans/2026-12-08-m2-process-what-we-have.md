@@ -1,7 +1,7 @@
 ---
 date: 2026-12-08
 title: "Process what we have: country choice, release name, PFW completeness report"
-status: active
+status: closed  # 2026-12-10; continued in .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md
 scope: "Standard"
 brainstorm: null
 language: "R"
