@@ -88,7 +88,7 @@ overrides <- c(
   # survey's mean (pd_survey_means(), stage `means`; plan "Finish the M2
   # walking skeleton", step 1). This commit must be pushed before the
   # install can find it.
-  pipdata = "PIP-Technical-Team/pipdata@53f6cf699a30cbfc9a35591e0267a2b70e8ec092",
+  pipdata = "PIP-Technical-Team/pipdata@b06fd10e87685426b946ec7360480c6f535cff3c",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
