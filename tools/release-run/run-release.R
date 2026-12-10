@@ -11,6 +11,12 @@
 # keeps a record of what it built from which inputs. A new release has no
 # such record yet, and without the flag pipdata stops instead of rebuilding.
 #
+# Add --survey=<file> to `process` to work on one survey only. <file> is the
+# name of the validated file, for example
+#   process COL --bootstrap --survey=COL_2023_GEIH_V01_M_V02_A_GMD_GPWG
+# The plan then holds that survey's clean, metadata and price adjustment
+# steps and nothing else; every other survey is left as it is.
+#
 # Stages, in order:
 #   check     read only: drive, package versions, is the release registered
 #   release   create the release           pipfun::new_pip_release()
@@ -35,8 +41,15 @@ stage     <- arguments[1L]
 is_worker <- "--worker" %in% arguments
 bootstrap <- "--bootstrap" %in% arguments
 
+# One survey, by the name of its validated file. Empty means no choice.
+survey_flag <- grep("^--survey=", arguments, value = TRUE)
+survey      <- sub("^--survey=", "", survey_flag)
+
 # Country codes after the stage; NULL means every country.
-countries <- setdiff(arguments[-1L], c("--worker", "--bootstrap"))
+countries <- setdiff(
+  arguments[-1L],
+  c("--worker", "--bootstrap", survey_flag)
+)
 if (length(countries) == 0L) {
   countries <- NULL
 }
@@ -57,6 +70,7 @@ if (!is_worker) {
   command <- c(
     "-i", "Rscript", "--no-init-file", script, stage, countries,
     if (bootstrap) "--bootstrap",
+    survey_flag,
     "--worker"
   )
 
@@ -245,7 +259,26 @@ run_stage <- list(
     # surveys PFW does not list. The notice informs; the stage goes on.
     report_completeness(available_label = "validated")
 
+    # One survey: give pipdata a validation list that holds that file only.
+    # The shared survey list is not cut. NULL means pipdata reads the whole
+    # validation list itself.
+    validated <- NULL
+    if (length(survey) > 0L) {
+      validated <- pipload::load_gmd_valid_inv(verbose = FALSE)
+      validated <- validated[validated$survey_id %in% survey, ]
+
+      if (nrow(validated) != length(survey)) {
+        stop(
+          "Not in the validation list: ",
+          paste(setdiff(survey, validated$survey_id), collapse = ", "),
+          call. = FALSE
+        )
+      }
+      message("One survey only: ", paste(survey, collapse = ", "))
+    }
+
     result <- pipdata::pd_run_pipeline(
+      inv       = validated,
       verbose   = TRUE,
       bootstrap = bootstrap,
       countries = countries
