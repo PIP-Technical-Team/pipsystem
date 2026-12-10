@@ -149,7 +149,7 @@ Same commits as Phase 3. The frozen-signature tests of `pd_run_pipeline()`
 6. `tools/release-run/run-release.R` passes the country codes to `process`,
    as it does for `download` and `validate`.
 
-### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 to D9 DONE; D10 DONE; 9 FAIL (first run), PARTIAL (second, third and fourth runs); 10 NOT RUN
+### Phase 5. Completeness report and real evidence. Steps 7 and 8 DONE; D5 to D10 DONE; 9 FAIL (first run), PARTIAL (second to fifth runs); 10 NOT RUN; D11 waits for Andres
 Step 7: `pd_completeness_report()`, pipdata
 `fbc4e66c74522df5c5bdb897febae3530d401d28`. It is called by
 `tools/release-run/run-release.R` before and after the stage, not from
@@ -219,6 +219,28 @@ price-adjusted store is empty). F26 is fixed in code (pipdata
 `a2328c84b35d29f8cddbad97684c430873535c4c`, installed). A fifth run needs a
 new approval; the review below advises one survey, not all of Colombia.
 
+Step 9, fifth run (2026-12-10 14:53 to 14:54 UTC, approved once by Andres
+for one survey, pipdata `a2328c8…`, stamp `df67ba4…`, pipsystem
+`8a4fc0cacc5da849cdcd19d14674dd21edb44c81`): **PARTIAL**. One survey only,
+with the new option `run-release.R process COL --bootstrap
+--survey=COL_2023_GEIH_V01_M_V02_A_GMD_GPWG` (read-only plan before the run:
+3 steps, clean, metadata and price adjustment, all for
+`COL_2023_GEIH_INC_GPWG`; no pipdata change needed). Result line: "partial
+(terminal) selected=2, attempted=2, succeeded=1, failed=1, skipped=0,
+cached=0, blocked=0, warnings=1, errors=1". Clean passed and its save was
+skipped as unchanged. The metadata step got past its first read (F26 is
+gone) and failed: "metadata COL_2023_GEIH_INC_GPWG:
+pipdata_metadata_base_invalid: Metadata must contain named numeric vectors
+for: cpi, ppp, pop" (F27). The price step did not run. The run saved
+nothing in the shared stores. Step 10: **NOT RUN** (no price-adjusted file).
+Not run again. A sixth run needs D11 and a new approval.
+Read-only number check, in memory, not the pipeline route and not step 10:
+the cleaned file `8682cf8f1f999284` price-adjusted with pipdata's
+`deflation()` and this release's CPI, PPP and population values gives a
+2021 PPP mean of 18.9798266653 against the published 18.9814528689, a
+relative difference of -0.008567% (the rule allows 0.01%). The 2005 column
+is all missing; the 2011, 2017 and 2021 columns are complete.
+
 Review of the process (2026-12-09, Opus sub-agent, read only, asked by
 Andres): `.cg-docs/orchestration/outputs/pipsystem/process-complexity-assessment/20261209T215740Z-opus/handoff.md`.
 Verdict "partly yes": most faults came from the safety and bookkeeping
@@ -265,6 +287,7 @@ proposals; none is applied here.
 | F24 | Third run: the two surveys new to the shared list (`COL_2024_GEIH_INC_ALL`, `COL_2024_GEIH_INC_GPWG`) got rows without `welfare_type`. The planning of the metadata step needs it for every row in scope (`pd_dependency_key_adapter()`), so it stopped the step for all 49 surveys. The older route fills it from the fourth part of the output name (`build_pip_inventory()`); the clean checkpoint did not. Fixed in code, pipdata `bea6cb8a5aded4f9144f0fc9a9302b3f92c10d4e` (two tests added; one fails on the old code). The two rows already saved still have no welfare type: decision D10. Read-only check: with the welfare type of the two rows filled in memory, the planning passes and gives 49 metadata and 49 price-adjustment steps. The same rows have no `path_data`, `size_bytes_data`, `created_at_data`, recode version, auxiliary hashes, `*_dlw` fields or `first_release_version_id`; the checkpoint does not write those for any survey (for the 47 older rows they keep their August values). | `R/dependency_inputs.R:147-171`; `R/build_pip_inventory.R:330-357`; `R/reconcile_pip_inventory.R`; run log `process-COL-20261209T200009Z.log` |
 | F25 | Every run cleans every file again. In the third run the 22 files saved by the second run were cleaned again and their save was skipped as unchanged. The read-only plan after the third run again lists 49 clean steps with the reason `output_drift`. Cause UNKNOWN. Cost: about 30 minutes for Colombia per run. | run log; read-only plan, pipdata `278e0b3…` |
 | F26 | Fourth run: the metadata step stopped at its first survey with "unused argument (alias = "pip")". `pd_reconstruct_metadata_base()` and `pd_execute_metadata()` called `pipload::load_pip_data()` with an `alias` and a `pip_id`; that function has neither argument on any branch of pipload. The tests replaced the function with a stand-in that had them. A plain R error is not a recoverable class, so the run stopped. Fixed: both calls use `pipload::pip_read()`, which already has an argument-list test (`test-dependency-api-contract.R:27`). Read only, after the fix: `pip_read()` returns the 1991 and 2023 cleaned files with the hash the shared list records. | run log; `R/pd_metadata_refresh.R:63,101` at `bea6cb8…`; pipload `4ef0d90…` `R/load_pip_data.R:54-70` |
+| F27 | Fifth run: the metadata step refuses every survey of this release. The CPI file has one row per survey and base year (2005, 2011, 2017, 2021). All 2,557 rows of base year 2005 have no value (172 countries; all 30 Colombia surveys); the other base years have none missing. `pd_validate_metadata_base()` refuses a measure with any missing value (`!anyNA(value)`). The check is from 2026-09-01 (pipdata `047df24`). The April release had the same CPI rows (2,557 of 2,557 missing for 2005), and the metadata it stored for this survey on 2026-08-07 holds the empty 2005 value. The test of the check pins four refusals (a measure absent, text, no names, duplicate names) and none for a missing value. Not fixed: decision D11. | run log `process-COL-one-survey-20261210T145337Z.log`; `R/pd_metadata_refresh.R:19-35`; `R/pd_aux_attr.R:195-202`; `tests/testthat/test-pd-metadata-refresh.R:267-281`; logs `diagnose-metadata-one-survey-20261210T145455Z.log`, `diagnose-cpi-missing-20261210T145556Z.log` |
 | F17 | A file processed on the Mac differs from the Windows version in the last digits of `welfare`, so its content hash differs and it gets a new version although the numbers are equal for practical use. Seen on one file. | F12 |
 
 No-write check (`tools/release-run/process-dry-run.R`, clean step only,
@@ -284,6 +307,8 @@ New decision for Andres:
 | D8 | F18: add stamp's half-finished-save fix (pull request 25) to the stamp branch the run uses, and lengthen the wait for the folder rename (today 5 tries in 2 seconds). | Yes. Without the first, the next save of `COL_2011_GEIH_INC_GPWG` is expected to fail again (seen on 2026-12-08 with 7 files; not tried again today). **Approved by Andres on 2026-12-09 ("D8 yes").** Done: stamp branch `run/release-20261207-test` at `df67ba4b5a8ce37990a14acd008fbdbad62e1c97` = master + pull request 25 + `fix/snapshot-move-longer-wait` (`f52636f`: 10 tries, pause doubling to 8 seconds, about 47 seconds). stamp suite: 414 tests, 0 failed. |
 | D9 | F19: a failed save of one survey is recorded and the run goes on with the other surveys, as it does for a survey that fails cleaning. | Yes. It follows "survey-level results do not depend on other surveys" (`SYSTEM_DESIGN.md`, section 9). It changes what a run does on a failed save and the tests that pin it, so it needs Andres's word. **Approved by Andres on 2026-12-09 ("D9 yes").** Done in pipdata `eb60d763`: clean step and metadata step (the price step already did it, `R/pd_deflate_pipeline.R:536-552`); the reason stamp gives is kept in the message. One existing test changed: `V10 crash restart matrix` in `test-pd-run-pipeline.R` expects `entity_failed`, before `fatal_uncommitted`, for a metadata save that failed; its other checks are unchanged. Four tests added. A survey whose save fails loses its pointers in the shared list for this release until a later run saves it (`pd_invalidate_failed_action()`), as a survey that fails cleaning does. |
 | D10 | F24: save one new version of the shared list and of the release inventory in which the two `COL_2024_GEIH` rows have `welfare_type` "INC" (the fourth part of their output name). Nothing else changes. Script, read-only pass done: `repair-welfare-type-20261209.R` on the temp share. | Yes. Without it no run for Colombia can be planned (verified read only). It writes to the shared store, so it needs Andres's word; earlier versions stay. **Approved by Andres 2026-12-09 and done**: release inventory `a5c825503438dc15`, shared list `729c4a59ce8687d2`; besides the two cells, the save sets the list's pointer to the new release inventory, as every save does. |
+
+| D11 | F27: how the empty 2005 CPI value gets through the metadata step. A: the check accepts a missing value inside a measure that has at least one value; it still refuses a measure that is absent, not numeric, unnamed, duplicated or all missing. B: pipdata leaves out a base year without a value when it builds a survey's CPI values. C: pipaux stops writing CPI rows for a base year without values, and the release's CPI file is rebuilt. | A. One condition in one function, no existing test expectation changes, and the stored metadata is what April stored. It loosens a check in package code, so it needs Andres's word. **Waiting.** |
 
 ## Out of scope
 
@@ -356,9 +381,26 @@ New decision for Andres:
   (`pip_repository/pip_deflated`), not one per release. Whether that is
   intended was not checked against the design.
 - F4 was seen in a preview and in the code, not in a run of the stage.
-- NOT RUN after the fourth run: the metadata step past its first read, and
-  the price-adjustment step, on any file. What they do when they write is
+- NOT RUN after the fifth run: the metadata step past its check of the
+  starting metadata (F27), and the price-adjustment step, on any file. What
+  they do when they write is UNKNOWN.
+- The shared list has no column for a price-adjusted version (38 columns,
+  none with "deflated" in its name). Whether the price step can record its
+  version there since D7 is UNKNOWN; `compare-published-COL.R` now falls
+  back to the newest version in the price-adjusted store and says so.
+- With D11 option A the price-adjusted file would carry a 2005 column that
+  is all missing (seen in memory). Whether a later check refuses that is
   UNKNOWN.
+- The in-memory mean differs from the published one by -0.0086%, close to
+  the 0.01% limit. Cause not looked for (published CPI 1.2598124863, here
+  1.259812; published PPP 1506.5522460938).
+- `pd_deflation()` with the three auxiliary tables (the review's path 2)
+  stops with "object 'ppp_data_level' not found"; not followed up.
+- The fifth run's result line counts 2 selected steps; the plan had 3. The
+  price step is not listed as blocked. Not followed up.
+- F25, one more fact: the read-only plan gives the clean step the reason
+  `output_drift`, old `717f1e2b4ff2c1d6`, new `2a6875fe9ff28a70`. Neither
+  is the content hash of the stored file (`8557c92f3dc5cb2a`).
 - A static check of pipdata's calls to the other PIP packages (164 calls,
   named arguments against the installed functions) found only F26. It does
   not check arguments passed by position or what a function returns. It
@@ -367,8 +409,10 @@ New decision for Andres:
   clean step runs).
 - F25 in the fourth run: all 49 files were cleaned again (24 minutes) and no
   save was needed. Cause still UNKNOWN.
-- The run script has no way to process one survey; `pd_run_pipeline()` has
-  an `inv` argument that could carry it (not tried).
+- One survey: `run-release.R process --survey=<file>` (done 2026-12-10).
+  It takes the name of the validated file, not the output name. A run with
+  it reports the other surveys of the country as "processed before, not
+  validated now" (48 for Colombia); they are left as they are.
 - On 2026-12-09 the main branches of pipdata, pipload, pipfun, pipaux, wbpip
   and stamp moved by documentation commits only (0 code lines in `R/`,
   checked by diff). The run library pins commits and is unaffected.
