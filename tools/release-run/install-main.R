@@ -74,9 +74,10 @@ overrides <- c(
   # the table that the run's safety check compares exactly), gives a survey
   # that is new to the shared list its welfare type, and reads the files the
   # metadata step needs with pipload's reader that takes a store and a
-  # version, and leaves the 2005 PPP round out of every survey's CPI and
-  # PPP values (decision D11).
-  pipdata = "PIP-Technical-Team/pipdata@22bccf9b5add1c26e223b7161aeb2b73e8a17e7a",
+  # version, leaves the 2005 PPP round out of every survey's CPI and PPP
+  # values (decision D11), and the price step reports the content hashes
+  # that its own checkpoint checks (fault F28).
+  pipdata = "PIP-Technical-Team/pipdata@a01cb960474afce53a9de877b9b3cb560b7f53c0",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
