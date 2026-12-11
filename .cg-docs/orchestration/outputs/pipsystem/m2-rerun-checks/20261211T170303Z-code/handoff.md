@@ -3,14 +3,14 @@ schema: pip-handoff-v2
 project: pipsystem
 task: m2-rerun-checks
 run: 20261211T170303Z-code
-status: partial
-updated: 2026-12-11T17:30:00Z
+status: completed
+updated: 2026-12-11T19:00:00Z
 owner: Claude Code (cg-work, Phase 3)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
-head: 4482eb7fb7c5ebdf9ea066660c8c1e70bd7b0ded (before this handoff's own commit; d434c47 at start, see Gaps)
+head: 2805a22e9adfccb10dff2ec0843814f38519d9e2 (before the check 1 update commit; d434c47 at start, see Gaps)
 plan: .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md (as committed in 1037b7a), Phase 3 only
-next: Andres approves check 1 and runs `zsh <kilo_temp>/m2-rerun-checks-20261211/check1-no-change.sh` (about 30 to 60 minutes); then V3 can be closed.
+next: Andres decides how to close the plan (status, roadmap.json, pull request 47); no check left open.
 ---
 
 # M2 step 3: rerun checks
@@ -23,16 +23,21 @@ next: Andres approves check 1 and runs `zsh <kilo_temp>/m2-rerun-checks-20261211
 - **Check 3, old state readable (fixtures): PASS.**
   `test-pd-release-record.R`: 33 of 33; the old-record test ("an older
   record still reads the content it recorded", line 212): 7 of 7.
-- **Check 1, nothing changed (real data): NOT RUN.** It needs Andres's
-  approval. Its first part, the F25 rerun the plan marks as approved, was
-  started and blocked by the session's permission system (no write
-  happened). One script now runs the whole check and prints PASS or FAIL.
+- **Check 1, nothing changed (real data): PASS.** Andres ran
+  `check1-no-change.sh` himself (the session's permission system had
+  blocked me from starting it). After the F25 rerun, a second `process
+  COL` tried only the 3 GROUP files (F16) and reused the other 147 steps;
+  `process`, `means` and `record` saved no file and no list version; the
+  means are `current 48`; record 1bf08b2e775cc226 is kept.
+- **F25 closed for all of Colombia:** after the rerun the read-only plan
+  has no `output_drift` left.
 - **Open question from step 2 (review finding 1), answered from evidence:**
   the price step used the CPI, PPP and population that record
   1bf08b2e775cc226 names. See Checks run, items 3 and 4.
 
-V3 is not complete until check 1 runs. Plan frontmatter left as it is
-(`current-phase: 3`).
+**V3: PASS** (three checks, each with a result and a log). Plan
+frontmatter: `completed-phases: [1, 2, 3]`; `status` left `active` for
+Andres to close.
 
 ## Changes
 - pipsystem: this handoff only (commit below). No package code; pipdata
@@ -44,12 +49,14 @@ V3 is not complete until check 1 runs. Plan frontmatter left as it is
     lock (adapted from `release-run-20261207/plan-one-survey.R`).
   - `run-test-file.R`: runs one pipdata test file on fixtures and prints
     one line per test; exit 1 on any failure or error.
-  - `check1-no-change.sh`: check 1 (writes to the real release; not run).
+  - `check1-no-change.sh`: check 1 (writes to the real release); run by
+    Andres 17:59 to 18:51 UTC.
   - Logs listed under Checks run.
 - `GLOSSARY.md` (local, excluded from Git): two terms (Read-only plan,
   Output drift).
 - ClickUp: [Step 10: Execute incremental and recovery acceptance suite](https://app.clickup.com/t/1gar0bknz24)
-  moved from "to do" to "in progress"; one comment (see Checks run).
+  moved from "to do" to "in progress", then "in review"; two comments
+  (see Checks run, items 11 and 13).
 
 ## Checks run
 1. Checkouts at start: pipsystem feat/release-run-20261207
@@ -63,7 +70,7 @@ V3 is not complete until check 1 runs. Plan frontmatter left as it is
    4ef0d90a974cb6ff0725da69373bde421dd04ad5, pipfun
    a5b8ca60d180921a373080f6a1da0299ebc2629f, pipster
    1a3555647f7389f0e7e19ac24abba959181970e0 (check logs, `RemoteSha`).
-2. F25 rerun still pending: the last full `process COL` log
+2. F25 rerun still pending at start: the last full `process COL` log
    (`release-run-20261207/process-COL-20261210T173111Z.log`, ended
    18:43 UTC) predates the F25 fix run (19:07 UTC); no later full run log.
 3. CPI, PPP, population used by the price step: that last full run loaded
@@ -83,10 +90,10 @@ V3 is not complete until check 1 runs. Plan frontmatter left as it is
    `:376-418`). 49 `none` therefore means today's rows equal those the
    price step used. Together with item 3 this closes step 2's review
    finding 1 for Colombia.
-5. F25 rerun: `Rscript --no-init-file tools/release-run/run-release.R
-   process COL` (log to `release-run-20261207/process-COL-<UTC>.log`) →
-   **denied by the session's permission system** before it started
-   ("Destructive or Unwanted Actions"). Not retried. Nothing written.
+5. F25 rerun by me: `Rscript --no-init-file tools/release-run/run-release.R
+   process COL` → **denied by the session's permission system** before it
+   started ("Destructive or Unwanted Actions"). Not retried. Nothing
+   written. Andres then ran the check 1 script himself (item 12).
 6. Check 2: `Rscript --vanilla <kilo_temp>/m2-rerun-checks-20261211/run-test-file.R
    /Users/acastanedaa/temp/pip-release-20261207/pipdata "^pd-run-pipeline$"`
    → exit 0, log `check2-pd-run-pipeline-20261211T170439Z.log`. 23 tests,
@@ -114,7 +121,37 @@ V3 is not complete until check 1 runs. Plan frontmatter left as it is
 11. ClickUp: task 1gar0bknz24 status "in progress"; comment 1700670000042905
     (checks 2 and 3 PASS, check 1 waits for approval).
 
-### Check 1, ready for approval
+12. Check 1, run by Andres in his terminal (user message "The command is
+    running please monitor."), pipsystem head
+    2805a22e9adfccb10dff2ec0843814f38519d9e2, pipdata installed 5b410d2.
+    Logs in `kilo_temp/m2-rerun-checks-20261211/`; counts read by me from
+    the logs (stamp "Saved [" and "Skip save" lines):
+    - Part 1, F25 rerun, `check1-part1-process-COL-20261211T175920Z.log`,
+      17:59:20 to 18:49:21 UTC, exit 0: "partial selected=150,
+      attempted=147, succeeded=144, failed=3, cached=3"; errors only the 3
+      GROUP files (`gd_type_miss`, F16). Saved: 0 survey, 0 metadata, 0
+      price-adjusted; skipped as unchanged: 48, 48, 48. Lists: 52 + 52
+      versions saved (master inventory, release inventory).
+    - Part 2, read-only plan, `check1-part2-plan-COL-20261211T184922Z.log`,
+      exit 0: clean 49 `none`, 3 `create` (GROUP); metadata 49 `none`;
+      deflate 49 `none`; no `output_drift`; 0 unknown provenance.
+    - Part 3, `process COL`, `check1-part3-process-COL-20261211T184934Z.log`,
+      57 seconds, exit 0: "failed selected=150, attempted=3, succeeded=0,
+      failed=3, cached=147"; the 3 are the GROUP files. Saved: 0 files of
+      any kind, 0 list versions (3 + 3 list saves skipped as unchanged).
+    - Part 3, `means COL`, `check1-part3-means-COL-20261211T185031Z.log`,
+      exit 0: "Survey means: group 1, current 48."; 0 saved.
+    - Part 3, `record COL`, `check1-part3-record-COL-20261211T185057Z.log`,
+      exit 0: "Nothing changed; the saved record is kept.", "Record version:
+      1bf08b2e775cc226 (unchanged, kept)".
+    - **Check 1: PASS** against the plan's test: no step runs (but the 3
+      GROUP steps, F16), no survey or mean file saved, record kept. List
+      versions saved in part 3: 0.
+13. ClickUp: second comment 1700670000043480 (check 1 PASS, V3 PASS);
+    task 1gar0bknz24 moved to "in review" (old checks T4 to T10, T12 stay
+    in the plan's Later, so not Done).
+
+### Check 1, as offered for approval
 Command (from any folder; Mac; `/Volumes/povcalnet` is the current mount
 of the `kilo_temp` share, checked with `mount` on 2026-12-11):
 
@@ -132,8 +169,6 @@ of the `kilo_temp` share, checked with `mount` on 2026-12-11):
   in earlier runs).
 
 ## Gaps
-- Check 1 NOT RUN (needs Andres; first part blocked by permission). V3
-  open.
 - The pipsystem branch moved during this run: another session committed
   4482eb7fb7c5ebdf9ea066660c8c1e70bd7b0ded ("docs(design): two products,
   two modules"), which changes `SYSTEM_DESIGN.md` only. Not made, read or
@@ -152,5 +187,14 @@ of the `kilo_temp` share, checked with `mount` on 2026-12-11):
   `/Volumes` path; on another machine or mount name it must be adapted.
 - Plan frontmatter and `roadmap.json` not updated (Phase 3 not complete;
   roadmap outside the allowed files).
-- Temp share folder `kilo_temp/m2-rerun-checks-20261211/`: keep until V3
-  is closed.
+- In the F25 rerun the metadata and price steps of the 48 re-cleaned
+  files ran again (attempted 147), although the plan before the run listed
+  them as `none` and their saves were all skipped as unchanged. A step
+  below a rebuilt clean step runs even when the cleaned file did not
+  change. Cost only, no wrong output. Later.
+- The F25 rerun saved 52 versions of each shared list while no survey file
+  changed (the plan's Later item on how often lists are saved).
+- pipdata labels the second run `failed` because the only steps it tried
+  were the 3 GROUP files (F16); the stage still exits 0.
+- Temp share folder `kilo_temp/m2-rerun-checks-20261211/`: keep until the
+  plan is closed.

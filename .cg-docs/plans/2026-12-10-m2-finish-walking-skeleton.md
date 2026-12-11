@@ -10,7 +10,7 @@ deviation-policy: "autonomous"
 artifact-schema-version: 1
 phases: 3
 tags: [m2, walking-skeleton, pipdata, pipster, mean, release-record, reruns]
-completed-phases: [1, 2]
+completed-phases: [1, 2, 3]
 current-phase: 3
 ---
 
