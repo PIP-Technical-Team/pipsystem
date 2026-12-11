@@ -4,8 +4,8 @@
 #   Rscript --no-init-file tools/release-run/run-release.R <stage> [country ...]
 #
 # Without country codes a stage works on every country. With codes (for
-# example COL, or COL PRY) the stages `download`, `validate`, `process` and
-# `means` work only on those countries.
+# example COL, or COL PRY) the stages `download`, `validate`, `process`,
+# `means` and `record` work only on those countries.
 #
 # Add --bootstrap to `process` the first time a release is processed. pipdata
 # keeps a record of what it built from which inputs. A new release has no
@@ -25,6 +25,7 @@
 #   validate  check the downloaded files   pipdata::pipdata_dlw_process()
 #   process   clean, deflate and save      pipdata::pd_run_pipeline()
 #   means     save each survey's mean      pipdata::pd_survey_means()
+#   record    record the exact files used  pipdata::pd_release_record()
 #
 # Every stage starts a fresh R session, finds the pipeline drive by its
 # address, and points R at the release. If the drive is lost, the stage waits
@@ -37,7 +38,8 @@ retry_wait_seconds <- 300
 drive_lost_status  <- 75L
 
 stages    <- c(
-  "check", "release", "aux", "download", "validate", "process", "means"
+  "check", "release", "aux", "download", "validate", "process", "means",
+  "record"
 )
 arguments <- commandArgs(trailingOnly = TRUE)
 stage     <- arguments[1L]
@@ -314,6 +316,25 @@ run_stage <- list(
     print(result, nrows = 1000L)
 
     invisible(result)
+  },
+
+  # Step 7. The release record: one table, in the release's inventory store,
+  # that names the exact version of every file the release uses (cleaned
+  # data, metadata, price-adjusted file and mean of each processed survey in
+  # PFW, plus CPI, PPP, population and PFW). Stops and saves nothing when a
+  # file has no version. Read a file of the release through it with
+  # pipdata::pd_release_read().
+  record = function() {
+    set_working_release()
+
+    saved <- pipdata::pd_release_record(countries = countries, verbose = TRUE)
+    options(width = 200L)
+    message("Record version: ", saved$version_id, if (saved$skipped) {
+      " (unchanged, kept)"
+    })
+    print(saved$record, nrows = 1000L)
+
+    invisible(saved)
   }
 )
 
