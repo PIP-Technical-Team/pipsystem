@@ -10,7 +10,7 @@ repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
 head: 971a53574fe812ffb91642f64f6aa6c9a00ffc6b (before this handoff's own commit)
 plan: .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md (as committed in 1037b7a), Phase 2 only
-next: Andres decides the SYSTEM_DESIGN.md:133 wording; Phase 3, `/cg-work phase3`, in a new session.
+next: Phase 3, `/cg-work phase3`, in a new session (Andres starts it).
 ---
 
 # M2 step 2: the release record
@@ -79,8 +79,13 @@ kept per survey, module and tool, so GPWG and ALL are both cleaned);
 `R/pd_dlw_clean.R:70-90,590-640` (cleaning keeps welfare, weight, area and,
 when present, educy, educat4, educat5, literacy, school, age, gender;
 recode rules in `inst/extdata/recode_spec.yml`). The record lists both.
-Proposed text for the Open item `SYSTEM_DESIGN.md:133` (not applied; needs
-Andres): "Two products. The poverty and inequality calculator uses GPWG
+Applied to `SYSTEM_DESIGN.md:133-135` with Andres's approval ("apply the
+module text", chat 2026-12-11), split into a Decided item and a narrower
+Open item (where the rule lives in code; the fallback order is already
+Decided in "Module preference", lines 68-74, and HIST versus BIN has its
+own Open item). `pipsys check-doc SYSTEM_DESIGN.md`: 54 problems, none on
+the changed lines (all missing evidence files cited elsewhere). The text
+proposed was: "Two products. The poverty and inequality calculator uses GPWG
 (welfare, weight, area). The table maker uses ALL (adds education, gender,
 age, labor status). Both are processed for every survey that has them
 (Andres, 2026-12-11). Still Open: the fallback when GPWG is missing (HIST,

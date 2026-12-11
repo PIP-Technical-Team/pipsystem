@@ -130,7 +130,9 @@ Approval source: Andres, in chat, 2026-12-08, recorded in [the release-run hando
 
 **Decided.** One survey per country, year ID, and welfare type. If two surveys exist with the same welfare type, only one is included. Two surveys can coexist only if they have different welfare types.
 
-**Open. Module selection rule.** Which module a survey uses is decided by a rule in code. Its location is unknown.
+**Decided. Two products, two modules.** The poverty and inequality calculator uses GPWG (welfare, weight and, when needed, area). The table maker uses ALL, which adds education, gender, age, labor status and other covariates for cross tables of poverty. Both modules are processed for every survey that has them (see Modules and Module preference above, and stage 9). Approval source: Andres, in chat, 2026-12-11, recorded in [the release record handoff](.cg-docs/orchestration/outputs/pipsystem/m2-release-record/20261211T153331Z-code/handoff.md).
+
+**Open. Module selection rule.** Where the rule that applies Module preference lives in code is unknown. The choice between HIST and BIN is the next item.
 
 **Open. Survey specific choices.** Where the HIST versus BIN choice is recorded for each survey, and where the choice between two surveys with the same welfare type is recorded.
 
