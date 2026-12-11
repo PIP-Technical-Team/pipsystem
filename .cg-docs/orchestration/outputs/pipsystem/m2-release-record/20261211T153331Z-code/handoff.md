@@ -3,14 +3,14 @@ schema: pip-handoff-v2
 project: pipsystem
 task: m2-release-record
 run: 20261211T153331Z-code
-status: partial
-updated: 2026-12-11T16:20:00Z
+status: completed
+updated: 2026-12-11T15:55:00Z
 owner: Claude Code (cg-work, Phase 2)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
 head: 971a53574fe812ffb91642f64f6aa6c9a00ffc6b (before this handoff's own commit)
 plan: .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md (as committed in 1037b7a), Phase 2 only
-next: Andres approves the pipdata push and the first real `record COL` run (and confirms D1 = A); then Claude Code runs it and the comparison through the record (V2).
+next: Andres answers D1 (A was built); then Phase 3 (rerun checks), `/cg-work phase3` on the same plan, in a new session.
 ---
 
 # M2 step 2: the release record
@@ -27,9 +27,11 @@ everything a Colombia record needs (199 rows) and saved nothing. The run
 script has a new stage `record`; the comparison script on the temp share now
 reads every mean through the record.
 
-V2 is **not yet met**: its comparison part needs the first real `record COL`
-run, which needs Andres's approval (and the pipdata push, so the install
-finds the commit). Plan frontmatter left at `current-phase: 2`.
+With Andres's approval (2026-12-11) pipdata was pushed and installed, and
+the first real `record COL` run saved record 1bf08b2e775cc226 (199 rows).
+The comparison through the record gives the same 26 rows as step 1 (20
+PASS, 6 FAIL) and refuses a Brazil survey. **V2: PASS.** Plan frontmatter
+now says `completed-phases: [1, 2]`, `current-phase: 3`.
 
 ## Changes
 - pipdata `/Users/acastanedaa/temp/pip-release-20261207/pipdata`, branch
@@ -126,10 +128,29 @@ Deviations from the plan (policy autonomous):
   Log `kilo_temp/m2-release-record-20261211/pipdata-full-suite-step2.log`.
 - ClickUp: task 1gar0bknz23 (Step 09: Register and retrieve the test
   release) moved to "in progress"; comment 1700670000042558 (check passed).
-- NOT RUN (needs Andres): pipdata push, install, real `record COL`, the
-  comparison through the record (V2).
+- Approved by Andres in chat (2026-12-11): "approved: push pipdata and run
+  record COL". D1 not answered in that message.
+- Push: `git -C .../pipdata push origin feat/process-what-we-have` →
+  `b06fd10..05eea7b` (updates pull request 47).
+- Install: `Rscript --vanilla tools/release-run/install-main.R pipdata` →
+  exit 0, `pipdata 1.0.0 05eea7b039e8599a87094991154e084f7deed74d`; log
+  `kilo_temp/release-run-20261207/install-pipdata-20261211T154937Z.log`.
+- Real run: `Rscript --no-init-file tools/release-run/run-release.R record
+  COL` → exit 0, "Release record 1bf08b2e775cc226: aux 4, data 49, deflated
+  49, mean 48, metadata 49." Saved at
+  `pip_repository/pip_inventory/20261207_TEST/pip_release_record.qs2`.
+  Warning: saving without a lock ("Use one writer at a time"). Log
+  `kilo_temp/release-run-20261207/record-COL-20261211T154952Z.log`.
+- Comparison: `Rscript --vanilla .../compare-published-COL.R
+  .../published-pip-COL-20261209.csv` → exit 0, "Release record version:
+  1bf08b2e775cc226", "Count: FAIL 6, PASS 20", "Brazil survey outside the
+  record: PASS (refused)". The 26 rows (year, pip_id, version, mean,
+  published, difference, result) are identical (`diff`) to
+  `compare-published-COL-20261211T132714Z.log`. Log
+  `kilo_temp/release-run-20261207/compare-published-COL-20261211T155016Z.log`.
+  **V2: PASS.**
 
-Command for the first real run, after approval (from the pipsystem root):
+Commands that were run (from the pipsystem root):
 1. `git -C /Users/acastanedaa/temp/pip-release-20261207/pipdata push origin feat/process-what-we-have`
 2. `Rscript --vanilla tools/release-run/install-main.R pipdata`
 3. `Rscript --no-init-file tools/release-run/run-release.R record COL`
