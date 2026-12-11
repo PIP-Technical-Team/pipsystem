@@ -10,7 +10,7 @@ repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
 head: 971a53574fe812ffb91642f64f6aa6c9a00ffc6b (before this handoff's own commit)
 plan: .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md (as committed in 1037b7a), Phase 2 only
-next: Andres answers D1 (A was built); then Phase 3 (rerun checks), `/cg-work phase3` on the same plan, in a new session.
+next: Andres decides whether the record should also match welfare type and report PFW surveys it does not list (proposals below); then Phase 3, `/cg-work phase3`, in a new session.
 ---
 
 # M2 step 2: the release record
@@ -172,9 +172,31 @@ Commands that were run (from the pipsystem root):
   the deflate stage's receipts in the dependency manifest. Proposal: Phase
   3 check 1 (no-change rerun of `process`) will show it: if CPI changed,
   `process` would redo the price step. Otherwise add to Later.
-- D1 has no recorded answer from Andres; the work follows option A (the
-  plan's recommendation and the design step 2 describes). The release
-  inventory is unchanged.
+- D1 answered by Andres in chat (2026-12-11): "option D1=A is ok", with
+  the condition that the record reflects the PFW of that release.
+- How PFW reaches a release (read only, 2026-12-11): pipaux reads
+  `pfw.dta` from GitHub `PIP-Technical-Team/aux_pfw`, branch
+  `<release>_<identity>` (pipaux aa712fb `R/aux_pfw.R:15-36,170-229`;
+  pipfun `load_from_gh()`, repo `aux_<measure>`), and saves it through
+  stamp in the release's own aux folder with the GitHub file SHA
+  (`gh_raw_sha`). For 20261207_TEST
+  (`aux_repository/aux_data/20261207_TEST`): two saved versions,
+  5967a5b3dc30d1d7 (2026-12-07) and 3ef941f81aba888c (2026-12-08, newest,
+  the one in record 1bf08b2e775cc226); both from gh_raw_sha
+  8ab7f6e3041947138d7e1c801795368d8c423ebe, which equals the file on the
+  branch today (`gh api repos/PIP-Technical-Team/aux_pfw/contents/pfw.dta?ref=20261207_TEST`).
+  Last commit touching it on that branch: ae100b408e, 2026-06-08. PFW: 2542
+  rows, all `inpovcal == 1`; Colombia 30 rows. Who creates the release
+  branch on GitHub: UNKNOWN.
+- Proposals for "the record reflects PFW" (not applied): (1) match files
+  to PFW rows on welfare type too (PFW key is country, year, welfare type,
+  is_alt_welf; the record matches country, year, acronym only, as the
+  completeness report does); (2) the record reports the PFW surveys it does
+  not list (as `pd_completeness_report()` does); (3) the record checks that
+  the saved PFW's `gh_raw_sha` equals the branch on GitHub, so a PFW
+  changed after the `aux` stage is not pinned silently. Which module(s) of
+  a survey belong to the release is Open (`SYSTEM_DESIGN.md:133`); every
+  processed file is listed now.
 - The release has one record file. A `record COL` run makes a Colombia-only
   record the newest version; an all-country record later replaces it.
 - `content_hash` is recorded but not checked on read; reads rely on stamp's
