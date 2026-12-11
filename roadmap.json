@@ -43,7 +43,7 @@
       "id": "m2-walking-skeleton",
       "title": "M2 Walking skeleton",
       "objective": "Prove incremental rebuild end to end on one survey, one estimate, and one test release through stamp.",
-      "status": "in-progress",
+      "status": "done",
       "features": [
         { "id": "close-stamp-gaps-for-skeleton", "title": "Close stamp gaps for skeleton", "status": "done", "plan": ".cg-docs/plans/2026-10-10-m2-walking-skeleton.md" },
         { "id": "create-engine-skeleton", "title": "Create engine skeleton", "status": "done", "plan": ".cg-docs/plans/2026-10-10-m2-walking-skeleton.md" },
