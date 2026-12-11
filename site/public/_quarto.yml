@@ -1,0 +1,23 @@
+project:
+  type: website
+  output-dir: _site
+  render: [index.qmd, workflow.qmd, architecture.qmd]
+website:
+  title: pipsystem
+  favicon: logo.svg
+  navbar:
+    background: "#102a43"
+    foreground: "#ffffff"
+    left:
+      - workflow.qmd
+      - architecture.qmd
+      - text: MetaPIP · Ecosystem
+        href: https://pip-technical-team.github.io/metapip/
+    right:
+      - text: GitHub
+        href: https://github.com/PIP-Technical-Team/pipsystem
+format:
+  html:
+    theme: cosmo
+    css: theme.css
+    toc: true
