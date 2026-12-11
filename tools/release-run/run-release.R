@@ -322,7 +322,8 @@ run_stage <- list(
   # that names the exact version of every file the release uses (cleaned
   # data, metadata, price-adjusted file and mean of each processed survey in
   # PFW, plus CPI, PPP, population and PFW). Stops and saves nothing when a
-  # file has no version. Read a file of the release through it with
+  # file has no version, or when the saved PFW is not the file on the
+  # release branch on GitHub (then run `aux` again first). Read a file of the release through it with
   # pipdata::pd_release_read().
   record = function() {
     set_working_release()
@@ -333,6 +334,9 @@ run_stage <- list(
       " (unchanged, kept)"
     })
     print(saved$record, nrows = 1000L)
+    # Reported, not recorded: the surveys PFW lists without a processed file.
+    message("PFW surveys without a processed file:")
+    print(saved$pfw_without_files, nrows = 1000L)
 
     invisible(saved)
   }

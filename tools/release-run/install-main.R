@@ -87,9 +87,11 @@ overrides <- c(
   # leave out the file address (F25), and the new step that saves each
   # survey's mean (pd_survey_means(), stage `means`; plan "Finish the M2
   # walking skeleton", step 1), and the release record and its reader
-  # (pd_release_record(), pd_release_read(), stage `record`; step 2). This
-  # commit must be pushed before the install can find it.
-  pipdata = "PIP-Technical-Team/pipdata@05eea7b039e8599a87094991154e084f7deed74d",
+  # (pd_release_record(), pd_release_read(), stage `record`; step 2), which
+  # follows the release's PFW: welfare type, PFW surveys without a file, and
+  # PFW checked against its release branch on GitHub. This commit must be
+  # pushed before the install can find it.
+  pipdata = "PIP-Technical-Team/pipdata@5b410d2b658c0eb1fe2a2544c908adaad23a2a6f",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
