@@ -218,6 +218,16 @@ start M3."
   this and other handoffs cite stay on `main`. The merge result (SHA) is
   recorded in the ClickUp comment on task 1gar0bknz24, not here, because
   this note goes into the pull request before the merge.
+- GitHub check `check-docs` on #8 FAILED (run 48881375019): "missing local
+  file for ../../../.cg-docs/orchestration/outputs/pipsystem/
+  m2-deflation-evidence/20261130T223217Z-mac-one-survey/handoff.md". The
+  branch's Step 07 page linked 9 handoffs that `.git/info/exclude` keeps
+  out of Git; the local check passed only because the files exist on this
+  Mac. Fix: the 9 links became plain text, "(local record, not in Git:
+  `<path>`)"; no result text removed. The handoffs were not committed
+  (excluded on purpose; public repository). Check on a `git archive` copy
+  of the commit plus the fixed page: "8 local links verified", "1 local
+  links verified", exit 0.
 
 ## Gaps
 - `experiments/m2/index.qmd` still names `20260401_TEST` as the only M2
