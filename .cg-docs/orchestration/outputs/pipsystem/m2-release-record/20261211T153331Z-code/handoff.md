@@ -1,0 +1,176 @@
+---
+schema: pip-handoff-v2
+project: pipsystem
+task: m2-release-record
+run: 20261211T153331Z-code
+status: partial
+updated: 2026-12-11T16:20:00Z
+owner: Claude Code (cg-work, Phase 2)
+repo: /Users/acastanedaa/Developer/pip/pipsystem
+branch: feat/release-run-20261207
+head: 971a53574fe812ffb91642f64f6aa6c9a00ffc6b (before this handoff's own commit)
+plan: .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md (as committed in 1037b7a), Phase 2 only
+next: Andres approves the pipdata push and the first real `record COL` run (and confirms D1 = A); then Claude Code runs it and the comparison through the record (V2).
+---
+
+# M2 step 2: the release record
+
+## Summary
+`pipdata::pd_release_record()` saves the release record: one table,
+`pip_release_record.qs2` in the release's inventory store (`pip_inv`), with
+one row per file (`pip_id`, `kind`, `alias`, `version_id`,
+`content_hash`). `pipdata::pd_release_read(pip_id, kind, record_version)`
+reads exactly the version a record names and stops for a file outside the
+record. The required test passes (24 expectations). The full pipdata suite
+equals the known baseline. A read-only dry run on the real release found
+everything a Colombia record needs (199 rows) and saved nothing. The run
+script has a new stage `record`; the comparison script on the temp share now
+reads every mean through the record.
+
+V2 is **not yet met**: its comparison part needs the first real `record COL`
+run, which needs Andres's approval (and the pipdata push, so the install
+finds the commit). Plan frontmatter left at `current-phase: 2`.
+
+## Changes
+- pipdata `/Users/acastanedaa/temp/pip-release-20261207/pipdata`, branch
+  feat/process-what-we-have, base b06fd10e87685426b946ec7360480c6f535cff3c,
+  one local commit, not pushed:
+  `05eea7b039e8599a87094991154e084f7deed74d` feat(record): new
+  `R/pd_release_record.R`, `tests/testthat/test-pd-release-record.R`,
+  `man/pd_release_record.Rd`, `man/pd_release_read.Rd`; `NAMESPACE` (two
+  exports); `R/aaa.R` (column names `kind`, `measure` declared);
+  `tests/testthat/test-dependency-api-contract.R` (the two new exports added
+  to the expected list; nothing removed).
+- pipsystem `971a53574fe812ffb91642f64f6aa6c9a00ffc6b`:
+  `tools/release-run/run-release.R` (stage `record`),
+  `tools/release-run/install-main.R` (pipdata pinned to 05eea7b, which must
+  be pushed before the install finds it).
+- Temp share (not in Git), `kilo_temp/release-run-20261207`:
+  `compare-published-COL.R` reads each mean through
+  `pipdata::pd_release_read()` at the newest record version, prints that
+  version, and checks that `BRA_2022_PNADC_INC_GPWG` is refused. The
+  previous script is kept as `compare-published-COL-means-20261211.R`.
+- Temp share, new folder `kilo_temp/m2-release-record-20261211`:
+  `dry-run-record-COL.R`, its logs, and the full-suite log.
+- `GLOSSARY.md` (local, excluded from Git): one term (Sidecar).
+
+What the record holds (`R/pd_release_record.R`):
+- For each row of the shared list with a price-adjusted version whose
+  country, year and acronym (first three parts of `pip_id`) are in the PFW
+  of the record (rows with `inpovcal == 1`): `data` (`pip`), `metadata`
+  (`pip_meta`), `deflated` (`pip_deflated`) at the versions the shared list
+  names, and `mean` (`pip_means`): the newest saved mean, only when its
+  stamp parent is that price-adjusted version. GROUP files: no mean row.
+- `aux` rows for cpi, ppp, pop, pfw: the one `<measure>.qs2` at the root of
+  the release's aux store, at its current version.
+- Stops and saves nothing when a row has no version or hash, when no file
+  is found, when the shared list repeats a `pip_id`, or when an aux measure
+  has zero or several files.
+
+Deviations from the plan (policy autonomous):
+1. `pd_release_record(countries = NULL, master = NULL, verbose)`: `master`
+   added for tests, as in step 1.
+2. `aux` rows use `pip_id` for the measure name (`pd_release_read("cpi",
+   "aux")`).
+3. Returns a list (`version_id`, `skipped`, `record`), so a caller can read
+   through a given record later.
+4. `pd_release_read()` accepts only one exact record version as a string;
+   stamp's other selectors (numbers, "select", "available") are refused
+   (review finding 4).
+
+## Checks run
+- Checkouts at start: pipsystem feat/release-run-20261207
+  b7993e2062a07b676435914466e90e894b3aec24 (one unrelated uncommitted file,
+  `.cg-docs/plans/2026-12-02-m2-colombia-test-release.md`, untouched);
+  pipdata feat/process-what-we-have
+  b06fd10e87685426b946ec7360480c6f535cff3c, clean, equal to upstream.
+  Release library: pipload 4ef0d90a974cb6ff0725da69373bde421dd04ad5, stamp
+  df67ba4b5a8ce37990a14acd008fbdbad62e1c97, pipfun
+  a5b8ca60d180921a373080f6a1da0299ebc2629f (read with `packageDescription`).
+- Red phase: `test-pd-release-record.R` failed before the code existed
+  (3 errors, "could not find function pd_release_record").
+- Required check, release library plus `devtools::test(filter =
+  "pd-release-record")`: **24 passed, 0 failed**. Covers: the record lists
+  the four aux files and the four kinds of the Colombia file, not the Peru
+  file whose PFW row has `inpovcal == 0`; reads the mean (2.5), data and CPI
+  through it; Peru and Brazil stop; a numeric `record_version` stops; a
+  country with no files stops; no change keeps one record version; an older
+  record still reads the older mean (2.5) and price-adjusted file after a
+  newer record (mean 4); a record whose mean is from another price-adjusted
+  version stops and saves nothing; a missing mean stops and saves nothing;
+  a GROUP file needs no mean.
+- Mutation checks (file restored, `cmp` equal each time): reading without
+  `version = row$version_id` gives 2 failures; without the mean-parent
+  check, 3 failures.
+- Related tests: `dependency-api-contract`, `dependency-contract`,
+  `pd-survey-means`, `pipdata_dlw_process` pass after the export list was
+  extended.
+- Review (one read-only Opus reviewer, data-risk focus): no P0. Fixed: 2
+  (no survey file: stop; documented that a record for some countries
+  replaces the release's newest record), 3 (test for a mean from another
+  version; PFW `inpovcal` test), 4, 5 (single-string arguments), 6 (aux
+  files at the store root only), 7 (wording). Not changed: 1, see Gaps.
+- Read-only dry run on the real release (new code loaded from the checkout,
+  nothing saved): `Rscript --no-init-file
+  kilo_temp/m2-release-record-20261211/dry-run-record-COL.R` → exit 0; aux
+  cpi fb7e9b0ecc1135d0, ppp 01ef31fb0f075f1f, pop 612e0af3f6185e5b, pfw
+  3ef941f81aba888c; PFW has the key columns; 49 Colombia files; listed
+  versions found in `pip`, `pip_meta`, `pip_deflated`; 48 mean rows, none
+  without version; no file without data, metadata or price-adjusted
+  version. Logs `dry-run-record-COL-*.log` in that folder (last one
+  `…20261211T154115Z.log`, after the review fixes).
+- Full pipdata suite at the final code (before commit; same files as
+  05eea7b): **3251 tests, 0 failed, 45 errors, 5 skipped**; the 45 errors
+  are the known baseline (`test-m2-engine-authority.R` 39,
+  `test-m2-one-survey-acquire-format.R` 5, `test-dependency-manifest.R` 1).
+  Log `kilo_temp/m2-release-record-20261211/pipdata-full-suite-step2.log`.
+- ClickUp: task 1gar0bknz23 (Step 09: Register and retrieve the test
+  release) moved to "in progress"; comment 1700670000042558 (check passed).
+- NOT RUN (needs Andres): pipdata push, install, real `record COL`, the
+  comparison through the record (V2).
+
+Command for the first real run, after approval (from the pipsystem root):
+1. `git -C /Users/acastanedaa/temp/pip-release-20261207/pipdata push origin feat/process-what-we-have`
+2. `Rscript --vanilla tools/release-run/install-main.R pipdata`
+3. `Rscript --no-init-file tools/release-run/run-release.R record COL`
+   (log to `kilo_temp/release-run-20261207/record-COL-<UTC>.log`)
+4. `Rscript --vanilla <kilo_temp>/release-run-20261207/compare-published-COL.R
+   <kilo_temp>/release-run-20261207/published-pip-COL-20261209.csv`
+   (expected: Count FAIL 6, PASS 20, same rows as
+   `compare-published-COL-20261211T132714Z.log`; Brazil PASS (refused)).
+
+## Gaps
+- **Review finding 1, open:** the aux rows are the versions the release's
+  aux store holds now; nothing proves the price-adjusted files were made
+  with those CPI, PPP and population versions. The shared list's
+  `aux_cpi_hash` (1544f904a1b630e1 on 46 Colombia rows, 3 NA) differs from
+  the current CPI content hash (e031e0d990ba53ea), but those columns are
+  written by `get_aux_hashes()` on the older processing path
+  (`R/utils.R:440`; `R/build_pip_inventory.R`), not by the staged pipeline,
+  so they are not evidence either way. Checking it properly means reading
+  the deflate stage's receipts in the dependency manifest. Proposal: Phase
+  3 check 1 (no-change rerun of `process`) will show it: if CPI changed,
+  `process` would redo the price step. Otherwise add to Later.
+- D1 has no recorded answer from Andres; the work follows option A (the
+  plan's recommendation and the design step 2 describes). The release
+  inventory is unchanged.
+- The release has one record file. A `record COL` run makes a Colombia-only
+  record the newest version; an all-country record later replaces it.
+- `content_hash` is recorded but not checked on read; reads rely on stamp's
+  exact version lookup. Later.
+- `devtools::document()` also writes four help pages unrelated to this step
+  (`dot-acquire_and_validate_m2_one_survey.Rd`,
+  `dot-resolve_m2_one_survey_selection.Rd`, `dot-validate_clean_survey.Rd`,
+  `pd_validate_clean_output.Rd`): roxygen was already out of step on this
+  branch. They were deleted, not committed.
+- The record has no stamp parents; its own rows list what it uses.
+- Columns remain provisional (`welfare_ppp_*`, not the Decided
+  `welfare_YYYY`, `SYSTEM_DESIGN.md:416`); the record's columns are the
+  plan's, not a Decided schema.
+- Aux files written from another machine with other paths would make the
+  aux rows empty and stop the record (loud, not silent). Windows is in the
+  plan's Later.
+- The pipsystem branch is not pushed (not approved; not needed for the
+  run).
+- `roadmap.json` still links the feature to the old plan (outside the
+  allowed files).
