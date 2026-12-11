@@ -1,7 +1,7 @@
 ---
 date: 2026-12-10
 title: "Finish the M2 walking skeleton: mean, release record, rerun checks"
-status: active
+status: closed  # 2026-12-11; V1, V2, V3 PASS (handoff .cg-docs/orchestration/outputs/pipsystem/m2-rerun-checks/20261211T170303Z-code/handoff.md)
 scope: "Standard"
 brainstorm: null
 language: "R"
