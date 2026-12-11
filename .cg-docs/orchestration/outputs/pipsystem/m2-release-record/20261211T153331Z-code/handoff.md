@@ -3,14 +3,14 @@ schema: pip-handoff-v2
 project: pipsystem
 task: m2-release-record
 run: 20261211T153331Z-code
-status: partial
-updated: 2026-12-11T17:10:00Z
+status: completed
+updated: 2026-12-11T16:50:00Z
 owner: Claude Code (cg-work, Phase 2)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
 head: 971a53574fe812ffb91642f64f6aa6c9a00ffc6b (before this handoff's own commit)
 plan: .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md (as committed in 1037b7a), Phase 2 only
-next: Andres approves the pipdata push (5b410d2) and a second real `record COL` run with the comparison, and decides the SYSTEM_DESIGN.md:133 wording; then Phase 3, `/cg-work phase3`, in a new session.
+next: Andres decides the SYSTEM_DESIGN.md:133 wording; Phase 3, `/cg-work phase3`, in a new session.
 ---
 
 # M2 step 2: the release record
@@ -49,7 +49,20 @@ saved PFW's `gh_raw_sha` differs from the file on its release branch, when
 release branch, not DEV (DEV moves on to later releases). Read-only dry
 run: GitHub check TRUE; 49 Colombia files (unchanged); PFW surveys without
 a file: COL 1980, 1988, 1989 ENH income. A second real `record COL` run and
-comparison wait for Andres's approval.
+comparison were approved ("approved: push pipdata and rerun record COL")
+and run:
+- Push `05eea7b..5b410d2`; install receipt `pipdata 1.0.0
+  5b410d2b658c0eb1fe2a2544c908adaad23a2a6f`
+  (`kilo_temp/release-run-20261207/install-pipdata-20261211T164846Z.log`).
+- `Rscript --no-init-file tools/release-run/run-release.R record COL` →
+  exit 0; GitHub check passed; "Nothing changed; the saved record is
+  kept": record 1bf08b2e775cc226 unchanged (the new rules select the same
+  199 rows); PFW surveys without a processed file: 3 (COL 1980, 1988, 1989
+  ENH income). Log `record-COL-20261211T164857Z.log`.
+- Comparison → exit 0, record 1bf08b2e775cc226, "Count: FAIL 6, PASS 20",
+  Brazil PASS (refused); 26 rows identical (`diff`) to
+  `compare-published-COL-20261211T132714Z.log`. Log
+  `compare-published-COL-20261211T164920Z.log`.
 
 How pipaux makes release branches (Andres, chat 2026-12-11; not verified
 in code): when DEV of `aux_pfw` changes, pipaux compares it with the last
@@ -219,10 +232,8 @@ Commands that were run (from the pipsystem root):
    `compare-published-COL-20261211T132714Z.log`; Brazil PASS (refused)).
 
 ## Gaps
-- Follow-up NOT RUN (needs Andres): push of pipdata 5b410d2, install, a
-  second real `record COL`, the comparison. Record 1bf08b2e775cc226 was
-  made by 05eea7b (no welfare type match, no GitHub check); the dry run
-  shows the same 49 files would be recorded.
+- The stage prints the header "PFW surveys without a processed file"
+  twice (once from pipdata, once from the script). Cosmetic.
 - Review 2, later: (2) the check trusts the branch saved with PFW; it does
   not compare it with the working release's name (safe today: each release
   has its own aux folder); (4) `pfw_without_files` has no `is_alt_welf`
