@@ -3,14 +3,14 @@ schema: pip-handoff-v2
 project: pipsystem
 task: m2-release-record
 run: 20261211T153331Z-code
-status: completed
-updated: 2026-12-11T15:55:00Z
+status: partial
+updated: 2026-12-11T17:10:00Z
 owner: Claude Code (cg-work, Phase 2)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
 head: 971a53574fe812ffb91642f64f6aa6c9a00ffc6b (before this handoff's own commit)
 plan: .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md (as committed in 1037b7a), Phase 2 only
-next: Andres decides whether the record should also match welfare type and report PFW surveys it does not list (proposals below); then Phase 3, `/cg-work phase3`, in a new session.
+next: Andres approves the pipdata push (5b410d2) and a second real `record COL` run with the comparison, and decides the SYSTEM_DESIGN.md:133 wording; then Phase 3, `/cg-work phase3`, in a new session.
 ---
 
 # M2 step 2: the release record
@@ -33,6 +33,46 @@ The comparison through the record gives the same 26 rows as step 1 (20
 PASS, 6 FAIL) and refuses a Brazil survey. **V2: PASS.** Plan frontmatter
 now says `completed-phases: [1, 2]`, `current-phase: 3`.
 
+## Follow-up: the record follows the release's PFW (2026-12-11)
+Andres agreed to the three proposals below and asked whether check 3
+already existed. Result: pipaux has it, but only in the `aux` stage
+(`check_status()`, pipaux aa712fb `R/check_status.R:130-260,306-380`, called
+by `get_fs_status()` from `R/update_aux_data.R:309`; internal, not
+exported). It reads the sidecar's top-level `gh` entry, which the real PFW
+has (read-only probe of version 3ef941f81aba888c), so it does run; with no
+`gh` entry it skips the comparison (`R/check_status.R:172-180`). Nothing
+checked again after `aux`. Now pipdata 5b410d2b658c0eb1fe2a2544c908adaad23a2a6f:
+(1) files match PFW on welfare type too; (2) the result reports
+`pfw_without_files`; (3) `pd_release_pfw_check()` stops the record when the
+saved PFW's `gh_raw_sha` differs from the file on its release branch, when
+`gh` is missing, or when GitHub cannot be reached. It compares with the
+release branch, not DEV (DEV moves on to later releases). Read-only dry
+run: GitHub check TRUE; 49 Colombia files (unchanged); PFW surveys without
+a file: COL 1980, 1988, 1989 ENH income. A second real `record COL` run and
+comparison wait for Andres's approval.
+
+How pipaux makes release branches (Andres, chat 2026-12-11; not verified
+in code): when DEV of `aux_pfw` changes, pipaux compares it with the last
+release; if different, it branches a new release branch from DEV; if DEV
+changes again during the same release, the release branch is updated to
+DEV.
+
+Modules (Andres, chat 2026-12-11): two products. The poverty and
+inequality calculator uses GPWG (welfare, weight, sometimes area). The
+table maker (cross tables of poverty by area, gender, education, labor
+status) uses ALL. Code evidence: `R/inv_dlw_load.R:168` (ALL is tool
+"TB", others "PC"); `R/dependency_execution.R:244-270` (newest version
+kept per survey, module and tool, so GPWG and ALL are both cleaned);
+`R/pd_dlw_clean.R:70-90,590-640` (cleaning keeps welfare, weight, area and,
+when present, educy, educat4, educat5, literacy, school, age, gender;
+recode rules in `inst/extdata/recode_spec.yml`). The record lists both.
+Proposed text for the Open item `SYSTEM_DESIGN.md:133` (not applied; needs
+Andres): "Two products. The poverty and inequality calculator uses GPWG
+(welfare, weight, area). The table maker uses ALL (adds education, gender,
+age, labor status). Both are processed for every survey that has them
+(Andres, 2026-12-11). Still Open: the fallback when GPWG is missing (HIST,
+BIN, GROUP) and where the rule lives in code."
+
 ## Changes
 - pipdata `/Users/acastanedaa/temp/pip-release-20261207/pipdata`, branch
   feat/process-what-we-have, base b06fd10e87685426b946ec7360480c6f535cff3c,
@@ -43,6 +83,13 @@ now says `completed-phases: [1, 2]`, `current-phase: 3`.
   exports); `R/aaa.R` (column names `kind`, `measure` declared);
   `tests/testthat/test-dependency-api-contract.R` (the two new exports added
   to the expected list; nothing removed).
+- Follow-up, local, not pushed: pipdata
+  `5b410d2b658c0eb1fe2a2544c908adaad23a2a6f` (record follows PFW; files
+  `R/pd_release_record.R`, `man/pd_release_record.Rd`,
+  `tests/testthat/test-pd-release-record.R`); pipsystem
+  `ae89446bfd74b26f2048ab55fedb293dbd211dd5` (stage `record` prints PFW
+  surveys without a file; pipdata pinned at 5b410d2). Dry-run script on the
+  temp share updated (log `dry-run-record-COL-20261211T163748Z.log`).
 - pipsystem `971a53574fe812ffb91642f64f6aa6c9a00ffc6b`:
   `tools/release-run/run-release.R` (stage `record`),
   `tools/release-run/install-main.R` (pipdata pinned to 05eea7b, which must
@@ -150,6 +197,17 @@ Deviations from the plan (policy autonomous):
   `kilo_temp/release-run-20261207/compare-published-COL-20261211T155016Z.log`.
   **V2: PASS.**
 
+- Follow-up checks: `test-pd-release-record.R` 33 passed, 0 failed
+  (adds: consumption file kept when PFW lists consumption; consumption
+  file dropped when PFW lists income only; `pfw_without_files`; GitHub
+  SHA differs, GitHub unreachable, `gh` missing each stop and save
+  nothing; no processed file gives the clear message). Mutation checks:
+  mapping CON to income gives 2 failures; removing the GitHub check gives
+  5. Review (read-only Opus): no P0/P1; fixed 1 (clear message) and 3
+  (consumption test); 2 and 4 under Gaps. Full suite at the final code:
+  **3260 tests, 0 failed, 45 errors (baseline), 5 skipped**; log
+  `kilo_temp/m2-release-record-20261211/pipdata-full-suite-step2-pfw-final.log`.
+
 Commands that were run (from the pipsystem root):
 1. `git -C /Users/acastanedaa/temp/pip-release-20261207/pipdata push origin feat/process-what-we-have`
 2. `Rscript --vanilla tools/release-run/install-main.R pipdata`
@@ -161,6 +219,19 @@ Commands that were run (from the pipsystem root):
    `compare-published-COL-20261211T132714Z.log`; Brazil PASS (refused)).
 
 ## Gaps
+- Follow-up NOT RUN (needs Andres): push of pipdata 5b410d2, install, a
+  second real `record COL`, the comparison. Record 1bf08b2e775cc226 was
+  made by 05eea7b (no welfare type match, no GitHub check); the dry run
+  shows the same 49 files would be recorded.
+- Review 2, later: (2) the check trusts the branch saved with PFW; it does
+  not compare it with the working release's name (safe today: each release
+  has its own aux folder); (4) `pfw_without_files` has no `is_alt_welf`
+  column.
+- Pre-existing bug, not fixed: `.pd_working_release()` never keeps the
+  value it reads, so it always returns NULL
+  (`R/dependency_contract.R:268-275`); callers fall back to options.
+- Check 3 covers PFW only; CPI, PPP and population carry the same `gh`
+  entry and could get the same check. Later.
 - **Review finding 1, open:** the aux rows are the versions the release's
   aux store holds now; nothing proves the price-adjusted files were made
   with those CPI, PPP and population versions. The shared list's
