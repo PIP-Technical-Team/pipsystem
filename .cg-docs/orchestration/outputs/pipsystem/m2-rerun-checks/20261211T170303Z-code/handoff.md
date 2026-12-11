@@ -4,13 +4,13 @@ project: pipsystem
 task: m2-rerun-checks
 run: 20261211T170303Z-code
 status: completed
-updated: 2026-12-11T19:00:00Z
+updated: 2026-12-11T19:30:00Z
 owner: Claude Code (cg-work, Phase 3)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
 head: 2805a22e9adfccb10dff2ec0843814f38519d9e2 (before the check 1 update commit; d434c47 at start, see Gaps)
 plan: .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md (as committed in 1037b7a), Phase 3 only
-next: Andres decides whether to push feat/release-run-20261207 to the public repository (see Follow-up); everything else is done.
+next: none for this plan; optional: mark the M2 milestone done in roadmap.json, open a pull request for feat/release-run-20261207 (Andres decides).
 ---
 
 # M2 step 3: rerun checks
@@ -190,6 +190,10 @@ for the three M2 features, push feat/release-run-20261207".
   -0.20%). AGENTS.md, Minimal first rule 2 ("wrong numbers released or
   published outside the team") makes this a user gate; the approval was
   given without knowing the repository is public, so it was asked again.
+- Andres, in chat: "Let's go with option A. Push as is." →
+  `git push -u origin feat/release-run-20261207` → new branch on GitHub;
+  `git ls-remote` gives b1813eb590ae688a19695460405b2f65ea612f55, equal to
+  local HEAD. This note was pushed after it under the same approval.
 
 ## Gaps
 - The pipsystem branch moved during this run: another session committed
