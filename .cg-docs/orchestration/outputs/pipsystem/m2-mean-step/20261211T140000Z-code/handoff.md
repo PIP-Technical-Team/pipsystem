@@ -3,14 +3,14 @@ schema: pip-handoff-v2
 project: pipsystem
 task: m2-mean-step
 run: 20261211T140000Z-code
-status: partial
-updated: 2026-12-10T23:55:00Z
+status: complete
+updated: 2026-12-11T13:40:00Z
 owner: Claude Code (cg-work, Phase 1)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
-head: 29e4481835ddb200db87c00988c97c2546e5f00e (before this handoff's own commit)
+head: fe95d11fcb3db88b5d88788e78299a5d5aafc2a0 (before this update's own commit)
 plan: .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md (as committed in 1037b7a), Phase 1 only
-next: Andres approves the pipdata push and the first real `means COL` run; then the agent runs it and the comparison (acceptance V1).
+next: Phase 2 (release record), `/cg-work phase2` on the same plan, in a new session.
 ---
 
 # M2 step 1: save each survey's mean
@@ -18,10 +18,12 @@ next: Andres approves the pipdata push and the first real `means COL` run; then 
 ## Summary
 `pipdata::pd_survey_means()` saves the mean of each price-adjusted file in a
 new stamp store, `pip_means`, with the price-adjusted file and version as its
-parent. The required test passes. The real `means COL` run has not been run:
-it needs Andres's approval, and before it the pipdata commit must be pushed
-(the install script installs from GitHub). Status is `partial` because
-acceptance V1 (saved means give the same 20 PASS, 6 FAIL) needs that run.
+parent. The required test passes. With Andres's approval (2026-12-11) the
+pipdata branch was pushed, installed, and `means COL` was run on the real
+release: 48 means computed, 1 grouped file listed, 0 failed. The comparison
+through the saved means gives the same 20 PASS, 6 FAIL, with the same
+versions and the same means to six decimals. Acceptance V1 is met; the plan
+frontmatter now says `completed-phases: [1]`, `current-phase: 2`.
 
 First task (plan, Gaps): stamp plain mode with a parent in another store, on
 a fixture: **PASS**. Not stale before the parent changes, stale after,
@@ -114,17 +116,39 @@ Deviations from the plan (policy autonomous):
     `test-m2-one-survey-acquire-format.R` (5, need `E:/`),
     `test-dependency-manifest.R` (1, lease owner alive). Log
     `kilo_temp/m2-mean-step-20261211/pipdata-full-suite-b06fd10.log`.
-- ClickUp: one comment on task 1gar0bknz21 (comment 1700670000041133).
-- NOT RUN: the real `means COL` run and the comparison through saved means
-  (acceptance V1). Needs Andres's approval and the push.
+- ClickUp: comment 1700670000041133 on task 1gar0bknz21 (check passed);
+  comment 1700670000042171 after the real run.
+- Approved by Andres in chat (2026-12-11): "approved: push pipdata and run
+  means COL".
+- Push: `git -C .../pipdata push origin feat/process-what-we-have` →
+  `2949f67..b06fd10` (updates pull request 47).
+- Install: `Rscript --vanilla tools/release-run/install-main.R pipdata` →
+  receipt `pipdata 1.0.0 b06fd10e87685426b946ec7360480c6f535cff3c`.
+- Real run: `Rscript --no-init-file tools/release-run/run-release.R means COL`
+  → exit 0, "Survey means: group 1, computed 48." Log
+  `kilo_temp/release-run-20261207/means-COL-20261211T132714Z.log`. Store
+  `/Volumes/pip-1/PIP_ingestion_pipeline_v2/pip_repository/pip_means`.
+  Warnings: the shared list has no primary key recorded; file locking is not
+  supported on the share ("Use one writer at a time").
+- Comparison: `Rscript --vanilla kilo_temp/release-run-20261207/compare-published-COL.R
+  .../published-pip-COL-20261209.csv` → exit 0, "Count: FAIL 6, PASS 20";
+  the 26 rows (year, pip_id, version, mean, published, difference, result)
+  equal the baseline log `compare-published-COL-20261210T184413Z.log`. Log
+  `kilo_temp/release-run-20261207/compare-published-COL-20261211T132714Z.log`.
+  **V1: PASS.**
 
 ## Gaps
-- V1 not met yet: needs the push of pipdata `feat/process-what-we-have`
-  (updates pull request 47), the install, and the approved real run.
+- NOT RUN: a second real `means COL` run (expected: all 48 `current`). It
+  belongs to Phase 3, step 3 (rerun checks).
 - `pipmd_mean()` stops on any missing welfare or weight value; the old
-  comparison's `collapse::fmean()` dropped them silently. A Colombia file
-  with missing values will show `failed` and the comparison NOT RUN, so the
-  counts may differ from 20 PASS, 6 FAIL. Check after the first run.
+  `collapse::fmean()` dropped them silently. No Colombia file failed, but
+  another country may.
+- The comparison's `rows` column is now NA (it reads the saved mean, not the
+  survey). Cosmetic.
+- The pipsystem branch `feat/release-run-20261207` is not pushed (not
+  approved).
+- Six years still FAIL (1992-2001 HIST/ECH and 2020); they are outside this
+  step, unchanged from the eighth run.
 - Parents are recorded by absolute address. A different Mac mount name or a
   Windows session makes every file fail loudly (deviation 4), not silently.
   Already in the plan's Later (Windows).
@@ -134,5 +158,5 @@ Deviations from the plan (policy autonomous):
 - Columns are `welfare_ppp_*`, not the Decided `welfare_YYYY`
   (`SYSTEM_DESIGN.md:416`); the table stays provisional.
 - No test of the `countries` filter (it reuses `pd_survey_country()`).
-- `roadmap.json` still links the feature to the old plan; plan frontmatter
-  not updated (Phase 1 is not complete until V1).
+- `roadmap.json` still links the feature to the old plan (not changed:
+  outside the allowed files).
