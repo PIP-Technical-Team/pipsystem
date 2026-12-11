@@ -10,7 +10,7 @@ repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
 head: 2805a22e9adfccb10dff2ec0843814f38519d9e2 (before the check 1 update commit; d434c47 at start, see Gaps)
 plan: .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md (as committed in 1037b7a), Phase 3 only
-next: Andres decides how to close the plan (status, roadmap.json, pull request 47); no check left open.
+next: Andres decides whether to push feat/release-run-20261207 to the public repository (see Follow-up); everything else is done.
 ---
 
 # M2 step 3: rerun checks
@@ -167,6 +167,29 @@ of the `kilo_temp` share, checked with `mount` on 2026-12-11):
   says "(unchanged, kept)". List versions saved are counted, not judged.
 - Expected time: 30 to 60 minutes (the F25 re-clean took 24 to 47 minutes
   in earlier runs).
+
+## Follow-up: closing the plan (2026-12-11)
+Andres, in chat: "close the plan: set status closed, update roadmap.json
+for the three M2 features, push feat/release-run-20261207".
+- Plan `status: closed` (2026-12-11; V1, V2, V3 PASS).
+- `roadmap.json`: `compute-the-mean`, `register-test-release`,
+  `test-incremental-reruns` set to `done`, plan
+  `.cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md`. Check:
+  `Rscript --no-init-file tools/pipsys/pipsys.R overview` prints "M2
+  Walking skeleton | in-progress | 9/9". The milestone status itself was
+  not changed (not asked).
+- Local commit 833e8608e620e5c7d07b95484ad38ff051d9557f.
+- **Push not done, waits for Andres.** The branch is not on GitHub yet;
+  the push would publish 59 commits (119 files) not on `origin/main`.
+  Scan: no tokens, keys, emails, private files (`.pip-storage-map.md`,
+  `.pip-local-root`, `GLOSSARY.md`) or data files. But
+  `gh repo view PIP-Technical-Team/pipsystem` → `PUBLIC`, and the commits
+  hold real-data results that `origin/main` does not (0 files on main
+  match): the Colombia 2023 TEST mean 18.9798266653 against published
+  18.9814528689 (-0.008567%) and the 6 FAIL years' gap range (-0.03% to
+  -0.20%). AGENTS.md, Minimal first rule 2 ("wrong numbers released or
+  published outside the team") makes this a user gate; the approval was
+  given without knowing the repository is public, so it was asked again.
 
 ## Gaps
 - The pipsystem branch moved during this run: another session committed
