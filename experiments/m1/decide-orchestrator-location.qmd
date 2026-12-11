@@ -25,7 +25,7 @@ Put release coordination in `pipdata`, separate from its processing functions, w
 All records below are in `pipsystem`. Local links open the checkout copies; the pins and line numbers identify the exact historical text.
 
 | Record | Commit | Path and lines |
-|---|---|---|
+|------------------------|------------------------|------------------------|
 | Original approval, 2026-10-07 | `2d41c34e7e9e4de9558e39c9915c9d6302d14b2c` | [`.cg-docs/brainstorms/2026-10-07-m1-code-orchestration-and-storage-decisions-confirmed.md`](../../.cg-docs/brainstorms/2026-10-07-m1-code-orchestration-and-storage-decisions-confirmed.md):76-102, 134-150, 166-168 |
 | Integrated policy | `c439cdbbeeb0042b8d8b0ceb636c974363067d65` | [`SYSTEM_DESIGN.md`](../../SYSTEM_DESIGN.md):154, 186-192, 284-307, 334 |
 | Integrated charter | `c439cdbbeeb0042b8d8b0ceb636c974363067d65` | [`compound-gpid.md`](../../compound-gpid.md):29-33 |
@@ -34,7 +34,7 @@ All records below are in `pipsystem`. Local links open the checkout copies; the 
 
 Offline retrieval from the `pipsystem` root (`nl -ba` numbers the full file):
 
-```sh
+``` sh
 git -C . show 2d41c34e7e9e4de9558e39c9915c9d6302d14b2c:.cg-docs/brainstorms/2026-10-07-m1-code-orchestration-and-storage-decisions-confirmed.md | nl -ba
 git -C . show c439cdbbeeb0042b8d8b0ceb636c974363067d65:SYSTEM_DESIGN.md | nl -ba
 git -C . show c439cdbbeeb0042b8d8b0ceb636c974363067d65:compound-gpid.md | nl -ba

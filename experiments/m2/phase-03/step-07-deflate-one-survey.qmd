@@ -6,30 +6,121 @@ execute:
   cache: false
 ---
 
-## Workflow
+**Goal:** Use the existing `pipdata` workflow on the Mac for Colombia 2010 GEIH, GPWG, master V02, harmonization V09. Use only `20260401_TEST`.
 
-For one survey, reopen the validated input, clean it with `pipdata`, and
-deflate it using the recorded input versions. Keep local-currency welfare
-and row identity. Save through `stamp` and reopen the same saved version.
-See [Step 07 in the M2 plan](../../../.cg-docs/plans/2026-10-10-m2-walking-skeleton.md#7-deflate-with-exact-input-and-weight-dependencies)
-for the full contract.
+1.  Reopen the exact Datalibweb file saved in [Step 05](../phase-02/step-05-download-one-survey.qmd).
+2.  Validate and clean it using `pipdata` and the release inputs.
+3.  Deflate for the documented 2021 price basis, save with `stamp`, and reopen the exact saved version in a fresh R process.
 
-## Mac verification
+The R Markdown guides in `pipdata` are `Validating-Data.Rmd` (acquisition and checks), `Processing-Data.Rmd` (cleaning and single-survey deflation), and `PIP-data-pipeline.Rmd` (the full pipeline). This one-survey run does not call the batch wrappers.
 
-- **One real survey, 2021 price basis: PASS.** The isolated run reused the
-  exact file already acquired in Step 05. It validated and cleaned the survey,
-  saved deflated welfare, and reopened the exact result in a fresh R process.
-  Deflation did not change the cleaned weights.
-- **Four-row synthetic `20260401_TEST` run: PASS.** All 24 checks passed.
-  The result had price-year columns for 2005, 2011, 2017 and 2021, preserved
-  local-currency welfare, row order and weights, and reopened successfully
-  from the versioned store. The input record identifies the verified copies
-  of clean data, metadata and PFW used in the calculation.
-- **Additional Mac tests: PASS.** The combined run verified an added price
-  year and adjusted weights. None of its 27 invalid cases saved a result.
-  The native Windows junction test was not run; the Mac symbolic-link test
-  passed.
+## Run the Colombia 2010 GEIH example {#run-a-made-up-survey}
 
-The real run covered only 2021. A full real Step 06 metadata refresh, direct
-use of the producer files without verified copies, and a shared release run
-were not tested. Local verification does not close the shared-code checks.
+With the Step 07 package versions loaded, run the first R cell by hand. Normal
+notebook rendering does not execute either cell. The first cell uses the
+agreed Colombia 2010 GEIH income survey identity. The two rows, weights,
+and price factors are made up. They are not estimates from the survey or
+from `20260401_TEST`. The cell opens no survey or release files.
+
+The full Step 07 runner uses [`pipdata::pd_run_pipeline()`](https://github.com/PIP-Technical-Team/pipdata/blob/0dba246c269b9516dfee013e30d4ef6f47b8ce1f/R/pd_run_pipeline.R#L346-L396)
+to read the exact saved inputs and call the package calculation. The short
+example calls that same calculation directly to show its inputs and outputs.
+It is internal to `pipdata`, not a public entry point for a release. The real
+Colombia example below used the public `pd_deflation()` function for 2021 only.
+
+```{r}
+#| label: step07-synthetic-calculation
+#| eval: false
+identity <- list(
+  country_code = "COL", surveyid_year = 2010L,
+  survey_acronym = "GEIH", welfare_type = "income"
+)
+survey <- data.table::data.table(
+  countrycode = identity$country_code, year = identity$surveyid_year,
+  survname = identity$survey_acronym,
+  hhid = c("1", "2"), pid = c("1", "1"), area = c("urban", "rural"),
+  welfare = c(12, 24), weight = c(1, 3)
+)
+metadata <- c(identity, list(
+  cpi = c(`2017_national` = 2, `2021_national` = 3),
+  ppp = c(ppp_2017_01_02_national = 1, ppp_2021_01_02_national = 2),
+  pop = c(`2010_national` = 4)
+))
+# PFW holds survey settings. A domain of 1 selects national inputs.
+pfw <- as.data.frame(c(identity, list(
+  is_alt_welf = FALSE, cpi_domain = 1L, ppp_domain = 1L, pop_domain = 1L
+)))
+result <- pipdata:::pd_deflate_microdata(
+  survey, metadata, pfw, selections = c("ppp_2017_01_02", "ppp_2021_01_02")
+)
+
+# By hand: 12 and 24 divided by 2 for 2017, and by 6 for 2021.
+stopifnot(
+  identical(result$x$welfare_2017, c(6, 12)),
+  identical(result$x$welfare_2021, c(2, 4)),
+  identical(result$x$welfare_lcu, survey$welfare),
+  identical(result$x$hhid, survey$hhid),
+  identical(result$x$weight, survey$weight)
+)
+result$x[c("hhid", "welfare_lcu", "welfare_2017", "welfare_2021", "weight")]
+```
+
+**Optional save and reopen.** To run the second cell, set the
+`PIP_STEP07_SCRATCH` environment variable for your R session to an existing,
+approved temporary folder that supports Stamp file locks. On the Mac, use an
+approved mounted test volume if the share does not support file locks directly.
+The cell creates a new subfolder and reopens the exact version it just saved.
+It does not use the release store or create the full runner's execution record.
+
+```{r}
+#| label: step07-synthetic-save-and-reopen
+#| eval: false
+scratch <- Sys.getenv("PIP_STEP07_SCRATCH")
+if (!nzchar(scratch) || !dir.exists(scratch)) {
+  rlang::abort("Set PIP_STEP07_SCRATCH to an existing approved test folder.")
+}
+store <- tempfile("step07-example-", tmpdir = scratch)
+stopifnot(dir.create(store, mode = "0700"))
+alias <- basename(store)
+filename <- "col-2010-geih-example.rds"
+stamp::st_init(store, alias = alias, verbose = FALSE)
+saved <- stamp::st_save(
+  result$x, filename, metadata = result$metadata, alias = alias,
+  verbose = FALSE
+)
+reopened <- stamp::st_load_version(
+  filename, saved$version_id, alias = alias, verbose = FALSE
+)
+stopifnot(identical(reopened, result$x))
+saved$version_id
+```
+
+**Example check: PASS (2026-12-02).** Both Colombia 2010 GEIH example cells
+ran on the Mac. The two rows gave 6 and 12 at 2017 prices, and 2 and 4 at
+2021 prices. The saved version reopened with the same survey identity,
+values, row order and weights. This checks the example, not a new run of the
+full pipeline.
+
+## Step 07 run evidence
+
+**Mac storage check: PASS.** A separate Mac disk image on the approved temporary share supports the normal `stamp` save and exact-version readback. The shared release folders are read-only for this run. See the Mac run record (local record, not in Git: `.cg-docs/orchestration/outputs/pipsystem/m2-deflation-evidence/20261130T223217Z-mac-one-survey/handoff.md`) for results and limits.
+
+**Single-survey result: PASS (2026-11-30).** The existing cleaner kept 814,184 of 814,189 rows after excluding five zero-weight rows. `pd_deflation()` used the 2021 purchasing-power version `2021_01_02` and left the cleaned weights and local-currency welfare unchanged. A fresh R process reopened exact Stamp version `19fdc340bfa8a2d7` and verified the saved data and its input record.
+
+**Mac calculation checks: PASS (2026-12-01, made-up data).** `pipdata` can now run Step 07 in an explicitly selected Mac test folder. The six targeted test files passed 875 checks. A fresh R process reopened exact Stamp version `e049a84e0654dd67` and its input record. The tests verified four price years, a newly added 2025 column, both sets of adjusted weights, and that none of the 27 invalid cases saved a result. See the Mac acceptance record (local record, not in Git: `.cg-docs/orchestration/outputs/pipsystem/m2-deflation-evidence/20261201T175806Z-mac-resume/handoff.md`).
+
+**Package test requirement: ACCEPTED (2026-12-01).** Andres accepted the six targeted Mac test files for this fix in place of the full package suite. See the approval record (local record, not in Git: `.cg-docs/orchestration/outputs/pipsystem/m2-deflation-evidence/20261201T185117Z-test-acceptance/handoff.md`).
+
+**Separate review candidate: PASS (2026-12-01, made-up data).** The three-file Mac fix also passed on a local copy of the current `pipdata` `PROD` code without the three earlier checkpoint changes. All 855 checks in the six targeted files passed. A fresh R process reopened exact version `e0824a528c9f9259`. The earlier run had 20 more checks for a separate CPI change that is not part of this fix. The test record (local record, not in Git: `.cg-docs/orchestration/outputs/pipdata/m2-mac-one-survey/20261201T185117Z-prod-base-check/handoff.md`) records both versions of the test scope.
+
+**Local checkpoint (2026-12-01).** The tested fix was first kept on `fix/m2-step07-mac` on this Mac. The local handoff (local record, not in Git: `.cg-docs/orchestration/outputs/pipsystem/m2-deflation-evidence/20261201T202555Z-local-fix/handoff.md`) records that earlier checkpoint.
+
+**Original input and combined Mac checks: PASS (2026-12-01, made-up data).** The normal cleaner now reads the exact validated raw version without saving or validating a second raw file. Seven test files passed 863 checks, with one Windows-only test skipped. A fresh R process reopened result `8b491487b6ad475e`, its input record, and the 2025 and population results. The calculation still uses verified copies of the clean inputs. See the combined run record (local record, not in Git: `.cg-docs/orchestration/outputs/pipsystem/m2-deflation-evidence/20261201T203051Z-local-continuity/handoff.md`).
+
+**Exact `20260401_TEST` calculation: PASS (2026-12-01 ET, made-up data).** Both preparation and deflation used the stated TEST release. All 24 checks passed for the four-row survey. The saved result has price columns for 2005, 2011, 2017 and 2021 and preserves row order, local-currency welfare and weights. A fresh R process reopened version `aa0d97584a3c9772`, its input record and successful Stamp receipt `0000000001-8e3f2d52eecbec4e`. The exact-release record (local record, not in Git: `.cg-docs/orchestration/outputs/pipdata/m2-mac-one-survey/20261201T235728Z-exact-release/handoff.md`) identifies the original inputs and the verified copies actually used. The prior combined run supplies the added-year, adjusted-weight and invalid-input checks; those were not repeated here.
+
+**Aligned package sources: PASS (2026-12-02, made-up data).** The four-row `20260401_TEST` calculation passed all 24 checks with the exact package sources in [pipdata #43](https://github.com/PIP-Technical-Team/pipdata/pull/43). The clean input retained its survey type and data fingerprint. A fresh R process reopened version `a2180ec81e6e2718`, checked its data and file fingerprints, and verified the exact inputs, price-year columns and weights. The run record (local record, not in Git: `.cg-docs/orchestration/outputs/pipsystem/m2-deflation-evidence/20261202T150048Z-stamp-alignment/handoff.md`) also links the passing GitHub documentation builds for `pipdata` and `pipaux`.
+
+**Status: Done (2026-12-02).** The package changes are merged into `PROD` in [pipaux #120](https://github.com/PIP-Technical-Team/pipaux/pull/120) and [pipdata #43](https://github.com/PIP-Technical-Team/pipdata/pull/43). [Notebook PR #5](https://github.com/PIP-Technical-Team/pipsystem/pull/5) passed its GitHub documentation check and merged into `main`. See the closure record (local record, not in Git: `.cg-docs/orchestration/outputs/pipsystem/m2-deflation-evidence/20261202T173224Z-step07-close/handoff.md`).
+
+**Not run:** The full package test suite and the Windows-only test for a folder link that leads outside the test area. The Mac test for that behavior passed. The real Colombia run still covers 2021 only. It was not repeated, Step 06 metadata was not refreshed, and nothing was published to the shared release.

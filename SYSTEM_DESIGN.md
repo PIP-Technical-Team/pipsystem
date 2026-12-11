@@ -32,7 +32,7 @@ Rules for agents:
 | Term | Meaning |
 |---|---|
 | GMD | Global Monitoring Database harmonization methodology. All microdata used here follow it. |
-| DLW | DatalibWeb, the World Bank repository that serves harmonized surveys. |
+| DLW | DatalibWeb, the World Bank repository that serves harmonized surveys. A collection of folders, one per country; each survey has the raw file from the statistics office and its GMD files. |
 | Module | A set of variables in a harmonized survey: ALL, GPWG, HIST, GROUP, BIN. |
 | Data type | How a module is treated in calculations: micro, bin, or group. |
 | Version | A change inside one module. Each module has its own version sequence. |
@@ -44,6 +44,8 @@ Rules for agents:
 | Lineup year | A round calendar year for which an estimate is built from the surveys around it. |
 | PPP year | The ICP round of the PPPs used, such as 2017 or 2021. |
 | PFW | Price framework file. An auxiliary file with one row per survey holding all survey specific decisions. |
+| Inventory | A saved table that records what the system holds and what was done to it: what was downloaded, validated and processed, and in which version. |
+| Release inventory | The inventory of one release: for each survey in it, the exact saved version that release uses. |
 | Release | A published set of global poverty numbers for one PPP year. |
 | Round | A set of releases published together, one per PPP year, sharing the same survey versions. |
 | Release season | The month before a release, when all processing happens. |
@@ -80,6 +82,14 @@ Rules for agents:
 
 **Decided. Change detection.** `pipdata` asks DLW what is new or changed, using DLW versions. New data come in two forms: new surveys, and corrected surveys. Each DLW change becomes a new version in the PIP system. Old versions stay available.
 
+**Decided. How survey data arrive.** DLW is a collection of folders, one per country. A country folder holds every survey available for that country. Each survey has two kinds of files: the raw file that comes from the national statistics office, and the GMD file. GMD files come in modules, and each module has its own versions. Some modules depend on each other (GPWG is a subset of ALL); others do not. BIN comes from the Luxembourg Income Study. HIST holds historical data whose origin could not be traced. GROUP holds data that arrive as points of the distribution, not as microdata. The system handles all of these modules.
+
+**Decided. Arrival starts processing.** A survey is new when it was never in the GMD collection, or when it is a new version of a survey already there. The first part of the system detects it. Once detected, it is processed and at least saved. This does not depend on PFW, and it does not depend on other surveys being there. When a new survey is not in the current PFW, the user is told before processing begins.
+
+Approval source: Andres, in chat, 2026-12-08, recorded in [the survey-flow handoff](.cg-docs/orchestration/outputs/pipsystem/real-data-release-run-20261207-test/20261208T233000Z-survey-flow-rule-phase1/handoff.md). Detail and current files: [survey data flow](notes/survey-data-flow.md).
+
+**Open. What "processed" covers for a survey PFW does not list.** Cleaning (stage 3) takes the survey's welfare type and reporting level from its PFW row today, so it cannot run without one (section 14, Gaps). Which stages run for such a survey is not settled.
+
 ### 3.2 Auxiliary data
 
 **Decided.** More than 20 auxiliary files, including CPI, PPP, population, GDP, PCE, region definitions, country names and ISO codes, income classifications, and national accounts growth series built from sources such as WDI, Maddison, and WEO.
@@ -109,12 +119,20 @@ A commit that changes nothing in the data triggers nothing.
 
 **Decided. PFW has two roles.**
 
-1. It decides which surveys exist in the system. A new row adds a survey. An exclusion removes one.
+1. It decides which surveys are part of a release. A new row adds a survey to the release. An exclusion leaves it out of that release. It does not decide what is downloaded, processed or stored (section 3.1): a survey that PFW excludes or does not list stays saved and can be part of a later release.
 2. It holds settings for each survey.
+
+Role 1 was reworded on 2026-12-08; it read "It decides which surveys exist in the system. A new row adds a survey. An exclusion removes one." Approval source: Andres, in chat, 2026-12-08, recorded in [the survey-flow handoff](.cg-docs/orchestration/outputs/pipsystem/real-data-release-run-20261207-test/20261208T233000Z-survey-flow-rule-phase1/handoff.md). Detail and current files: [survey data flow](notes/survey-data-flow.md).
+
+**Decided. PFW is the source of truth.** PFW is the source of truth for everything done in every release. What PFW says and what any other auxiliary file says must match. When they differ, PFW is right and the other file is wrong; fix the other file. Code never replaces a PFW value with a value from another file. This holds even when PFW does not yet reflect a known change (for example, a country that moved to another region): the change is made in PFW itself, and until then the release uses what PFW says. The `aux_` repositories remain the source of the raw data of their own series (section 3.2).
+
+Approval source: Andres, in chat, 2026-12-08, recorded in [the release-run handoff](.cg-docs/orchestration/outputs/pipsystem/real-data-release-run-20261207-test/20261208T145748Z-pfw-rule-prs-dryrun/handoff.md).
 
 **Decided.** One survey per country, year ID, and welfare type. If two surveys exist with the same welfare type, only one is included. Two surveys can coexist only if they have different welfare types.
 
-**Open. Module selection rule.** Which module a survey uses is decided by a rule in code. Its location is unknown.
+**Decided. Two products, two modules.** The poverty and inequality calculator uses GPWG (welfare, weight and, when needed, area). The table maker uses ALL, which adds education, gender, age, labor status and other covariates for cross tables of poverty. Both modules are processed for every survey that has them (see Modules and Module preference above, and stage 9). Approval source: Andres, in chat, 2026-12-11, recorded in [the release record handoff](.cg-docs/orchestration/outputs/pipsystem/m2-release-record/20261211T153331Z-code/handoff.md).
+
+**Open. Module selection rule.** Where the rule that applies Module preference lives in code is unknown. The choice between HIST and BIN is the next item.
 
 **Open. Survey specific choices.** Where the HIST versus BIN choice is recorded for each survey, and where the choice between two surveys with the same welfare type is recorded.
 
@@ -237,6 +255,18 @@ Approval sources: [first M0 decisions](.cg-docs/brainstorms/2026-10-07-m0-settle
 
 **Decided. A release is a list of `stamp` versions,** one per survey and per auxiliary file.
 
+**Decided. Surveys across releases.** The PFW of a release says which surveys that release uses. Three cases are normal:
+
+1. A survey used in one release is left out of the next, for example at a country's request. It stays processed and saved, and it may return in a later release.
+2. A survey changes version between two releases. Each release keeps its own version.
+3. A survey does not change. Both releases use the same version.
+
+The system must always know which version of each survey belongs to which release.
+
+**Decided. Inventories and logs hold the record.** All of this is recorded in the system's inventory and log files: what arrived, what was downloaded, validated and processed, in which version, and which version each release uses. The files that exist today are listed in [survey data flow](notes/survey-data-flow.md); their target columns stay Open.
+
+Approval source: Andres, in chat, 2026-12-08, recorded in [the survey-flow handoff](.cg-docs/orchestration/outputs/pipsystem/real-data-release-run-20261207-test/20261208T233000Z-survey-flow-rule-phase1/handoff.md). Detail and current files: [survey data flow](notes/survey-data-flow.md).
+
 **Decided. Release folders.** Each release has its own folder, even when data are identical to another release. This duplication is accepted for now.
 
 **Decided. The API serves every past release,** to guarantee reproducibility.
@@ -274,6 +304,12 @@ Approval sources: [first M0 decisions](.cg-docs/brainstorms/2026-10-07-m0-settle
 **Decided. Smallest complete solution first.** Add features in small steps; no general framework is selected.
 
 Approval sources: [first M0 decisions](.cg-docs/brainstorms/2026-10-07-m0-settle-the-design.md), lines 42-45,88-90,102-107,124,128; [remaining M0 decisions](.cg-docs/brainstorms/2026-10-07-m0-remaining-design-decisions.md), lines 101-102,229,238-239.
+
+**Decided. Work with what is available.** A run processes the surveys that are available and valid at that time. It does not wait for missing surveys and does not stop because of them. Survey-level results do not depend on other surveys.
+
+**Decided. Completeness is reported, not enforced.** PFW is the list of surveys a release should have (section 3.3). Before processing begins, at the end of a run, and before a release goes to the API, the system reports the surveys PFW lists that are not available and the surveys available that PFW does not list. The report informs the user and never stops a run. Whether the final ingestion needs the user to acknowledge the report stays Open.
+
+Approval source: Andres, in chat, 2026-12-08, recorded in [the survey-flow handoff](.cg-docs/orchestration/outputs/pipsystem/real-data-release-run-20261207-test/20261208T233000Z-survey-flow-rule-phase1/handoff.md). Detail and current files: [survey data flow](notes/survey-data-flow.md).
 
 **Open. Interface.** A Shiny app or dashboard to drive the system.
 
@@ -380,6 +416,7 @@ The historical D key (`84c384f78ed44bcb96bb19c6d364519df5b5db6f`) identifies ear
 - **Current pipdata authority:** the manifest/planner currently decides work. This conflicts with the retained stamp authority; reuse is not approval of a second currentness authority (Dp, `R/dependency_execution.R:559-710`; `R/dependency_plan.R:33-55,76-111,212-220`; [pipdata D4](notes/pipdata.md), lines 99-118).
 - **Access formats:** pipload's exact QS2 metadata artifact differs from a custom sidecar. Current PIP loader fst compatibility and pinned metadata integration need validation (L, `R/pip_inv_enrich.R:219-260`; `R/load_pip_data.R:375-389`; `R/load_aux_data.R:37,61-66`; [pipload limits](notes/pipload.md), lines 40-42).
 - **Current/target contradictions:** generated GDP is read back from GitHub, contrary to section 3.2 (A, `R/aux_gdp.R:34-65,368-374`). Invalid validation rows are retained, and the clean path lacks an active post-format validation gate (Dp, `R/dependency_execution.R:1-17,433-437`; `R/pipdata_dlw_compare.R:452-459`; `R/pd_process_data.R:225-240,330-342`). Current welfare columns are `welfare_ppp_YEAR_RELEASE_ADAPT`, not the Decided `welfare_YYYY` (Dp, `R/pd_deflation.R:907-928`). These are inherited source conflicts, not reproduced production failures ([findings](notes/FINDINGS.md), lines 90-94).
+- **Work with what is available (section 9):** current pipdata contradicts it in two places. The processing function stops when a survey in the master inventory is not in the validated list (Dp at `202e17c5cbdb9aeb1fe1fdb45b5fe6dd45c1d5e8`, `R/pd_run_pipeline.R:481,516`; `R/dependency_execution.R:412-438`). Cleaning aborts for a survey with no PFW row marked `inpovcal == 1`, so a survey PFW excludes or does not list is not cleaned or saved by stage 3 (`R/get_country_pfw.R:88-105`); the run continues, and the download and validation stages do not consult PFW. Whether any code compares PFW with the available surveys is UNKNOWN (not searched in full). Plan: `.cg-docs/plans/2026-12-08-m2-process-what-we-have.md`. Status 2026-12-09, pipdata branch `feat/process-what-we-have` at `08ab04a16035fcbe2bce14b86ce08b1dc80ad419` (not merged): the stop is removed, the work list is limited to the surveys validated now and to the chosen countries, and `pd_completeness_report()` compares PFW with what is available. (a) Fixed on that branch on 2026-12-09 (plan decision D5, approved by Andres): the processing function cleaned every validated version of a survey, and the output name does not carry the version, so several versions wrote the same output (Colombia: 191 files, 52 survey-module groups); it now keeps the newest version of each survey and module, as the older route does with `last_ver_inv()`, `R/utils.R:335-366`. How a release uses an older version on purpose is still open (section 8). First real run of the processing stage from macOS, 2026-12-09: failed (52 files selected, 4 attempted, 0 succeeded). Two causes are fixed on that branch (`6a6bc5b0a33a2a1d76aae0c0b9216ae32826cdd0`): the receipt of a saved file was matched to its store catalog row by the address as text, and the catalog holds the Windows address (`R/dependency_execution.R`, `pd_revalidate_snapshot()`); haven was not loaded in a session that only processes (`R/inv_dlw_load.R`). One cause is open and needs Andres's decision (plan decision D6): `format_wlf()` refuses a survey with any missing welfare value, before the step that drops such rows (`R/pd_dlw_clean.R:75-76,190-213`, added 2026-11-02 in `57006c2f39fc6f3e03413515ee941d122e44c6dd`); 38 of 52 Colombia files have such rows. Still open on that branch: (b) a survey in scope that cannot match PCE or CPI stops the plan (354 of 4,148 master rows in `20261207_TEST`, none Colombian); (c) the release inventory is written as a full copy of the master inventory (`R/dependency_manifest.R`, `pd_finalize_checkpoint()`), which does not record which surveys belong to the release (section 8). Evidence and questions: `notes/survey-data-flow.md`, sections 5 and 6.
 - **Selection and exclusions:** legacy HIST-before-BIN ranking conflicts with survey-specific choice; active new-pipeline use is UNKNOWN (L, `R/pip_find_data.R:307-308,399-419,426-428`). PFW choice inputs, exclusions, remote auxiliary dependency graph content/SHA, and exact selection contracts remain UNKNOWN ([findings](notes/FINDINGS.md), lines 95,98,115; A, `R/aux_pfw.R:427-430,524-547,614-617`; `R/utils.R:490-500`). M1 R1 is not resolved by the generated table policy.
 - **Release/API compatibility:** current API wide files and LCU-to-PPP conversion remain the boundary until the existing planned API change (I, `R/utils-stats.R:26-60,338-377`; `R/utils-pipdata.R:274-321`; [pipapi](notes/pipapi.md), lines 43-71,106-129). Old-release lookup validation is a source-level availability risk (I, `R/create_lkups.R:776-799`; `R/pip.R:57-67`; `R/validate_lkup.R:17-25,78-85`). Complete production schemas, writer units, numerical equivalence, and live availability remain UNKNOWN.
 - **Remaining execution evidence:** named-release atomic capture, historical retrieval, freeze enforcement, release-aware retention, parallel-write safety, target-scale performance, complete stage 5-7 calculations, failure classification/status integration, and Force interaction are not certified by harvest completion. No package tests, pipeline runs, or API calls were executed ([HARVEST](HARVEST.md), lines 41-49,71-78; [fit table](tables/stamp_fit.csv), lines 12-16). Interface, platform, targets replacement, and full lineup/missing-country inputs remain Open.

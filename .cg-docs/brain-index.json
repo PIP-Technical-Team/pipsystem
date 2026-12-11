@@ -1,5 +1,5 @@
 {
-  "edge_count": 26,
+  "edge_count": 28,
   "edges": [
     {
       "edge_type": "decided_from",
@@ -29,6 +29,12 @@
       "edge_type": "decided_from",
       "source": ".cg-docs/plans/2026-11-24-m2-deflation-evidence.md",
       "target": ".cg-docs/brainstorms/2026-11-24-pip-system-roadmap-agreement.md",
+      "target_missing": false
+    },
+    {
+      "edge_type": "decided_from",
+      "source": ".cg-docs/plans/2026-11-25-m2-step06-format-validate.md",
+      "target": ".cg-docs/brainstorms/2026-11-25-m2-step06-format-validate.md",
       "target_missing": false
     },
     {
@@ -155,6 +161,12 @@
       "edge_type": "references",
       "source": ".cg-docs/brainstorms/2026-10-30-modernize-quarto-site.md",
       "target": ".cg-docs/plans/2026-10-30-modernize-quarto-site.md",
+      "target_missing": false
+    },
+    {
+      "edge_type": "references",
+      "source": ".cg-docs/brainstorms/2026-11-25-m2-step06-format-validate.md",
+      "target": ".cg-docs/plans/2026-11-25-m2-step06-format-validate.md",
       "target_missing": false
     }
   ],
@@ -440,6 +452,32 @@
         "roadmap",
         "qmd",
         "pipaux"
+      ]
+    },
+    {
+      "date": "2026-11-25",
+      "entity_type": "brainstorm",
+      "path": ".cg-docs/brainstorms/2026-11-25-m2-step06-format-validate.md",
+      "slug": "2026-11-25-m2-step06-format-validate",
+      "status": "decided",
+      "summary": "Step 05 records a successful file-read check, not survey validation (`experiments/m2/phase-02/step-05-download-one-survey.qmd:65-71`). The only real input is the read-only `COL_2010_GEIH_V02_M_V09_A_GMD_GPWG.dta` in the Step 05 network folder. No download, substitution, DLW checksum work, deflation or pipeline run belongs in Step 06. The umbrella Plan (blob `585a92a14760ca41062031c4af84108b6ddb1204`, lines 316-326) specifies behavior; it does not authorize execution.",
+      "tags": [
+        "m2",
+        "pipdata",
+        "survey-validation"
+      ],
+      "title": "M2 Step 06: Format and validate one survey",
+      "top_keywords": [
+        "pipdata",
+        "network",
+        "approach",
+        "survey",
+        "format",
+        "validate",
+        "folder",
+        "existing",
+        "approved",
+        "store"
       ]
     },
     {
@@ -886,6 +924,32 @@
         "records",
         "decide-plan-only-mode",
         "unknown"
+      ]
+    },
+    {
+      "date": "2026-11-25",
+      "entity_type": "plan",
+      "path": ".cg-docs/plans/2026-11-25-m2-step06-format-validate.md",
+      "slug": "2026-11-25-m2-step06-format-validate",
+      "status": "active",
+      "summary": "Produce one fresh-session example, `experiments/m2/phase-02/step-06-format-and-validate.qmd`. Show when one survey can be saved as clean. Use synthetic inputs first; a Mac survey result is not required for fixture acceptance.",
+      "tags": [
+        "m2",
+        "pipdata",
+        "validation"
+      ],
+      "title": "M2 Step 06: Format and validate one survey",
+      "top_keywords": [
+        "pipdata",
+        "stamp",
+        "experiments/m2/phase-02/step-06-format-and-validate.qmd",
+        "fixture",
+        "requirements",
+        "scope",
+        "establish",
+        "decision",
+        "pip",
+        "implementation"
       ]
     },
     {
@@ -2793,7 +2857,7 @@
       ]
     }
   ],
-  "entity_count": 112,
+  "entity_count": 114,
   "generated": "2026-11-25",
   "schema_version": "0.2.0",
   "topic_count": 3,
@@ -2871,7 +2935,7 @@
       "slug": "decide-harvest-system-design-md"
     },
     {
-      "entity_count": 20,
+      "entity_count": 22,
       "entity_paths": [
         ".cg-docs/brainstorms/2026-08-21-pre-harvest-documentation-reuse.md",
         ".cg-docs/brainstorms/2026-10-07-m0-remaining-design-decisions.md",
@@ -2880,6 +2944,7 @@
         ".cg-docs/brainstorms/2026-10-07-m1-code-orchestration-and-storage-decisions.md",
         ".cg-docs/brainstorms/2026-10-30-modernize-quarto-site.md",
         ".cg-docs/brainstorms/2026-11-24-pip-system-roadmap-agreement.md",
+        ".cg-docs/brainstorms/2026-11-25-m2-step06-format-validate.md",
         ".cg-docs/plans/2026-08-21-pre-harvest-documentation-reuse.md",
         ".cg-docs/plans/2026-10-29-doc-pipeline.md",
         ".cg-docs/plans/2026-10-29-pipeline-dependency-map.md",
@@ -2892,15 +2957,16 @@
         ".cg-docs/plans/2026-11-09-one-survey-harness-repair-and-diagnosis.md",
         ".cg-docs/plans/2026-11-18-package-assignment-dispatch.md",
         ".cg-docs/plans/2026-11-24-m2-deflation-evidence.md",
+        ".cg-docs/plans/2026-11-25-m2-step06-format-validate.md",
         ".cg-docs/strategy/2026-10-07-pip-backend-roadmap.md"
       ],
       "keywords": [
         "system_design.md",
         "stamp",
-        "roadmap.json"
+        "pipdata"
       ],
-      "label": "System_Design.Md / Stamp / Roadmap.Json",
-      "slug": "system-design-md-stamp-roadmap-json"
+      "label": "System_Design.Md / Stamp / Pipdata",
+      "slug": "system-design-md-stamp-pipdata"
     },
     {
       "entity_count": 16,

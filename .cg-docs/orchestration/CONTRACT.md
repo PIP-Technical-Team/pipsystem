@@ -25,7 +25,9 @@ outputs/<project>/<task-id>/<run-id>/handoff.md
 - `run-id`: UTC timestamp plus a label, such as `20261029T162630Z-code`. One
   per attempt.
 
-Supporting files (evidence, reviewer reports, logs) go in the same run folder.
+Sanitized evidence and reviewer reports go in the same run folder. Keep
+temporary run files and raw logs in the location named under “Temporary PIP
+files” in `AGENTS.md`. Link to them from the handoff when needed.
 
 ## Handoff Format (`pip-handoff-v2`)
 

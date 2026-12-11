@@ -1,0 +1,40 @@
+# Offline TEST release: Phase 1 completion pass
+
+## Run 20261204T171320Z
+
+- [Exact plan](../plans/2026-12-03-m2-build-and-reopen-an-offline-test-release.md) validated; whole-plan resume with no phase selector. `review:auto`; `deviate:auto` resolves to `autonomous`. The [previous report](2026-12-04-m2-build-and-reopen-an-offline-test-release-3.md) holds the initial V1 failure and V2 pass.
+- Hub `main` at `db9f04a9d80d1064ebda227ddba64b174bcc75a6`. pipdata `fix/m2-cpi-admission-checkpoint` at `ca2e210faab2e578bc2bae244ff628a12f4355a9` with the expected previous diff `36e2f3e6b54899b1489fe7d03b5b42cf88bb0288`. All other package roots, branches, revisions and clean states matched the previous run. Colombia plan unchanged (`53f7f4f53a9afb04ba40df15f964f257ac7b633e`). Approved SMB scratch mounted. No external writes or governing changes authorized.
+- Scope: connect the existing bounded price calculation without changing the legacy output and repair the macOS recovery check without weakening live-owner protection. Keep the exact pins and no-output test.
+
+## Independent Lease Repair
+
+- `pipdata` only: [lease worker handoff](../orchestration/outputs/pipdata/m2-offline-test-release/20261204T171320Z-lease/handoff.md). Darwin's old probe discarded the `FALSE` result from `tools::pskill()`. The new signal-zero probe only treats the exact missing-process status/diagnostic as absent. Invalid input, permission denial or an unclear result retain the lease. Same-host checks, explicit confirmation, quarantine and other platforms are unchanged.
+- macOS fresh isolated install, `Rscript --vanilla`, `testthat::test_dir(filter = "^dependency-manifest$", load_package = "installed")`: **PASS**, 11 cases, 36 assertions, zero failures, errors, warnings or skips. `bgp_2421c6987001x9tBJd2XQKMdKy`, report emitted before independent probe failure. R 4.6.2, pipdata 1.0.0. Windows **NOT RUN**, no verified executor.
+- Storage: a sparsebundle failed to create (`0xf8da0001`) and a direct-share library install failed with a corrupt lazy-load database. A fresh HFS sparse image on the approved share installed and ran the lease tests. No earlier test stores were opened; the verified dependency packages from the preceding run were mounted read-only for this check.
+
+## Public Adjustment Investigation
+
+- Exact parent worker found the cross-alias limit in `stamp/R/rebuild.R:778-814,847,978-979` and `R/execution_state.R:36-46,65-85,193-218`, clean Stamp `db1b29cd248a3a6cb737c71db176ae6bd76d2a1d`. The planning and rebuild code binds each parent to the output alias. The quiet exact read from each alias remains supported; that is not evidence of recipe planning across aliases.
+- The first HFS diagnostic saved an exact synthetic parent (`7a200f9c84239961`) and confirmed the narrow `pipdata` root rejects the sibling path. A separate common-root control reached the execution guard before the cross-alias check could be isolated. The next check uses public `st_plan_rebuild()` directly with recipes prepared by the same `pipdata` builder; it does not claim adjustment or mean acceptance.
+- Final macOS diagnostic (`run-verified.sh probe`, `bgp_242238bc3001ZOyr7s1Hoq4b7i`): saved synthetic parent `c4207a615cf5ff9a` through `pipload::pip_write`; a public exact read from `input` returned the expected `list(x = 3L)`. The public pipeline rejected the path from the narrower TEST root. Direct Stamp planning with the saved input and output under separately registered sibling aliases returned `Artifact path escapes alias root.` Registering a common outer alias still left the exact parent unavailable to that catalog (`blocked / missing_parent`). The same-alias legacy-saved control pin `b40d06b7f982de65` returned `blocked / invalid_state`; the fresh parentless control returned `run`. The reason for the same-alias legacy pin failure was not isolated further. No calculation or release counts are inferred from these planner results.
+- The missing connection now needs a supported exact-input mechanism, not a spelling change to the legacy output. `pipdata/R/dependency_plan.R:379-443` requires a confined TEST root, and `pipfun/R/working_release.R:469-519` registers the original clean, separate metadata and auxiliary paths independently. Turning the old staged route into another release engine, copying the inputs to manufacture different receipts, or relaxing Stamp's path checks would not prove the required connection. Do not change the unresolved historical/version tracking mechanisms (`SYSTEM_DESIGN.md:254-256,309,331`) as part of this plan. Record the failure for the Stamp and PIP package owners.
+
+## Review and Verification
+
+- The lease worker kept recovery fail-closed because signal zero can fail for a live process that cannot be signalled. Code-quality review identified P2 classed PID conversion and P3 invalid-input coverage. Testing review identified P3 recovery-path coverage. No P0 or P1 in this subset. The root rejected classed or non-scalar inputs before conversion, checked that invalid inputs do not call the OS, and asserted the original lease remains owned after an unclear probe. Two verify workers confirmed those fixes without weakening the original tests. The final confined installed-package rerun (`bgp_2421ffc32001Zy3zTZhCG9YDh7`, manifest portion): **PASS**, 11 cases, 41 assertions, zero failures, errors, warnings or skips. This is a scoped review and verification, not the full Phase 1 review gate.
+- Only `pipdata` source and tests changed in this run: `R/dependency_manifest.R` and `tests/testthat/test-dependency-manifest.R`. The previous Phase 1 patch remains in place. Combined pipdata diff `79cd7b559712f29966800e13539d2ccf90b6c57f` against `ca2e210faab2e578bc2bae244ff628a12f4355a9`. The independent alias probe used the installed Stamp 0.1.1, pipload 1.0.0 and previously verified pipdata 1.0.0; the latest local pipdata delta only changes the lease recovery check. Companion packages unchanged. No commits, publication, live data, production writes, ClickUp or roadmap writes, or governing edits.
+
+| Phase | Check | macOS | Windows |
+|---|---|---|---|
+| 1 independent | Writer-lock recovery and exact manifest tests | **PASS**, 11 cases / 41 assertions | **NOT RUN**, no verified executor |
+| 1 independent | Exact synthetic input read | **PASS**, exact pin and expected payload | **NOT RUN** |
+| 1 V1 | Connect the saved inputs to the bounded adjustment | **FAIL**, prior survey output still legacy; new planner check rejected the saved parent across aliases. No new full survey run. | **NOT RUN** |
+| 1 V2 | Missing weight, no product changes | **PASS** on previously executed survey patch, recorded in report -3; **NOT RUN** after isolated recovery-only change. | **NOT RUN** |
+| 2 V3-V4 | Named release, weighted mean and fresh exact readers | **NOT RUN**, Phase 1 and exact parents blocked | **NOT RUN** |
+| 3 V5 | Three rerun cases and intact baseline | **NOT RUN**, no accepted baseline | **NOT RUN** |
+| 4 V6 | Independent second survey | **NOT RUN**, earlier gates failed | **NOT RUN** |
+| All V7 | Comparable hosts and completed phase reviews | **NOT RUN**, scoped recovery review only | **NOT RUN** |
+
+## Next Action
+
+Keep the whole plan open at Phase 1. The Stamp/PIP owners need an approved way for a recipe to resolve and verify the original producer versions under their correct storage roots. In the Stamp layer, evaluate binding each explicit absolute parent to its owning registered root for planning, rebuild and proof without changing the declared version or relaxing output containment. Also determine why the already saved same-alias control lacks usable current proof before connecting the real producer saves. This is a development decision, not routine repair approval. No alternative was selected. Keep the synthetic failure probe and its launcher under `/Volumes/kilo_temp/m2-offline-test-release-20261204T171320Z` until that investigation is verified. Then the same Code session resumes the existing whole-plan command from active state. No process is running and no phase was marked complete.

@@ -1,6 +1,6 @@
 # 🧠 Project Brain — Chronological Log
 
-_Generated 2026-11-25 · 46 artifacts (newest first) + 66 roadmap features_
+_Generated 2026-11-25 · 48 artifacts (newest first) + 66 roadmap features_
 
 ## undated
 
@@ -11,6 +11,10 @@ _Generated 2026-11-25 · 46 artifacts (newest first) + 66 roadmap features_
 
 - **[Historical Quarto record for M0, completed M1 work, and early M2](.cg-docs/plans/2026-11-25-historical-quarto-record.md)** · `plan` · _completed_ · `2026-11-25`
   > From `experiments/pip-pipeline.qmd`, let a reader reach the original evidence for 23 items and see what was checked n…
+- **[M2 Step 06: Format and validate one survey](.cg-docs/brainstorms/2026-11-25-m2-step06-format-validate.md)** · `brainstorm` · _decided_ · `2026-11-25`
+  > Step 05 records a successful file-read check, not survey validation (`experiments/m2/phase-02/step-05-download-one-su…
+- **[M2 Step 06: Format and validate one survey](.cg-docs/plans/2026-11-25-m2-step06-format-validate.md)** · `plan` · _active_ · `2026-11-25`
+  > Produce one fresh-session example, `experiments/m2/phase-02/step-06-format-and-validate.qmd`. Show when one survey ca…
 - **[Verify Quarto HTML Navigation Offline Without Running Cells](.cg-docs/solutions/testing-patterns/2026-11-25-offline-quarto-navigation.md)** · `solution` · _—_ · `2026-11-25`
   > The PIP historical record needed working HTML links between the pipeline overview, indexes, and evidence pages. Valid…
 

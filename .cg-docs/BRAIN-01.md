@@ -127,9 +127,9 @@ _Keywords: `decide` · `harvest` · `system_design.md`_ · 60 entities
 - **[Decide platform](roadmap.json#decide-platform)** · `feature` · _idea_ · `—`
   > Decide platform
 
-## System_Design.Md / Stamp / Roadmap.Json
+## System_Design.Md / Stamp / Pipdata
 
-_Keywords: `system_design.md` · `stamp` · `roadmap.json`_ · 20 entities
+_Keywords: `system_design.md` · `stamp` · `pipdata`_ · 22 entities
 
 - **[Pre-harvest documentation reuse and package scope](.cg-docs/brainstorms/2026-08-21-pre-harvest-documentation-reuse.md)** · `brainstorm` · _decided_ · `2026-08-21`
   > <!-- Valid status values: decided, in-progress, abandoned -->
@@ -145,6 +145,8 @@ _Keywords: `system_design.md` · `stamp` · `roadmap.json`_ · 20 entities
   > <!-- Valid status values: decided, in-progress, abandoned -->
 - **[PIP system roadmap and operating agreement](.cg-docs/brainstorms/2026-11-24-pip-system-roadmap-agreement.md)** · `brainstorm` · _decided_ · `2026-11-24`
   > Open this agreement first on either machine. Use the [milestone register](../../roadmap.json) for current status and …
+- **[M2 Step 06: Format and validate one survey](.cg-docs/brainstorms/2026-11-25-m2-step06-format-validate.md)** · `brainstorm` · _decided_ · `2026-11-25`
+  > Step 05 records a successful file-read check, not survey validation (`experiments/m2/phase-02/step-05-download-one-su…
 - **[Evidence-first Phase 1 package harvest](.cg-docs/plans/2026-08-21-pre-harvest-documentation-reuse.md)** · `plan` · _completed_ · `2026-08-21`
   > Produce a deterministic, SHA-pinned Phase 1 harvest for `stamp`, `pipfun`, `pipload`, `pipaux`, `pipdata`, `wbpip`, `…
 - **[Documentation pipeline: writer, checker, simplifier](.cg-docs/plans/2026-10-29-doc-pipeline.md)** · `plan` · _completed_ · `2026-10-29`
@@ -169,6 +171,8 @@ _Keywords: `system_design.md` · `stamp` · `roadmap.json`_ · 20 entities
   > Use `pipsystem` as the existing coordination hub. Put an approved package task in the right package session and colle…
 - **[M2: identify the tested deflation source before the weighted mean](.cg-docs/plans/2026-11-24-m2-deflation-evidence.md)** · `plan` · _active_ · `2026-11-24`
   > Give the next package owner a supported decision: reuse the tested deflation inputs and code, or recover one named pr…
+- **[M2 Step 06: Format and validate one survey](.cg-docs/plans/2026-11-25-m2-step06-format-validate.md)** · `plan` · _active_ · `2026-11-25`
+  > Produce one fresh-session example, `experiments/m2/phase-02/step-06-format-and-validate.qmd`. Show when one survey ca…
 - **[PIP Backend Pipeline Roadmap](.cg-docs/strategy/2026-10-07-pip-backend-roadmap.md)** · `strategy` · _—_ · `2026-10-07`
   > The roadmap had no milestones or features. The charter objective is an incremental build system for the PIP Technical…
 
