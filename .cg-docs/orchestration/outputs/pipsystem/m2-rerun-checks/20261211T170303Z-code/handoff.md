@@ -4,13 +4,13 @@ project: pipsystem
 task: m2-rerun-checks
 run: 20261211T170303Z-code
 status: completed
-updated: 2026-12-11T19:30:00Z
+updated: 2026-12-11T20:30:00Z
 owner: Claude Code (cg-work, Phase 3)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: feat/release-run-20261207
 head: 2805a22e9adfccb10dff2ec0843814f38519d9e2 (before the check 1 update commit; d434c47 at start, see Gaps)
 plan: .cg-docs/plans/2026-12-10-m2-finish-walking-skeleton.md (as committed in 1037b7a), Phase 3 only
-next: none for this plan; optional: mark the M2 milestone done in roadmap.json, open a pull request for feat/release-run-20261207 (Andres decides).
+next: M3 planning in a new session (prompt given in chat); M3 Current Focus change in compound-gpid.md needs Andres.
 ---
 
 # M2 step 3: rerun checks
@@ -195,7 +195,34 @@ for the three M2 features, push feat/release-run-20261207".
   `git ls-remote` gives b1813eb590ae688a19695460405b2f65ea612f55, equal to
   local HEAD. This note was pushed after it under the same approval.
 
+## Follow-up: M2 done, pull request and merge (2026-12-11)
+Andres, in chat: "We can open a PR and merge it into main, and we can also
+set M2 as done and give me the propmt to initiate another sessions to
+start M3."
+- `roadmap.json`: milestone `m2-walking-skeleton` set to `done` (9 of 9
+  features done). Local commit 883eafe.
+- `origin/main` (4182c6f) had 6 commits the branch lacked.
+  `git merge-tree` showed 2 conflicts: `experiments/m2/index.qmd` and
+  `experiments/m2/phase-03/step-07-deflate-one-survey.qmd`. Resolved with
+  the branch version (`git checkout --ours`): it is newer (379eec2,
+  2026-12-02, against main's 4ce4152, 2026-12-01) and already holds main's
+  Phase 3 link and its Mac verification results. Main's check
+  `python3 -B tools/check_step07_docs.py` → "8 local links verified" and
+  "10 local links verified", exit 0. Merge commit
+  054a01ac310ef23f8193f1183d3ef82aa719fc91. The uncommitted
+  `.cg-docs/plans/2026-12-02-m2-colombia-test-release.md` was copied to
+  the session scratchpad first; `cmp` after the merge: unchanged.
+- Pushed; pull request
+  https://github.com/PIP-Technical-Team/pipsystem/pull/8 opened against
+  `main`. Merge method asked for: merge commit, not squash, so the SHAs
+  this and other handoffs cite stay on `main`. The merge result (SHA) is
+  recorded in the ClickUp comment on task 1gar0bknz24, not here, because
+  this note goes into the pull request before the merge.
+
 ## Gaps
+- `experiments/m2/index.qmd` still names `20260401_TEST` as the only M2
+  working release; M2 ended on `20261207_TEST`. Left as is (history of
+  Step 06 and 07), not checked further.
 - The pipsystem branch moved during this run: another session committed
   4482eb7fb7c5ebdf9ea066660c8c1e70bd7b0ded ("docs(design): two products,
   two modules"), which changes `SYSTEM_DESIGN.md` only. Not made, read or
