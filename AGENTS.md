@@ -192,3 +192,13 @@ real-data cells only with approval for each run.
   tell the user that changes take effect after a reload or a fresh session.
 - **Paused formal workflow:** keep the files listed in `ORCHESTRATOR.md`,
   "Retained Records", in place, unused. `tools/pipsys/` is active.
+
+<!-- cg:start (written by Compound GPID setup, which replaces what is between these two markers) -->
+## Compound GPID
+
+This project is run with Compound GPID. The record of the work is in `.cg-docs/`, never in the conversation.
+
+- Before you change a file in a new session, see where the work stands. Read `~/.cg/launcher.json` and run `"<python>" "<cg>" status --project "<this folder>"` with the two paths it holds (in PowerShell, put `&` first). If that file is missing, say that Compound GPID is not installed on this machine, and carry on.
+- Only the guide opens a playbook or writes a work report, and the human starts it by typing `/cg`. When they ask for a change in a message that holds neither `/cg` nor `$cg`, begin your first reply in the conversation with this sentence: "`/cg` would run this change with checks and a record." Then do what they asked.
+- Never infer an approval from an earlier conversation. The project's `GLOSSARY.md`, when it has one, fixes its words.
+<!-- cg:end -->
