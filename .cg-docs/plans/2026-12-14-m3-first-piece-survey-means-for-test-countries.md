@@ -3,7 +3,7 @@ type: plan
 schema: 2
 title: "M3 first piece: survey means for test countries"
 date: 2026-12-14
-status: approved
+status: in-progress
 intent: .cg-docs/brainstorms/2026-12-11-m3-widen-to-all-surveys-what-comes-first.md
 approval: .cg-docs/approvals/2026-12-14-m3-first-piece-survey-means-for-test-countries.d7ec51cbe25c0d23.1.json
 ---
