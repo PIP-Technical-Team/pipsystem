@@ -1,0 +1,27 @@
+{
+  "report": ".cg-docs/work-reports/2026-12-14-m3-step-1-survey-means-for-test-countries.md",
+  "kind": "tier",
+  "slice": "S3",
+  "tier": "elevated",
+  "reasons": [
+    "number: it computes a number someone will read, or can change one"
+  ],
+  "stop": [],
+  "files": [
+    "tests/release-run/fixtures",
+    "tests/release-run/test-survey-status.R",
+    "tools/release-run/survey-status.R"
+  ],
+  "facts": {
+    "number": "yes",
+    "personal": "no",
+    "irreversible": "no",
+    "interface": "no",
+    "choice": "no",
+    "no-check": "no"
+  },
+  "commit": "6098aa228ceb77a4178d314823641ffb556ba0d9",
+  "before": {},
+  "data": [],
+  "time": "2026-12-14T21:44:10Z"
+}

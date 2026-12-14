@@ -1,0 +1,39 @@
+{
+  "report": ".cg-docs/work-reports/2026-12-14-m3-step-1-survey-means-for-test-countries.md",
+  "kind": "check",
+  "check": "C3",
+  "label": "declared",
+  "plan": ".cg-docs/plans/2026-12-14-m3-first-piece-survey-means-for-test-countries.md",
+  "plan-hash": "sha256:d7ec51cbe25c0d23745f59996b29e99a49d8481b4da53fdf566f0ae3370b02e5",
+  "command": "Rscript --no-init-file -e 'testthat::test_local(\"/Users/acastanedaa/temp/pip-release-20261207/pipdata\", stop_on_failure = TRUE)'",
+  "command-digest": "sha256:6256a54e6e4ec4c14c4118f3cd17c706e2cb4321495642d15f5b05369f044dc9",
+  "exit": 1,
+  "verdict": "not verified",
+  "output": {
+    "digest": "sha256:493c986ba74c7d69e9df0a9d4dbaf32ebfe099e169ef4f27258ab04244f08fe4",
+    "lines": 10074,
+    "bytes": 532732
+  },
+  "wrote": [],
+  "outputs": {
+    "tools/release-run/m3-test-countries.txt": "33b4688616264e4b",
+    "7f0484b2e6fa46df": "1841e0820f211c3d",
+    "ffa5ed7b93372222": "34d1be9926439626",
+    "ee5fd9ff01d77331": "a673e242e6c832ef",
+    "afd5db49adfeaf61": "b23c2203ed756058",
+    "5c8a18e65c0b0647": "94c54ea6ff3e9e3b",
+    "fc4e6822a78ba451": "ec669185cd6d4277",
+    "14663d1a84293e06": "18d631001bc9528d",
+    "d52f49442687c31f": "9f75f6ec9ab976d6",
+    "e442a547d1c7c428": "3c6fe1a09a4e2169",
+    "42cee9f03ab889f3": "19729261c829ad31",
+    "faa8783d2dea25ac": "fe6da1e143173f72",
+    "2a27cd85ce8efc57": "1f57fcf0301ea48e",
+    "c15b9483fcdf2abd": "844e909f4ca16c67",
+    "7178a09c49971933": "550c81277317a00f",
+    "f2f888a2957b23c4": "4b899e6c5608af30"
+  },
+  "commit": "6098aa2",
+  "state": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "time": "2026-12-14T21:43:43Z"
+}
