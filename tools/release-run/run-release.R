@@ -17,6 +17,16 @@
 # The plan then holds that survey's clean, metadata and price adjustment
 # steps and nothing else; every other survey is left as it is.
 #
+# Add --countries-file=<file> to take the country codes from a file, one per
+# line (for example tools/release-run/m3-test-countries.txt), instead of the
+# command line.
+#
+# Add --times=<file> to append each stage's start and end time to a CSV
+# file. A path that starts with m3-step1/ is under kilo_temp, found by its
+# address. With --times, `process` also writes the conditions it reports
+# (one row per survey or file) to process-conditions.csv in the same folder;
+# tools/release-run/survey-status.R reads them as reasons.
+#
 # Stages, in order:
 #   check     read only: drive, package versions, is the release registered
 #   release   create the release           pipfun::new_pip_release()
@@ -50,11 +60,27 @@ bootstrap <- "--bootstrap" %in% arguments
 survey_flag <- grep("^--survey=", arguments, value = TRUE)
 survey      <- sub("^--survey=", "", survey_flag)
 
-# Country codes after the stage; NULL means every country.
+# Countries file and stage times file, by path. Empty means no choice.
+countries_file_flag <- grep("^--countries-file=", arguments, value = TRUE)
+times_flag          <- grep("^--times=", arguments, value = TRUE)
+times_file          <- sub("^--times=", "", times_flag)
+
+# Country codes after the stage, or from the countries file; NULL means
+# every country.
 countries <- setdiff(
   arguments[-1L],
-  c("--worker", "--bootstrap", survey_flag)
+  c("--worker", "--bootstrap", survey_flag, countries_file_flag, times_flag)
 )
+if (length(countries_file_flag) > 0L) {
+  if (length(countries) > 0L) {
+    stop("Give country codes or --countries-file, not both.", call. = FALSE)
+  }
+  countries <- trimws(readLines(
+    sub("^--countries-file=", "", countries_file_flag),
+    warn = FALSE
+  ))
+  countries <- toupper(countries[nzchar(countries)])
+}
 if (length(countries) == 0L) {
   countries <- NULL
 }
@@ -76,6 +102,7 @@ if (!is_worker) {
     "-i", "Rscript", "--no-init-file", script, stage, countries,
     if (bootstrap) "--bootstrap",
     survey_flag,
+    times_flag,
     "--worker"
   )
 
@@ -342,19 +369,58 @@ run_stage <- list(
   }
 )
 
+# Where the stage times and the process conditions go, when asked for.
+kilo_temp_path <- function(path) {
+  if (!startsWith(path, "m3-step1/")) {
+    return(path)
+  }
+  root <- connect_pip_share("wbgmsddg001.wb.ad.worldbank.org/povcalnet")
+  file.path(root, "01.personal/wb384996/temp/kilo_temp", path)
+}
+
+# One row per stage run: its start and end time and how it ended.
+write_stage_time <- function(started, ended, status) {
+  if (length(times_file) == 0L) {
+    return(invisible(NULL))
+  }
+  path <- kilo_temp_path(times_file)
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  row <- data.frame(
+    stage     = stage,
+    countries = paste(countries, collapse = " "),
+    start     = format(started, "%Y-%m-%d %H:%M:%S"),
+    end       = format(ended, "%Y-%m-%d %H:%M:%S"),
+    status    = status
+  )
+  utils::write.table(
+    row, path,
+    sep = ",", row.names = FALSE, qmethod = "double",
+    append = file.exists(path), col.names = !file.exists(path)
+  )
+  invisible(NULL)
+}
+
+stage_started <- Sys.time()
 result <- tryCatch(
   run_stage[[stage]](),
-  error = function(e) {
-    # A stage that failed because the drive went away is tried again later.
-    # Any other error is a real one: show it and stop.
-    if (!dir.exists(pipeline_folder)) {
-      message("Stage '", stage, "' stopped: ", conditionMessage(e))
-      quit(save = "no", status = drive_lost_status)
-    }
-
-    stop(e)
-  }
+  error = function(e) e
 )
+write_stage_time(
+  stage_started,
+  Sys.time(),
+  if (inherits(result, "error")) "error" else "finished"
+)
+
+if (inherits(result, "error")) {
+  # A stage that failed because the drive went away is tried again later.
+  # Any other error is a real one: show it and stop.
+  if (!dir.exists(pipeline_folder)) {
+    message("Stage '", stage, "' stopped: ", conditionMessage(result))
+    quit(save = "no", status = drive_lost_status)
+  }
+
+  stop(result)
+}
 
 if (!is.null(result) && stage %in% c("download", "validate", "process")) {
   print(result)
@@ -387,6 +453,65 @@ if (identical(stage, "process") && is.list(result)) {
     show_conditions(step$warnings, "warning")
     show_conditions(step$errors, "error")
   }
+}
+
+# The same conditions as a table, one row per survey or file, for the status
+# tool. An entity is a survey ID (COL_2018_GEIH_V01_M_V01_A_GMD_GPWG: no
+# welfare type) or a file ID (COL_2018_GEIH_INC_GPWG). Conditions of the
+# whole run have no entity and are left out.
+condition_rows <- function(records, severity) {
+  rows <- lapply(records, function(record) {
+    if (!is.list(record)) {
+      return(NULL)
+    }
+    entity <- record$entity_id
+    if (is.null(entity) || is.na(entity)) {
+      return(NULL)
+    }
+    parts   <- strsplit(entity, "_", fixed = TRUE)[[1L]]
+    is_file <- length(parts) == 5L
+    data.frame(
+      entity_id      = entity,
+      country_code   = parts[[1L]],
+      surveyid_year  = parts[[2L]],
+      survey_acronym = parts[[3L]],
+      welfare_type   = if (is_file) {
+        unname(c(INC = "income", CON = "consumption")[parts[[4L]]])
+      } else {
+        NA_character_
+      },
+      module         = parts[[length(parts)]],
+      severity       = severity,
+      stage          = record$stage %||% NA_character_,
+      code           = record$code %||% NA_character_,
+      message        = record$message %||% NA_character_
+    )
+  })
+  do.call(rbind, rows)
+}
+
+if (identical(stage, "process") && is.list(result) &&
+    length(times_file) > 0L) {
+  steps <- c(list(result), result$stage_results)
+  conditions <- do.call(rbind, c(
+    lapply(steps, function(step) condition_rows(step$warnings, "warning")),
+    lapply(steps, function(step) condition_rows(step$errors, "error"))
+  ))
+  conditions_file <- file.path(
+    dirname(kilo_temp_path(times_file)),
+    "process-conditions.csv"
+  )
+  if (is.null(conditions)) {
+    conditions <- data.frame(
+      entity_id = character(), country_code = character(),
+      surveyid_year = character(), survey_acronym = character(),
+      welfare_type = character(), module = character(),
+      severity = character(), stage = character(), code = character(),
+      message = character()
+    )
+  }
+  utils::write.csv(conditions, conditions_file, row.names = FALSE)
+  message("Conditions: ", nrow(conditions), " rows in ", conditions_file)
 }
 
 message("Stage '", stage, "' finished.")
