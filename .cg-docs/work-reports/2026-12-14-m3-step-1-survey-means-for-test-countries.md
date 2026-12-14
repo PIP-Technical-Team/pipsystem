@@ -58,7 +58,13 @@ Code records each run of a check: its command, its exit code, its verdict, a dig
 
 ## Not checked
 
-<what you did not check, and why>
+- Stopped on 2026-12-14 after S4's code. S1 and S3 are done (C1 and C4 verified). S2 has not started: C3 fails on the unchanged pipdata (D5), and the plan leaves that to Andres. S4's C5 waits for run A1 and for S2 (D12). S5 and S6 were not started: Andres set S1 to S4 as this session's scope.
+- C2 was not run: its test file does not exist until S2.
+- No real-data stage was run: A1, A2 and A3 need Andres's yes, each run.
+- `run-release.R` was not run after the change; only its new functions, on made-up values (record `0014`).
+- The status tool's loaders (`load_scope()`, `load_valid()`, `load_processed()`, `load_record_means()`) have not read the release; C5 and C7 do that.
+- `.cg-docs/verification.md` names the summary `status-summary.csv`; the tool writes `<out>-summary.csv` (`status-processing-summary.csv`, `status-means-summary.csv`). The profile is a draft and was not edited (not in the slices' files).
+- The note "no weight variable: equal weights" (R3) is not written (D9).
 
 ## Noticed but not touching
 
