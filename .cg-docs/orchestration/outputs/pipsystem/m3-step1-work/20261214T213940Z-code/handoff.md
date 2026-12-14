@@ -4,14 +4,14 @@ project: pipsystem
 task: m3-step1-work
 run: 20261214T213940Z-code
 status: blocked
-updated: 2026-12-14T22:00:00Z
+updated: 2026-12-14T23:15:00Z
 owner: Claude Code (/cg work, M3 step 1)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: plan/m3-widen-to-all-surveys
 head: 86e567c9eb09b8e6bcf19033dc5425e2ce1c8d50
 plan: .cg-docs/plans/2026-12-14-m3-first-piece-survey-means-for-test-countries.md (in-progress)
 work-report: .cg-docs/work-reports/2026-12-14-m3-step-1-survey-means-for-test-countries.md
-next: Andres decides (1) how C3 treats the 10 pipdata test errors that exist before S2, (2) whether BRB is Confidential, and (3) run A1. Then /cg work resumes at S2.
+next: Andres narrowed the goal (see "Update after the stop"). A new short plan replaces this one after he reads the overcomplication review; S2, S5, S6 and BRB are set aside until then.
 ---
 
 # M3 step 1 work: S1 to S4
@@ -57,11 +57,28 @@ Not pushed. `GLOSSARY.md` (local, excluded from Git): five terms added. No pipda
 
 None found.
 
+## Update after the stop (2026-12-14, 23:15 UTC)
+
+Andres's reply, word for word: "I agree with check and validate now; process after S2." In the same message he narrowed the goal (summary, his words in chat): focus only on downloading, formatting and saving survey data; GPWG and ALL each saved in its own folder; GROUP data turned into synthetic data; proper checks, validators and logging. No means or other estimates now. Deflation (one column per PPP year, as Decided in SYSTEM_DESIGN.md stage 4, or local currency plus metadata and deflation at load time) is to be discussed after the data are saved. He did not answer the C3 question or the BRB question. He asked for an overcomplication review.
+
+Actions taken:
+
+1. Overcomplication review dispatched (Opus, read only). Report: `.cg-docs/orchestration/outputs/pipsystem/process-complexity-assessment/20261214T230144Z-opus/handoff.md`.
+2. A1, partial, as approved: `check`, then `validate COL JPN BGD CHN`, both with `--times=m3-step1/stage-times.csv`. BRB left out: it was chosen to test missing prices (deflation, now set aside) and its Confidential status is not confirmed. Log: `kilo_temp/m3-step1/a1-check-validate-20261214T230144Z.log` (share `wbgmsddg001.wb.ad.worldbank.org/povcalnet`, mounted at `/Volumes/povcalnet-2` on this run).
+   - `check`: exit 0. Packages at the pinned commits (pipdata `5b410d2b65`, pipfun `a5b8ca60d1`, pipaux `aa712fbc13`, pipload `4ef0d90a97`, stamp `df67ba4b5a`, dlw `5315636f9a`, pipster `1a3555647f`; 10-character prefixes as printed). Release `20261207_TEST` registered: TRUE.
+   - `validate`: exit 0, 23:02:14 to 23:04:32 UTC. 97 files for BGD, CHN and JPN: 97 valid, 0 invalid, 0 failed. The validation list now has 288 rows: BGD 44, CHN 23, COL 191, JPN 30, all `valid`.
+   - Printed but not explained: "There were 50 or more warnings" (not shown), and "Git credentials are missing or invalid in non-interactive mode" three times.
+   - `stage-times.csv` now holds two rows (`check`, `validate`), both `finished`.
+3. Finding (measured counts, inferred cause): 50 of the 288 rows carry the checksum `d41d8cd98f00b204e9800998ecf8427e`, the MD5 of empty input (BGD 2, CHN 1, COL 34, JPN 13). Each survey path in `dlw_data` is a stamp folder holding the data file, a `.lock`, `stmeta/` and `versions/`; the data files are there (for example `col_2024_geih_v01_m_v01_a_gmd_gpwg.qs2/col_2024_geih_v01_m_v01_a_gmd_gpwg.qs2`, 9,919,474 bytes). ~~Inferred: the checksum is taken on the folder.~~ Corrected after the review: pipdata does not compute it. It takes `Checksum` from the datalibweb catalog and turns a missing one into `""` (pipdata `R/pipdata_dlw_compare.R:141-144` at `5b410d2b658c0eb1fe2a2544c908adaad23a2a6f`, read). So the empty-input value most likely starts with datalibweb publishing no checksum for those files (inferred; where the MD5 of `""` is computed is not traced). Files are matched by name too, so a new DLW version is still found. Under Later. Read by the scratch scripts `empty-checksum.R` and `empty-checksum-2.R` (session scratchpad; no household row printed).
+
 ## Gaps
 
 - S2 not done: no pipdata change, no C2 test, nothing installed.
 - C5 not verified; no real-data stage run; the status tool's loaders have not read the release.
-- `validate` will likely need A2 (`download`): the validation list holds Colombia only (counts read for S3). Not checked by a run.
+- Superseded: `validate` did not need A2 for the files already on the drive (97 files found for BGD, CHN, JPN). Whether every survey PFW lists for the four countries has a file is not checked.
+- The 50 empty-input checksums: traced to the datalibweb catalog by reading pipdata; the datalibweb side not read.
+- Overcomplication review done: `.cg-docs/orchestration/outputs/pipsystem/process-complexity-assessment/20261214T230144Z-opus/handoff.md`. Its 4a (a missing price stops formatting too), 4b (all modules in one folder, `pip_data/surveys`) and the checksum origin were checked at the cited lines (pipdata `R/pd_process_data.R:250,257`, `R/pd_aux_attr.R:99-102`, `R/pipeline_stage_cores.R:132-136`, `R/pipdata_dlw_compare.R:141-144`; pipfun `R/working_release.R:276,507` at `a5b8ca60d180921a373080f6a1da0299ebc2629f`). Its other claims were not re-checked.
+- The "50 or more warnings" from `validate` were not shown or read.
 - R3's note "no weight variable: equal weights" is not written (D9).
 - `.cg-docs/verification.md` names `status-summary.csv`; the tool writes `<out>-summary.csv`. Not edited.
 - The round-3 review finding that C1 checks itself (contract, plan:46) is left as a proposed amendment (D3).
