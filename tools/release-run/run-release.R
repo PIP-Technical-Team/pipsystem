@@ -17,6 +17,10 @@
 # The plan then holds that survey's clean, metadata and price adjustment
 # steps and nothing else; every other survey is left as it is.
 #
+# Add --clean-only to `process` to format and save the surveys and stop:
+# no CPI, PPP or other price table is read, and the price-adjustment steps
+# are not run. Each module is saved in the store of its purpose.
+#
 # Add --countries-file=<file> to take the country codes from a file, one per
 # line (for example tools/release-run/m3-test-countries.txt), instead of the
 # command line.
@@ -55,6 +59,7 @@ arguments <- commandArgs(trailingOnly = TRUE)
 stage     <- arguments[1L]
 is_worker <- "--worker" %in% arguments
 bootstrap <- "--bootstrap" %in% arguments
+clean_only <- "--clean-only" %in% arguments
 
 # One survey, by the name of its validated file. Empty means no choice.
 survey_flag <- grep("^--survey=", arguments, value = TRUE)
@@ -69,7 +74,10 @@ times_file          <- sub("^--times=", "", times_flag)
 # every country.
 countries <- setdiff(
   arguments[-1L],
-  c("--worker", "--bootstrap", survey_flag, countries_file_flag, times_flag)
+  c(
+    "--worker", "--bootstrap", "--clean-only", survey_flag,
+    countries_file_flag, times_flag
+  )
 )
 if (length(countries_file_flag) > 0L) {
   if (length(countries) > 0L) {
@@ -101,6 +109,7 @@ if (!is_worker) {
   command <- c(
     "-i", "Rscript", "--no-init-file", script, stage, countries,
     if (bootstrap) "--bootstrap",
+    if (clean_only) "--clean-only",
     survey_flag,
     times_flag,
     "--worker"
@@ -313,10 +322,11 @@ run_stage <- list(
     }
 
     result <- pipdata::pd_run_pipeline(
-      inv       = validated,
-      verbose   = TRUE,
-      bootstrap = bootstrap,
-      countries = countries
+      inv        = validated,
+      verbose    = TRUE,
+      bootstrap  = bootstrap,
+      countries  = countries,
+      clean_only = clean_only
     )
 
     # After: the same comparison with the surveys that came out of the last
