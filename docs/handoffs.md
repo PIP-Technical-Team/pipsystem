@@ -4,7 +4,7 @@ A handoff records:
 
 - What was done. `.cg-docs/orchestration/CONTRACT.md:49`
 - The result. `.cg-docs/orchestration/CONTRACT.md:49`
-- Commands or checks and their results. `.cg-docs/orchestration/CONTRACT.md:55`
+- One line per check: command, exit code, one-line result. `.cg-docs/orchestration/CONTRACT.md:60`
 - Limits, unknowns, and open decisions. `.cg-docs/orchestration/CONTRACT.md:58`
 
 The contract covers development coordination for PIP packages, not pipeline execution. `.cg-docs/orchestration/CONTRACT.md:9-10`
@@ -17,12 +17,13 @@ Save the report under `E:/PovcalNet/01.personal/wb384996/PIP/pipsystem/.cg-docs/
 - `task-id` is a stable slug for one piece of work. `.cg-docs/orchestration/CONTRACT.md:22`
 - `run-id` is a UTC timestamp plus a label, such as `20261029T162630Z-code`. Use one run per attempt. `.cg-docs/orchestration/CONTRACT.md:23-24`
 
-Keep evidence, reviewer reports, and logs in the same run folder. `.cg-docs/orchestration/CONTRACT.md:26`
+Write check results inside the handoff, not in a separate evidence file per check. Keep reviewer reports in the same run folder. `.cg-docs/orchestration/CONTRACT.md:28-29`
 Give each new attempt a new run folder; never overwrite another run's report. `.cg-docs/orchestration/CONTRACT.md:66`
 
 ## What to write and when
 
 Create the report at the start with `status: running`. Update it at checkpoints and before stopping. `.cg-docs/orchestration/CONTRACT.md:61-62`
+Keep it to about 60 lines. It is the only record of the task: no separate cg work report next to it. When Andres types `/cg`, cg writes its own work report and the handoff is a short pointer to it. `.cg-docs/orchestration/CONTRACT.md:68-71`
 Use the `pip-handoff-v2` format. `.cg-docs/orchestration/CONTRACT.md:28-32`
 
 The YAML frontmatter has these fields: `.cg-docs/orchestration/CONTRACT.md:31-44`
@@ -38,7 +39,7 @@ After a title, include four sections: `.cg-docs/orchestration/CONTRACT.md:46-58`
 
 - **Summary:** what was done and the result. `.cg-docs/orchestration/CONTRACT.md:48-49`
 - **Changes:** files changed and commits made, or `NONE`. `.cg-docs/orchestration/CONTRACT.md:51-52`
-- **Checks run:** commands or checks and their results, including required checks that did not run. `.cg-docs/orchestration/CONTRACT.md:54-55`
+- **Checks run:** one line per check (command, exit code, one-line result), including required checks that did not run. `.cg-docs/orchestration/CONTRACT.md:59-60`
 - **Gaps:** limits, unknowns, and open decisions; never leave it empty. `.cg-docs/orchestration/CONTRACT.md:57-58`
 
 Trace each fact to a file and line, a command result, or a SHA; otherwise mark it `UNKNOWN`. `.cg-docs/orchestration/CONTRACT.md:63-64`

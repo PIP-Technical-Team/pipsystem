@@ -125,7 +125,7 @@ test_that("assessment writes stay bounded and do not become package progress", {
   for (item in c(
     "E:", ".tmp/pipsys", "Do not run the PIP pipeline", "Do not start sessions",
     "Do not edit package files", "Minimal first", "almost-irreversible",
-    "installed tools", "two pages", "functional check"
+    "installed tools", "one page", "functional check"
   )) expect_match(limits, item, fixed = TRUE)
 })
 

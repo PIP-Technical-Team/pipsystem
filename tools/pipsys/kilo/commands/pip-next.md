@@ -216,5 +216,5 @@ pipsys (on Windows, under E:-contained `.tmp/pipsys` through the wrapper). All w
 Minimal first: smallest end-to-end answer; safeguards only against almost-irreversible
 harm, otherwise Later; one functional check for each proposed change; use
 installed tools, add dependencies only if they save more work than they cost;
-keep any proposed Plan to about two pages. Approval gates: `AGENTS.md`, "Autonomy" and "Git scope"; copy that list into saved prompts. Everything else within this assessment proceeds without asking. These
+keep any proposed Plan to about one page, with no predictions table, reviewed once for correctness and simplicity. Approval gates: `AGENTS.md`, "Autonomy" and "Git scope"; copy that list into saved prompts. Everything else within this assessment proceeds without asking. These
 principles do not widen this command's read-only scope or bypass workflow gates.

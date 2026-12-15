@@ -25,7 +25,8 @@ outputs/<project>/<task-id>/<run-id>/handoff.md
 - `run-id`: UTC timestamp plus a label, such as `20261029T162630Z-code`. One
   per attempt.
 
-Sanitized evidence and reviewer reports go in the same run folder. Keep
+Check results go inside the handoff, not in a separate evidence file per
+check. Reviewer reports go in the same run folder. Keep
 temporary run files and raw logs in the location named under “Temporary PIP
 files” in `AGENTS.md`. Link to them from the handoff when needed.
 
@@ -56,7 +57,7 @@ What was done and the result.
 Files changed and commits made, or NONE.
 
 ## Checks run
-Commands or checks and their results. Name required checks that did not run.
+One line per check: command, exit code, one-line result. Name required checks that did not run.
 
 ## Gaps
 Limits, unknowns and open decisions. Never empty.
@@ -64,6 +65,10 @@ Limits, unknowns and open decisions. Never empty.
 
 - Create the report at the start with `status: running`. Update it at
   checkpoints and before you stop.
+- Keep it to about 60 lines. It is the only record of the task: no separate
+  cg work report next to it. Link to long output instead of copying it.
+  Exception: when Andres types `/cg`, cg writes its own work report; the
+  handoff is then a short pointer to it.
 - Each fact traces to a file and line, or is marked UNKNOWN; a run-time fact traces to the command and result recorded here, with the full SHA.
 - No credentials, production data or raw conversations.
 - A new attempt gets a new run folder. Never overwrite another run's report.

@@ -69,11 +69,11 @@ Time zone: show times to people in New York time (`America/New_York`, written "E
 
 Follow `AGENTS.md`, "Development evidence" and the R rule in "Rules" for development checks. That covers `experiments/pip-pipeline.qmd` and the milestone, phase and step documents under `experiments/`. Each real-data run needs the user's approval.
 
-Use Compound GPID by default:
+Use Compound GPID only when the user types `/cg` (in Kilo, a `/cg-*` command). Otherwise work directly under the light rules in `AGENTS.md`: a Plan of about one page, one review from two viewpoints (correctness and simplicity), and one handoff. When the user does type it, follow the command and keep its gates. cg's own steps cannot be turned off per project: where cg requires a Predictions section, write "none: this work reports no number", and keep the handoff as a short pointer to cg's work report instead of a copy of it. The commands:
 
 - `/cg-brainstorm --no-branch`: material choices are still open.
-- `/cg-plan deviate:auto`: the goal is clear; write a Plan.
-- `/cg-plan-review`, then fix ALL findings in the Plan, including P3. This is the user's default for new implementation Plans.
+- `/cg-plan deviate:auto`: the goal is clear; write a Plan of about one page, with "none" under Predictions.
+- `/cg-plan-review`, once. Then fix ALL findings in the Plan, including P3, and do not review it again.
 - `/cg-light-work`: small, low-risk work that passes its own qualification.
 - `/cg-work review:auto deviate:auto`: execute a saved Plan, all remaining phases in order.
 - `/cg-fix-triage P0 P1 P2 P3`, then `/cg-review mode:verify`: close review findings.
@@ -84,7 +84,7 @@ A user request to execute a reviewed Plan covers all its phases, tests, reviews 
 
 ### Metadata for user-facing commands and prompts
 
-Every command or prompt provided for the user to run or copy must have an external setup card for the user, including recommendations, same-session commands, cross-environment execution prompts and saved prompt artifacts. Use these exact labels, retaining the existing target fields for compatibility:
+A prompt provided for the user to run in a new session or another tool must have an external setup card for the user. This includes cross-environment execution prompts and saved prompt artifacts. One-line replies and commands for the same session get no card. Use these exact labels, retaining the existing target fields for compatibility:
 
 - **Project Name:** the specific project/package context.
 - **Suggested Session Name:** a meaningful, task-specific name of at most six words.

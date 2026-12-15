@@ -9,14 +9,14 @@
 
 ## ClickUp tracking
 
-- For every coding task, including work in a package repository, load the
+- When you write to ClickUp, also for work in a package repository, load the
   ClickUp project/task and routing skills. Use `.clickup/project.json` to find
   the [PIP coordinator](https://app.clickup.com/t/1gar0bknz10) and verify the
   matching task before writing. Reuse existing tasks and their package links.
-- Always update the matching ClickUp task when work starts, makes material
-  progress, is blocked, is ready for review, or is handed off. Use the correct
-  status and add a short comment with results, checks, blockers, and the next
-  action as applicable. Do not mark a task Done without the required evidence.
+- Add one short comment to the matching ClickUp task per milestone or per
+  day, not at each start, progress step, block, review or handoff. Give the
+  results, checks, blockers and next action, and set the correct status then.
+  Do not mark a task Done without the required evidence.
 - When authorized work needs separate tracking, add a subtask under the
   correct parent, link the relevant package task, and assign it to Andres
   Castañeda (ClickUp user `55375537`) unless Andres directs otherwise. Make
@@ -62,7 +62,9 @@
    gets one.
 4. Use tools that are already installed. Add a dependency only when it
    saves more work than it costs.
-5. Keep a Plan to about two pages. If it is longer, split it.
+5. Keep a Plan to about one page, with no predictions table. If it is
+   longer, split it. Review it once, from two viewpoints: correctness and
+   simplicity.
 
 Apply these rules to your own work, and write them in short form into every
 Plan and every prompt that assigns work.
@@ -119,6 +121,11 @@ always the main pipsystem checkout, also when the session runs in a
 pipsystem worktree. Use the format in that contract. Create the
 report at the start, update it at checkpoints, and save it before you stop. Use
 a new run folder for a new attempt, and never overwrite another run's report.
+The handoff is the only record of the task. Keep it to about 60 lines, with
+each check's command, exit code and one-line result inside it. Do not write a
+separate cg work report next to it, or an evidence file per check. Use cg only
+when Andres types `/cg`; cg then writes its own work report, and the handoff
+is a short pointer to it.
 Do not copy credentials, production data or raw conversations into it.
 
 Internal workers receive the exact target and report path from the parent.
@@ -132,10 +139,11 @@ Show `/pip-status`, `/pip-overview` and `/pip-handoffs` output as printed. Only
 instead of chat; its brief keeps material caveats and failures visible and
 links the saved assessment.
 
-Every command or prompt offered to the user to run or copy, including
-same-session recommendations and saved prompt artifacts, gets an external setup
-card. Before you write one, read `ORCHESTRATOR.md`, "Metadata for user-facing
-commands and prompts": it has the nine exact labels, the template, the tier
+A prompt offered to the user for a new session or another tool, including a
+saved prompt artifact, gets an external setup card. One-line replies and
+commands to run in the same session do not. Before you write one, read
+`ORCHESTRATOR.md`, "Metadata for user-facing commands and prompts": it has
+the nine exact labels, the template, the tier
 table and the placement rules. The card sits above and outside the copyable
 task block, a required slash command stays on line 1 of the block, and the
 card grants no execution, branch, worktree, Git or model-setting authority.
