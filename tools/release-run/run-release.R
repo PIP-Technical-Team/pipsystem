@@ -19,7 +19,7 @@
 #
 # Add --clean-only to `process` to format and save the surveys and stop:
 # no CPI, PPP or other price table is read, and the price-adjustment steps
-# are not run. Each module is saved in the store of its purpose.
+# are not run. Other stages ignore it.
 #
 # Add --countries-file=<file> to take the country codes from a file, one per
 # line (for example tools/release-run/m3-test-countries.txt), instead of the
