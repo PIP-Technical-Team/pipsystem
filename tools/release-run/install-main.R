@@ -91,7 +91,14 @@ overrides <- c(
   # follows the release's PFW: welfare type, PFW surveys without a file, and
   # PFW checked against its release branch on GitHub. This commit must be
   # pushed before the install can find it.
-  pipdata = "PIP-Technical-Team/pipdata@5b410d2b658c0eb1fe2a2544c908adaad23a2a6f",
+  # M3 "save by purpose" (plan 2026-12-15): branch feat/m3-save-by-purpose,
+  # 5b410d2 plus a clean-only run, stores pip_pc and pip_tm, synthetic GROUP
+  # data at the gdm mean and one log line per save. Not pushed yet: installed
+  # from the local worktree commit.
+  pipdata = paste0(
+    "local:/Users/acastanedaa/temp/pipdata-m3-save-by-purpose",
+    "@7118a191c167f87d178bdee04821de08117b31ba"
+  ),
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
@@ -108,8 +115,30 @@ if (length(wanted)) {
   references <- references[wanted]
 }
 
+# A reference "local:<folder>@<commit>" installs a commit of a local Git
+# checkout that is not pushed yet (step 1 decision D11 of M3): the commit is
+# cloned from the folder, so uncommitted files there are never installed.
+install_local_commit <- function(reference) {
+  pattern <- "^local:(.+)@([0-9a-f]{40})$"
+  parts <- regmatches(reference, regexec(pattern, reference))[[1L]]
+  stopifnot(length(parts) == 3L)
+  remotes::install_git(
+    paste0("file://", parts[[2L]]),
+    ref          = parts[[3L]],
+    lib          = main_library,
+    dependencies = FALSE,
+    upgrade      = "never",
+    force        = TRUE,
+    quiet        = TRUE
+  )
+}
+
 for (reference in references) {
   message("Installing ", reference)
+  if (startsWith(reference, "local:")) {
+    install_local_commit(reference)
+    next
+  }
   remotes::install_github(
     reference,
     lib          = main_library,
