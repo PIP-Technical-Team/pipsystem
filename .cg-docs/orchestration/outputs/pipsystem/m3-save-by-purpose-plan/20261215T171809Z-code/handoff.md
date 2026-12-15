@@ -4,13 +4,13 @@ project: pipsystem
 task: m3-save-by-purpose-plan
 run: 20261215T171809Z-code
 status: completed
-updated: 2026-12-15T18:35:00Z
+updated: 2026-12-15T18:50:00Z
 owner: Claude Code (plan writing, no code)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: plan/m3-widen-to-all-surveys
 head: d695f749b2c861ee05c317a9782e745011ad321e
 plan: .cg-docs/plans/2026-12-15-m3-save-by-purpose.md (approved 2026-12-15)
-next: a new session starts step 0 (read-only gdm check) and step 1 of the plan; committing these files needs Andres's word.
+next: a new session executes steps 0 to 6 of the plan with the prompt given to Andres on 2026-12-15; push needs Andres's word.
 ---
 
 # M3 plan: format and save every survey module by purpose
@@ -26,7 +26,7 @@ Approved by Andres in chat, 2026-12-15, word for word: "Plan approved. Q1: A. Q2
 - New: `.cg-docs/plans/2026-12-15-m3-save-by-purpose.md` (98 lines; no cg schema marker, since cg runs only when Andres types `/cg`).
 - `.cg-docs/plans/2026-12-14-m3-first-piece-survey-means-for-test-countries.md`: `status: superseded`, one line naming the replacement. Text otherwise unchanged.
 - This handoff. `GLOSSARY.md` (local, excluded from Git): 5 terms.
-- Not committed. ` M .cg-docs/plans/2026-12-02-m2-colombia-test-release.md` is not mine and was left as is.
+- Committed locally on Andres's word (2026-12-15): `4c063daf21788e6db758d42b3d85e1e87367a946` (plan, old plan status, this handoff); this line was added in a second small commit. Not pushed. ` M .cg-docs/plans/2026-12-02-m2-colombia-test-release.md` is not mine and was left as is.
 
 ## Checks run
 
@@ -45,7 +45,7 @@ Approved by Andres in chat, 2026-12-15, word for word: "Plan approved. Q1: A. Q2
 
 ## Gaps
 
-- Files not committed (needs Andres's word).
+- Not pushed (needs Andres's word).
 - Whether `gdm` is in the `20261207_TEST` auxiliary catalog and covers the CHN GROUP surveys and areas: UNKNOWN (step 0).
 - `gdm` monthly is inferred from the commented line (pipaux `R/aux_gdm.R:231`), not from data.
 - The 0.1% tolerance for the synthetic mean is a proposal; wbpip's own test checks only size and weight (`tests/testthat/test-sd_create_synth_vector.R:12-13`).
