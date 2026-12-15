@@ -1,5 +1,8 @@
-# Status table of M3 step 1: one line for each survey in scope and module,
-# with the last stage it reached and, when it stopped early, the reason.
+# Status table: one line for each survey in scope and module, with the last
+# stage it reached: saved (with the store and version of its cleaned file)
+# or, when it stopped early, the reason. Plan 2026-12-15-m3-save-by-purpose,
+# R5: every module has its own line, and a line counts as saved when its
+# cleaned (formatted) file has a version, whatever happened to prices.
 #
 # From the pipsystem root, after `process` (plan check C5):
 #   Rscript --no-init-file tools/release-run/survey-status.R \
@@ -13,17 +16,19 @@
 #     --countries-file tools/release-run/m3-test-countries.txt \
 #     --out m3-step1/status-means.csv
 #
-# A path that starts with m3-step1/ is under kilo_temp, found by its address.
+# A path that starts with m3- (a task folder) is under kilo_temp, found by
+# its address.
 # Each run also writes a summary beside the table (<out>-summary.csv).
 #
 # Surveys in scope: the PFW rows with inpovcal == 1 of the countries in the
 # countries file, one per country, survey year, survey acronym and welfare
-# type. Modules (the Decided preference): GPWG when present; else HIST and
-# BIN, each its own line; else every module present.
+# type. Every module with a valid or saved file gets its own line.
 #
-# Reasons come from three places: a GROUP survey ("GROUP file: synthetic
-# data not built yet"), a survey with no valid file, and the conditions the
-# `process` stage saved (`process-conditions.csv`, written by
+# Store of a cleaned file, by purpose: pip_tm for ALL (Table Maker), pip_pc
+# for every other module (poverty calculator), as pipdata saves them.
+#
+# Reasons come from two places: a survey with no valid file, and the
+# conditions the `process` stage saved (`process-conditions.csv`, written by
 # run-release.R beside the stage times).
 #
 # Means: the mean in 2021 PPP (column welfare_ppp_2021_01_02) at the version
@@ -33,14 +38,14 @@
 # 0.01%; a line with no published row is FAIL, "no published mean".
 #
 # The script exits with an error when a survey in scope has no line, a line
-# with no price-adjusted file (or a FAIL or NOT RUN) has no reason, a PASS is
+# with no saved file (or a FAIL or NOT RUN) has no reason, a saved line has
+# no store or version, a PASS is
 # beyond 0.01%, a line matches more than one published row, or the statuses
 # do not add up to the lines. With --times, also when the validate or
 # process stage has no start or end time.
 
 TOLERANCE      <- 1e-4
 PPP_COLUMN     <- "welfare_ppp_2021_01_02"
-GROUP_REASON   <- "GROUP file: synthetic data not built yet"
 NO_FILE_REASON <- "no valid file in the validation list"
 TIMED_STAGES   <- c("validate", "process")
 SURVEY_KEYS    <- c("country_code", "surveyid_year", "survey_acronym")
@@ -53,17 +58,9 @@ suppressPackageStartupMessages(library(data.table))
 
 # ---- Modules ---------------------------------------------------------------
 
-# The modules a survey uses, from those present.
-pick_modules <- function(present) {
-  present <- unique(present[!is.na(present)])
-  if ("GPWG" %in% present) {
-    return("GPWG")
-  }
-  histogram_or_bin <- intersect(c("HIST", "BIN"), present)
-  if (length(histogram_or_bin) > 0L) {
-    return(histogram_or_bin)
-  }
-  return(sort(present))
+# Store of a cleaned file, from its module.
+clean_store <- function(module) {
+  return(fifelse(toupper(module) == "ALL", "pip_tm", "pip_pc"))
 }
 
 
@@ -71,30 +68,30 @@ pick_modules <- function(present) {
 
 # scope:      LINE_KEYS, reporting_year, reporting_level, is_group
 # valid:      SURVEY_KEYS, module (one row per valid file)
-# processed:  LINE_KEYS, module, pip_id (a price-adjusted version exists)
+# saved:      LINE_KEYS, module, pip_id, store, version_id (a cleaned
+#             version exists)
 # conditions: SURVEY_KEYS, welfare_type, module, severity, message; an NA
 #             welfare type or module matches every one
-status_processing_lines <- function(scope, valid, processed, conditions) {
+status_processing_lines <- function(scope, valid, saved, conditions) {
   present <- rbindlist(list(
     scope[valid, on = SURVEY_KEYS, nomatch = NULL,
           c(LINE_KEYS, "module"), with = FALSE],
-    processed[, c(LINE_KEYS, "module"), with = FALSE]
+    saved[, c(LINE_KEYS, "module"), with = FALSE]
   )) |>
     unique()
 
-  picked <- present[, .(module = pick_modules(module)), by = LINE_KEYS]
-
-  lines <- picked[scope, on = LINE_KEYS]
+  lines <- present[scope, on = LINE_KEYS]
   lines[, has_valid_file := valid[
     lines, on = c(SURVEY_KEYS, "module"), mult = "first", !is.na(x.module)
   ]]
-  lines[, pip_id := processed[
-    lines, on = c(LINE_KEYS, "module"), mult = "first", x.pip_id
+  lines[, c("pip_id", "store", "version_id") := saved[
+    lines, on = c(LINE_KEYS, "module"), mult = "first",
+    .(x.pip_id, x.store, x.version_id)
   ]]
   lines[, has_file := !is.na(pip_id)]
 
   lines[, stage := fcase(
-    has_file, "processed",
+    has_file, "saved",
     has_valid_file, "validated",
     default = "listed"
   )]
@@ -103,9 +100,7 @@ status_processing_lines <- function(scope, valid, processed, conditions) {
   for (i in which(!lines$has_file)) {
     line <- lines[i]
     found <- line_conditions(line, conditions)
-    reason <- if (line$is_group) {
-      GROUP_REASON
-    } else if (is.na(line$module)) {
+    reason <- if (is.na(line$module)) {
       NO_FILE_REASON
     } else if (nrow(found) > 0L) {
       found$message[[1L]]
@@ -121,7 +116,7 @@ status_processing_lines <- function(scope, valid, processed, conditions) {
     }
   }
 
-  lines[, status := fifelse(has_file, "processed", "NOT RUN")]
+  lines[, status := fifelse(has_file, "saved", "NOT RUN")]
   setorderv(lines, c(LINE_KEYS, "module"))
   return(lines[])
 }
@@ -189,7 +184,7 @@ status_means_lines <- function(lines, record_means, means, published) {
       sprintf("differs from the published mean by %.4f%%", 100 * relative_gap)
     )
   )]
-  lines[has_file & stage == "processed" & !is.na(mean), stage := "compared"]
+  lines[has_file & stage == "saved" & !is.na(mean), stage := "compared"]
   return(lines[])
 }
 
@@ -212,7 +207,14 @@ status_problems <- function(scope, lines, means_mode) {
     problems <- c(problems, sprintf(
       "%d line(s) %s with no reason",
       sum(needs_reason & is.na(lines$reason)),
-      if (means_mode) "FAIL or NOT RUN" else "with no price-adjusted file"
+      if (means_mode) "FAIL or NOT RUN" else "with no saved file"
+    ))
+  }
+
+  no_place <- lines$has_file & (is.na(lines$store) | is.na(lines$version_id))
+  if (any(no_place)) {
+    problems <- c(problems, sprintf(
+      "%d saved line(s) with no store or version", sum(no_place)
     ))
   }
 
@@ -230,7 +232,7 @@ status_problems <- function(scope, lines, means_mode) {
     }
     allowed <- c("PASS", "FAIL", "NOT RUN")
   } else {
-    allowed <- c("processed", "NOT RUN")
+    allowed <- c("saved", "NOT RUN")
   }
   if (sum(lines$status %in% allowed) != nrow(lines)) {
     problems <- c(problems, "the statuses do not add up to the lines")
@@ -289,7 +291,7 @@ status_summary <- function(lines, times = NULL) {
 # ---- Reading the release ---------------------------------------------------
 
 resolve_path <- function(path) {
-  if (!startsWith(path, "m3-step1/")) {
+  if (!startsWith(path, "m3-")) {
     return(path)
   }
   root <- connect_pip_share(KILO_SHARE)
@@ -336,16 +338,41 @@ load_valid <- function(countries) {
   return(unique(valid[country_code %in% countries]))
 }
 
-load_processed <- function(countries) {
-  master <- as.data.table(pipload::load_pip_master_inventory(verbose = FALSE))
-  processed <- master[
-    !is.na(version_id_deflated) & nzchar(version_id_deflated),
+# Cleaned files with a saved version, from the shared survey list.
+# Saved files: rows of the shared survey list whose version is the latest
+# one in the store of their module. A row left from before the stores by
+# purpose (or from a failed save) points to a version that store does not
+# hold, so it does not count as saved.
+saved_from_master <- function(master, store_rows, countries) {
+  saved <- master[
+    !is.na(version_id_data) & nzchar(version_id_data),
     .(country_code, surveyid_year, survey_acronym,
       welfare_type = tolower(welfare_type),
-      module = toupper(module), pip_id)
-  ] |>
-    key_columns()
-  return(unique(processed[country_code %in% countries]))
+      module = toupper(module), pip_id = toupper(pip_id),
+      store = clean_store(module), version_id = version_id_data)
+  ]
+  saved <- saved[store_rows, on = .(pip_id, store, version_id), nomatch = NULL]
+  saved <- key_columns(saved)
+  return(unique(saved[country_code %in% countries]))
+}
+
+# Latest version of each file in the two clean stores.
+load_store_rows <- function() {
+  pipdata:::.pd_register_pipeline_stores(only_missing = TRUE)
+  rows <- lapply(c("pip_pc", "pip_tm"), function(store) {
+    catalog <- as.data.table(stamp::st_catalog_query(alias = store))
+    data.table(
+      pip_id = toupper(fs::path_ext_remove(fs::path_file(catalog$path))),
+      store = rep(store, nrow(catalog)),
+      version_id = catalog$version_id
+    )
+  })
+  return(rbindlist(rows))
+}
+
+load_saved <- function(countries) {
+  master <- as.data.table(pipload::load_pip_master_inventory(verbose = FALSE))
+  return(saved_from_master(master, load_store_rows(), countries))
 }
 
 load_conditions <- function(path) {
@@ -428,7 +455,7 @@ main <- function(arguments) {
   )
 
   lines <- status_processing_lines(
-    scope, load_valid(countries), load_processed(countries), conditions
+    scope, load_valid(countries), load_saved(countries), conditions
   )
 
   problems <- character()

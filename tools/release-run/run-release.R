@@ -19,17 +19,20 @@
 #
 # Add --clean-only to `process` to format and save the surveys and stop:
 # no CPI, PPP or other price table is read, and the price-adjustment steps
-# are not run. Other stages ignore it.
+# are not run. Other stages ignore it. Each cleaned file is saved in the
+# store of its purpose: ALL in pip_tm, the other modules in pip_pc.
 #
 # Add --countries-file=<file> to take the country codes from a file, one per
 # line (for example tools/release-run/m3-test-countries.txt), instead of the
 # command line.
 #
 # Add --times=<file> to append each stage's start and end time to a CSV
-# file. A path that starts with m3-step1/ is under kilo_temp, found by its
-# address. With --times, `process` also writes the conditions it reports
-# (one row per survey or file) to process-conditions.csv in the same folder;
-# tools/release-run/survey-status.R reads them as reasons.
+# file. A path that starts with m3- (a task folder) is under kilo_temp, found
+# by its address. With --times, `process` also writes the conditions it
+# reports (one row per survey or file) to process-conditions.csv, and the
+# cleaned files it saved (ID, module, store, version) to process-saves.csv,
+# in the same folder; tools/release-run/survey-status.R reads the conditions
+# as reasons.
 #
 # Stages, in order:
 #   check     read only: drive, package versions, is the release registered
@@ -379,9 +382,11 @@ run_stage <- list(
   }
 )
 
-# Where the stage times and the process conditions go, when asked for.
+# Where the stage times and the process conditions go, when asked for. A
+# path that starts with "m3-" (a task folder, such as m3-step1/ or
+# m3-save-by-purpose/) goes to kilo_temp.
 kilo_temp_path <- function(path) {
-  if (!startsWith(path, "m3-step1/")) {
+  if (!startsWith(path, "m3-")) {
     return(path)
   }
   root <- connect_pip_share("wbgmsddg001.wb.ad.worldbank.org/povcalnet")
@@ -522,6 +527,37 @@ if (identical(stage, "process") && is.list(result) &&
   }
   utils::write.csv(conditions, conditions_file, row.names = FALSE)
   message("Conditions: ", nrow(conditions), " rows in ", conditions_file)
+
+  # One row per cleaned file saved in this run, from pipdata's log: ID,
+  # module, store and version. With no log, the file is written empty.
+  pipdata_log <- tryCatch(
+    pipfun::log_get("pipdata_log"),
+    error = function(e) {
+      message("No pipdata log: ", conditionMessage(e))
+      NULL
+    }
+  )
+  save_rows <- lapply(pipdata_log$logmeta, function(meta) {
+    if (!is.list(meta) || !identical(meta$info, "clean_save")) {
+      return(NULL)
+    }
+    data.frame(
+      pip_id     = meta$pip_id,
+      module     = meta$module,
+      store      = meta$store,
+      version_id = meta$version_id
+    )
+  })
+  saves <- do.call(rbind, save_rows)
+  if (is.null(saves)) {
+    saves <- data.frame(
+      pip_id = character(), module = character(), store = character(),
+      version_id = character()
+    )
+  }
+  saves_file <- file.path(dirname(conditions_file), "process-saves.csv")
+  utils::write.csv(saves, saves_file, row.names = FALSE)
+  message("Saves: ", nrow(saves), " rows in ", saves_file)
 }
 
 message("Stage '", stage, "' finished.")

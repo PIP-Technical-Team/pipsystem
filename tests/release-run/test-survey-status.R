@@ -10,9 +10,10 @@ source("tools/release-run/survey-status.R")
 
 # ---- Synthetic release -----------------------------------------------------
 
-# Surveys in scope. AAA 2010 has both welfare types; AAA 2012 is reported
-# for 2013 (reporting year differs from the survey year); BBB has HIST and
-# BIN; CCC is a GROUP survey; DDD has GPWG beside HIST.
+# Surveys in scope. AAA 2010 has both welfare types and an ALL file beside
+# GPWG; AAA 2012 is reported for 2013 (reporting year differs from the
+# survey year); BBB has HIST and BIN; CCC is a GROUP survey; DDD has GPWG
+# beside HIST.
 make_scope <- function() {
   data.table(
     country_code    = c("AAA", "AAA", "AAA", "BBB", "CCC", "DDD"),
@@ -28,28 +29,38 @@ make_scope <- function() {
 
 make_valid <- function() {
   data.table(
-    country_code   = c("AAA", "AAA", "BBB", "BBB", "CCC", "DDD", "DDD"),
-    surveyid_year  = c(2010L, 2012L, 2015L, 2015L, 2016L, 2018L, 2018L),
-    survey_acronym = c("HS", "HS", "LFS", "LFS", "GS", "ES", "ES"),
-    module         = c("GPWG", "GPWG", "HIST", "BIN", "GROUP", "GPWG",
-                       "HIST")
+    country_code   = c("AAA", "AAA", "AAA", "BBB", "BBB", "CCC", "DDD",
+                       "DDD"),
+    surveyid_year  = c(2010L, 2010L, 2012L, 2015L, 2015L, 2016L, 2018L,
+                       2018L),
+    survey_acronym = c("HS", "HS", "HS", "LFS", "LFS", "GS", "ES", "ES"),
+    module         = c("GPWG", "ALL", "GPWG", "HIST", "BIN", "GROUP",
+                       "GPWG", "HIST")
   )
 }
 
-make_processed <- function() {
-  data.table(
-    country_code   = c("AAA", "AAA", "AAA", "BBB", "BBB", "DDD", "DDD"),
-    surveyid_year  = c(2010L, 2010L, 2012L, 2015L, 2015L, 2018L, 2018L),
-    survey_acronym = c("HS", "HS", "HS", "LFS", "LFS", "ES", "ES"),
-    welfare_type   = c("income", "consumption", "income", "income",
-                       "income", "consumption", "consumption"),
-    module         = c("GPWG", "GPWG", "GPWG", "HIST", "BIN", "GPWG",
-                       "HIST"),
+make_saved <- function() {
+  saved <- data.table(
+    country_code   = c("AAA", "AAA", "AAA", "AAA", "AAA", "BBB", "BBB",
+                       "CCC", "DDD", "DDD"),
+    surveyid_year  = c(2010L, 2010L, 2010L, 2010L, 2012L, 2015L, 2015L,
+                       2016L, 2018L, 2018L),
+    survey_acronym = c("HS", "HS", "HS", "HS", "HS", "LFS", "LFS", "GS",
+                       "ES", "ES"),
+    welfare_type   = c("income", "consumption", "income", "consumption",
+                       "income", "income", "income", "consumption",
+                       "consumption", "consumption"),
+    module         = c("GPWG", "GPWG", "ALL", "ALL", "GPWG", "HIST", "BIN",
+                       "GROUP", "GPWG", "HIST"),
     pip_id         = c("AAA_2010_HS_INC_GPWG", "AAA_2010_HS_CON_GPWG",
-                       "AAA_2012_HS_INC_GPWG", "BBB_2015_LFS_INC_HIST",
-                       "BBB_2015_LFS_INC_BIN", "DDD_2018_ES_CON_GPWG",
+                       "AAA_2010_HS_INC_ALL", "AAA_2010_HS_CON_ALL",
+                       "AAA_2012_HS_INC_GPWG",
+                       "BBB_2015_LFS_INC_HIST", "BBB_2015_LFS_INC_BIN",
+                       "CCC_2016_GS_CON_GROUP", "DDD_2018_ES_CON_GPWG",
                        "DDD_2018_ES_CON_HIST")
   )
+  saved[, `:=`(store = clean_store(module), version_id = "v1")]
+  return(saved[])
 }
 
 no_conditions <- function() {
@@ -63,8 +74,8 @@ no_conditions <- function() {
 # Each recorded mean has a newer saved version beside it (v2) that the
 # release record does not name; v2 is 50% higher, so reading it would FAIL.
 make_means <- function() {
-  ids <- make_processed()$pip_id
-  recorded <- c(10, 20, 30, 40, 40, 50, 50)
+  ids <- make_saved()$pip_id
+  recorded <- c(10, 20, 10, 20, 30, 40, 40, 60, 50, 50)
   rbindlist(list(
     data.table(pip_id = ids, version_id = "v1",
                ppp_column = PPP_COLUMN, mean = recorded),
@@ -76,7 +87,7 @@ make_means <- function() {
 }
 
 make_record_means <- function() {
-  data.table(pip_id = make_processed()$pip_id, version_id = "v1")
+  data.table(pip_id = make_saved()$pip_id, version_id = "v1")
 }
 
 # Published rows: AAA 2012 is published under reporting year 2013; DDD has
@@ -94,7 +105,7 @@ make_published <- function() {
 
 processing_lines <- function(conditions = no_conditions()) {
   status_processing_lines(
-    make_scope(), make_valid(), make_processed(), conditions
+    make_scope(), make_valid(), make_saved(), conditions
   )
 }
 
@@ -107,11 +118,11 @@ means_lines <- function(published = make_published()) {
 
 # ---- Modules ---------------------------------------------------------------
 
-test_that("pick_modules() prefers GPWG, then HIST and BIN, then any", {
-  expect_identical(pick_modules(c("ALL", "GPWG", "HIST")), "GPWG")
-  expect_identical(pick_modules(c("BIN", "HIST", "ALL")), c("HIST", "BIN"))
-  expect_identical(pick_modules("BIN"), "BIN")
-  expect_identical(pick_modules(c("GROUP")), "GROUP")
+test_that("clean_store() sends ALL to Table Maker and the rest to PC", {
+  expect_identical(
+    clean_store(c("ALL", "GPWG", "HIST", "BIN", "GROUP")),
+    c("pip_tm", "pip_pc", "pip_pc", "pip_pc", "pip_pc")
+  )
 })
 
 
@@ -122,9 +133,18 @@ test_that("a correct processing table passes", {
   expect_length(status_problems(make_scope(), lines, means_mode = FALSE), 0L)
 })
 
-test_that("GPWG beside HIST gives one GPWG line", {
+test_that("GPWG beside HIST gives a line for each module", {
   lines <- processing_lines()
-  expect_identical(lines[country_code == "DDD", module], "GPWG")
+  expect_setequal(lines[country_code == "DDD", module], c("GPWG", "HIST"))
+})
+
+test_that("an ALL file is saved in pip_tm and GPWG in pip_pc", {
+  lines <- processing_lines()
+  aaa <- lines[country_code == "AAA" & surveyid_year == 2010L &
+                 welfare_type == "income"]
+  expect_identical(aaa[module == "ALL", store], "pip_tm")
+  expect_identical(aaa[module == "GPWG", store], "pip_pc")
+  expect_identical(aaa$status, c("saved", "saved"))
 })
 
 test_that("HIST and BIN give one line each", {
@@ -140,10 +160,41 @@ test_that("a survey with both welfare types gives a line for each", {
   )
 })
 
-test_that("a GROUP survey is NOT RUN with the GROUP reason", {
+test_that("a saved GROUP file is saved in pip_pc with its version", {
   lines <- processing_lines()
-  expect_identical(lines[country_code == "CCC", status], "NOT RUN")
-  expect_identical(lines[country_code == "CCC", reason], GROUP_REASON)
+  expect_identical(lines[country_code == "CCC", status], "saved")
+  expect_identical(lines[country_code == "CCC", store], "pip_pc")
+  expect_identical(lines[country_code == "CCC", version_id], "v1")
+})
+
+test_that("only a version held by its module's store counts as saved", {
+  master <- make_saved()
+  setnames(master, "version_id", "version_id_data")
+  master[, store := NULL]
+  stores <- make_saved()[, .(pip_id, store, version_id)]
+  # GROUP: the shared list still points to an older version, from before
+  # the stores by purpose; the pip_pc store does not hold it.
+  master[module == "GROUP", version_id_data := "v-old"]
+  # HIST of BBB: the version sits in the wrong store.
+  stores[pip_id == "BBB_2015_LFS_INC_HIST", store := "pip_tm"]
+
+  saved <- saved_from_master(master, stores, c("AAA", "BBB", "CCC", "DDD"))
+
+  expect_false("CCC_2016_GS_CON_GROUP" %in% saved$pip_id)
+  expect_false("BBB_2015_LFS_INC_HIST" %in% saved$pip_id)
+  expect_identical(nrow(saved), 8L)
+  expect_setequal(
+    saved[module == "ALL", unique(store)], "pip_tm"
+  )
+})
+
+test_that("a saved line with no version fails the tool", {
+  lines <- processing_lines()
+  lines[country_code == "CCC", version_id := NA_character_]
+  expect_match(
+    status_problems(make_scope(), lines, means_mode = FALSE),
+    "no store or version"
+  )
 })
 
 test_that("a survey with no valid file is NOT RUN with that reason", {
@@ -153,29 +204,29 @@ test_that("a survey with no valid file is NOT RUN with that reason", {
     reporting_level = "national", is_group = FALSE
   )))
   lines <- status_processing_lines(
-    scope, make_valid(), make_processed(), no_conditions()
+    scope, make_valid(), make_saved(), no_conditions()
   )
   expect_identical(lines[country_code == "EEE", reason], NO_FILE_REASON)
   expect_identical(lines[country_code == "EEE", stage], "listed")
 })
 
-test_that("a process condition gives the reason of a file not processed", {
-  processed <- make_processed()[pip_id != "AAA_2012_HS_INC_GPWG"]
+test_that("a process condition gives the reason of a file not saved", {
+  saved <- make_saved()[pip_id != "AAA_2012_HS_INC_GPWG"]
   conditions <- data.table(
     country_code = "AAA", surveyid_year = 2012L, survey_acronym = "HS",
     welfare_type = NA_character_, module = NA_character_,
-    severity = "warning", message = "no CPI value"
+    severity = "error", message = "no gdm mean for area 'urban'"
   )
   lines <- status_processing_lines(
-    make_scope(), make_valid(), processed, conditions
+    make_scope(), make_valid(), saved, conditions
   )
   line <- lines[country_code == "AAA" & surveyid_year == 2012L]
   expect_identical(line$status, "NOT RUN")
   expect_identical(line$stage, "validated")
-  expect_identical(line$reason, "no CPI value")
+  expect_identical(line$reason, "no gdm mean for area 'urban'")
 })
 
-test_that("a condition on a processed file becomes a note", {
+test_that("a condition on a saved file becomes a note", {
   conditions <- data.table(
     country_code = "AAA", surveyid_year = 2012L, survey_acronym = "HS",
     welfare_type = "income", module = "GPWG",
@@ -183,14 +234,14 @@ test_that("a condition on a processed file becomes a note", {
   )
   lines <- processing_lines(conditions)
   line <- lines[country_code == "AAA" & surveyid_year == 2012L]
-  expect_identical(line$status, "processed")
+  expect_identical(line$status, "saved")
   expect_identical(line$note, "no PCE value")
 })
 
-test_that("a file not processed with no reason fails the tool", {
-  processed <- make_processed()[pip_id != "AAA_2012_HS_INC_GPWG"]
+test_that("a file not saved with no reason fails the tool", {
+  saved <- make_saved()[pip_id != "AAA_2012_HS_INC_GPWG"]
   lines <- status_processing_lines(
-    make_scope(), make_valid(), processed, no_conditions()
+    make_scope(), make_valid(), saved, no_conditions()
   )
   expect_match(
     status_problems(make_scope(), lines, means_mode = FALSE),
@@ -271,7 +322,8 @@ test_that("a reporting year that differs from the survey year matches", {
 test_that("both welfare types match their own published row", {
   lines <- means_lines()
   expect_identical(
-    lines[country_code == "AAA" & surveyid_year == 2010L, status],
+    lines[country_code == "AAA" & surveyid_year == 2010L &
+            module == "GPWG", status],
     c("PASS", "PASS")
   )
 })
@@ -296,7 +348,7 @@ test_that("a line with no published row is FAIL, no published mean", {
   expect_identical(line$reason, "no published mean")
 })
 
-test_that("a processed file with no recorded mean is NOT RUN", {
+test_that("a saved file with no recorded mean is NOT RUN", {
   lines <- status_means_lines(
     processing_lines(),
     make_record_means()[pip_id != "BBB_2015_LFS_INC_BIN"],
@@ -347,7 +399,8 @@ test_that("the summary gives the FAIL share and counts by reason", {
     summary[metric == "FAIL share", value],
     round(fails / nrow(lines), 4L)
   )
-  expect_equal(summary[metric == "reason: no published mean", value], 1)
+  # DDD GPWG, DDD HIST and CCC GROUP have no published row.
+  expect_equal(summary[metric == "reason: no published mean", value], 3)
 })
 
 cat("All survey-status tests passed.\n")
