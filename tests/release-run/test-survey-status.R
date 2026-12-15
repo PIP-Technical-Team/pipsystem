@@ -171,6 +171,8 @@ test_that("only a version held by its module's store counts as saved", {
   master <- make_saved()
   setnames(master, "version_id", "version_id_data")
   master[, store := NULL]
+  # The shared list writes INC and CON.
+  master[, welfare_type := fifelse(welfare_type == "income", "INC", "CON")]
   stores <- make_saved()[, .(pip_id, store, version_id)]
   # GROUP: the shared list still points to an older version, from before
   # the stores by purpose; the pip_pc store does not hold it.
@@ -183,6 +185,7 @@ test_that("only a version held by its module's store counts as saved", {
   expect_false("CCC_2016_GS_CON_GROUP" %in% saved$pip_id)
   expect_false("BBB_2015_LFS_INC_HIST" %in% saved$pip_id)
   expect_identical(nrow(saved), 8L)
+  expect_setequal(saved$welfare_type, c("income", "consumption"))
   expect_setequal(
     saved[module == "ALL", unique(store)], "pip_tm"
   )

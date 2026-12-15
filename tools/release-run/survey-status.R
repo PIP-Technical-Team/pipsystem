@@ -320,7 +320,8 @@ load_scope <- function(countries) {
       country_code, surveyid_year, survey_acronym,
       welfare_type    = tolower(as.character(welfare_type)),
       reporting_year  = as.numeric(reporting_year),
-      reporting_level = tolower(as.character(reporting_coverage)),
+      # PFW names the survey's coverage survey_coverage (release 20261207).
+      reporting_level = tolower(as.character(survey_coverage)),
       is_group        = use_groupdata %in% 1
     )
   ] |>
@@ -338,7 +339,17 @@ load_valid <- function(countries) {
   return(unique(valid[country_code %in% countries]))
 }
 
-# Cleaned files with a saved version, from the shared survey list.
+# The shared survey list writes the welfare type as INC or CON; PFW writes
+# income or consumption.
+welfare_type_name <- function(welfare_type) {
+  welfare_type <- tolower(welfare_type)
+  return(fcase(
+    welfare_type %in% c("inc", "income"), "income",
+    welfare_type %in% c("con", "consumption"), "consumption",
+    default = welfare_type
+  ))
+}
+
 # Saved files: rows of the shared survey list whose version is the latest
 # one in the store of their module. A row left from before the stores by
 # purpose (or from a failed save) points to a version that store does not
@@ -347,7 +358,7 @@ saved_from_master <- function(master, store_rows, countries) {
   saved <- master[
     !is.na(version_id_data) & nzchar(version_id_data),
     .(country_code, surveyid_year, survey_acronym,
-      welfare_type = tolower(welfare_type),
+      welfare_type = welfare_type_name(welfare_type),
       module = toupper(module), pip_id = toupper(pip_id),
       store = clean_store(module), version_id = version_id_data)
   ]
