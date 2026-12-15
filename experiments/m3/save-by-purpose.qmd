@@ -1,0 +1,95 @@
+---
+title: "M3: save each module by purpose"
+---
+
+Plan: [2026-12-15 save by purpose](../../.cg-docs/plans/2026-12-15-m3-save-by-purpose.md).
+Record of the work: [handoff](../../.cg-docs/orchestration/outputs/pipsystem/m3-save-by-purpose-work/20261215T192218Z-code/handoff.md).
+
+## What this step does
+
+pipdata formats every validated survey file of COL, JPN, BGD and CHN and
+saves it by purpose, with no CPI, PPP or PCE value:
+
+- ALL files go to the Table Maker store `pip_tm`
+  (`pip_repository/tm_data/surveys`).
+- GPWG, HIST, BIN and GROUP files go to the poverty calculator store `pip_pc`
+  (`pip_repository/pc_data/surveys`).
+- A GROUP file becomes synthetic data: 100,000 welfare values per area, weight
+  1, at the area's `gdm` mean (monthly, times 12/365).
+
+## Public calls and ownership
+
+| Call | Package | Role |
+|---|---|---|
+| `pd_run_pipeline(clean_only = TRUE)` | pipdata | Formats and saves; no price step |
+| `tools/release-run/run-release.R process --clean-only` | pipsystem | Runs it for a country list; writes conditions and saves |
+| `tools/release-run/survey-status.R` | pipsystem | One line per survey and module: saved (store, version) or a reason |
+
+Code: pipdata branch `feat/m3-save-by-purpose`, commit
+`7118a191c167f87d178bdee04821de08117b31ba` (from `5b410d2`), installed in
+the release library from the local worktree. pipsystem branch
+`plan/m3-widen-to-all-surveys`.
+
+## Checks
+
+| Check | What | Result |
+|---|---|---|
+| C1 | Clean-only run of a survey with no price row, first run and rerun (pipdata test) | PASS |
+| C2 | GPWG and ALL files land in `pip_pc` and `pip_tm`; readers find both (pipdata tests) | PASS |
+| C3 | Synthetic GROUP data on wbpip's example points; failures recorded; a new `gdm` mean replans that survey only (pipdata tests, plus a control run) | PASS |
+| C4 | Full pipdata suite: no test that passed at `5b410d2` fails (754 tests, the same 45 fail as at the start: 39 need `PDM2_RUN`, 5 need a Windows E: drive, 1 lease check) | PASS |
+| C5 | Real clean-only run, four countries (below) | PASS |
+
+## C5: the real run
+
+Real-data cell. It runs only with Andres's approval for each run; this record
+shows the run approved for this plan.
+
+```{r}
+#| eval: false
+# From the pipsystem root, release 20261207_TEST.
+# Rscript --no-init-file tools/release-run/run-release.R process \
+#   COL JPN BGD CHN --clean-only --bootstrap \
+#   --times=m3-save-by-purpose/stage-times.csv
+# Rscript --no-init-file tools/release-run/survey-status.R \
+#   --countries-file <kilo_temp>/m3-save-by-purpose/countries-4.txt \
+#   --out m3-save-by-purpose/status-processing.csv
+```
+
+Run of 2026-12-15, 20:43 to 21:23 UTC, exit 0. Inputs loaded: `pfw`
+(version `3ef941f81aba888c`) and `gdm` (version `364a57ccbe3cae6d`) only.
+The shared survey list was at version `717889e27e14de67` before the run.
+
+| Measure | Value |
+|---|---|
+| Survey-module lines in scope | 103 |
+| Saved | 95: `pip_pc` 68 (GPWG 27, BIN 13, GROUP 22, HIST 6), `pip_tm` 27 (ALL) |
+| Not saved, with a reason | 8 |
+| Lines with neither | 0 (`survey-status.R` exit 0) |
+| Log lines (`process-saves.csv`) | 95, one per saved file; same store and version as the status table for all 95 |
+| Files changed in the old store `pip_data/surveys` | none |
+
+The 8 files not saved:
+
+| Survey | Module | Reason |
+|---|---|---|
+| BGD 1983, 1985, 1988 | GROUP | The file has no `gd_type` variable (check older than this plan) |
+| COL 1980, 1988, 1989 | GROUP | The file has no `gd_type` variable |
+| CHN 1990 | GROUP | Rural synthetic mean 1.5995 a day against the `gdm` mean 1.60175 (gap 0.14%, above 0.1%) |
+| CHN 1993 | GROUP | Rural synthetic mean 1.98907 a day against the `gdm` mean 2.10871 (gap 5.7%) |
+
+Logs and tables are in the `kilo_temp` folder `m3-save-by-purpose`:
+`run1-process.log`, `process-conditions.csv`, `process-saves.csv`,
+`status-processing.csv`.
+
+## Open after this step
+
+- `gd_type` missing in six BGD and COL GROUP files. `gdm` has a `gd_type`
+  column; PFW does not. Which file should give it is a question for Andres.
+- Two CHN rural fits miss the 0.1% mean check.
+- Rows of the shared survey list that were not cleaned again (other
+  countries) still point to versions in the old store, while readers now pick
+  the store from the module. Do not run `means` or `record` for those
+  countries before this is settled.
+- Synthetic files keep the class `pipgd` with weight 1 per area; the
+  deflation talk decides how they are deflated (plan Q2).
