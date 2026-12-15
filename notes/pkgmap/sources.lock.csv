@@ -1,0 +1,13 @@
+source_id,package,repo_path,ref,sha,r_files,functions,exported,uncommitted_R_changes
+"dlw","dlw","~/Developer/pub-Rpackages/dlw","main-library","5315636f9a09d823af03f8a9a81f24d684071598",12,49,18,NA
+"metapip","metapip","~/Developer/pip/metapip","HEAD","c4be592ac9008749dcb13627510ac24ccbeea2ed",14,57,24,FALSE
+"pipapi","pipapi","~/Developer/pip/pipapi","HEAD","123f260b4802ff212c3df65097a42146417041d0",50,264,88,FALSE
+"pipaux","pipaux","~/Developer/pip/pipaux","main-library","aa712fbc13414ae3f97bf3cf18e7f9e638bdf0e4",37,125,73,NA
+"pipdata","pipdata","~/Developer/pip/pipdata","main-library","5b410d2b658c0eb1fe2a2544c908adaad23a2a6f",45,495,62,NA
+"pipdata-tm","pipdata","~/Developer/pip/pipdata","origin/fix/arrow-schema-repair-prevention","24067c224c9280195d7fd3177dbb2fc2b7c91ee4",31,183,62,NA
+"pipfaker","pipfaker","~/Developer/pip/pipfaker","HEAD","5070978187e569bf8815e6514657d9ac57145942",9,15,2,FALSE
+"pipfun","pipfun","~/Developer/pip/pipfun","main-library","a5b8ca60d180921a373080f6a1da0299ebc2629f",19,83,59,NA
+"pipload","pipload","~/Developer/pip/pipload","main-library","4ef0d90a974cb6ff0725da69373bde421dd04ad5",30,71,45,NA
+"pipster","pipster","~/Developer/pip/pipster","main-library","1a3555647f7389f0e7e19ac24abba959181970e0",11,25,11,NA
+"stamp","stamp","~/Developer/pub-Rpackages/stamp","main-library","df67ba4b5a8ce37990a14acd008fbdbad62e1c97",15,180,39,NA
+"wbpip","wbpip","~/Developer/pip/wbpip","main-library","fd2c687ed527ebe33d0a7addf9859f72f71ff39f",43,147,55,NA

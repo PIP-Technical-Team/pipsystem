@@ -5,6 +5,7 @@
 1. `compound-gpid.md`: objective, deliverables, constraints, current focus.
 2. `SYSTEM_DESIGN.md`: how the system is supposed to work. Every statement is marked Decided or Open.
 3. `HARVEST_BRIEF.md`: only for package-evidence harvesting. It says what to extract and in what schema.
+4. `notes/pkgmap/INDEX.md`: before reading or changing package code. It maps every function of the PIP packages and which function calls which, within and across packages, at the versions the release runs. Query it with `Rscript --no-init-file tools/pkgmap/pkgmap.R fun|callers|callees <name>` (macOS for now). Run `check` first; if a source is STALE, run `build`.
 
 ## ClickUp tracking
 

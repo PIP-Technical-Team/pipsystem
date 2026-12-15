@@ -1,0 +1,13 @@
+source_id,package,repo_path,ref,variant_of,note
+dlw,dlw,~/Developer/pub-Rpackages/dlw,main-library,,read-only repository; pin = RemoteSha in the main release library
+metapip,metapip,~/Developer/pip/metapip,HEAD,,not in the main release library; committed HEAD mapped
+pipapi,pipapi,~/Developer/pip/pipapi,HEAD,,not in the main release library; committed HEAD mapped
+pipaux,pipaux,~/Developer/pip/pipaux,main-library,,pin = RemoteSha in the main release library
+pipdata,pipdata,~/Developer/pip/pipdata,main-library,,pin = RemoteSha in the main release library (feat/process-what-we-have)
+pipdata-tm,pipdata,~/Developer/pip/pipdata,origin/fix/arrow-schema-repair-prevention,pipdata,unmerged Table Maker writer branch; expected 24067c224c9280195d7fd3177dbb2fc2b7c91ee4
+pipfaker,pipfaker,~/Developer/pip/pipfaker,HEAD,,not in the main release library; committed HEAD mapped
+pipfun,pipfun,~/Developer/pip/pipfun,main-library,,pin = RemoteSha in the main release library
+pipload,pipload,~/Developer/pip/pipload,main-library,,pin = RemoteSha in the main release library
+pipster,pipster,~/Developer/pip/pipster,main-library,,pin = RemoteSha in the main release library
+stamp,stamp,~/Developer/pub-Rpackages/stamp,main-library,,pin = RemoteSha in the main release library
+wbpip,wbpip,~/Developer/pip/wbpip,main-library,,in the main release library (RemoteRef DEV_v2) so its pin is mapped not HEAD
