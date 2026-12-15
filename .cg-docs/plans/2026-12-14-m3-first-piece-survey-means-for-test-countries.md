@@ -3,12 +3,14 @@ type: plan
 schema: 2
 title: "M3 first piece: survey means for test countries"
 date: 2026-12-14
-status: in-progress
+status: superseded
 intent: .cg-docs/brainstorms/2026-12-11-m3-widen-to-all-surveys-what-comes-first.md
 approval: .cg-docs/approvals/2026-12-14-m3-first-piece-survey-means-for-test-countries.d7ec51cbe25c0d23.1.json
 ---
 
 # M3 first piece: survey means for test countries
+
+**Replaced on 2026-12-15** by [M3: format and save every survey module by purpose](2026-12-15-m3-save-by-purpose.md), on Andres's decision of that day. The means work and Barbados (BRB) wait. The text below is kept as it was.
 
 The human approves this plan as it reads below. `cg.py approve` records their reply against this text, so a later change is an amendment, a dated line under `## Amendments`, and needs a new approval.
 
