@@ -4,7 +4,7 @@ project: pipsystem
 task: m3-step1-work
 run: 20261214T213940Z-code
 status: blocked
-updated: 2026-12-14T23:15:00Z
+updated: 2026-12-15T00:30:00Z
 owner: Claude Code (/cg work, M3 step 1)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: plan/m3-widen-to-all-surveys
@@ -71,7 +71,25 @@ Actions taken:
    - `stage-times.csv` now holds two rows (`check`, `validate`), both `finished`.
 3. Finding (measured counts, inferred cause): 50 of the 288 rows carry the checksum `d41d8cd98f00b204e9800998ecf8427e`, the MD5 of empty input (BGD 2, CHN 1, COL 34, JPN 13). Each survey path in `dlw_data` is a stamp folder holding the data file, a `.lock`, `stmeta/` and `versions/`; the data files are there (for example `col_2024_geih_v01_m_v01_a_gmd_gpwg.qs2/col_2024_geih_v01_m_v01_a_gmd_gpwg.qs2`, 9,919,474 bytes). ~~Inferred: the checksum is taken on the folder.~~ Corrected after the review: pipdata does not compute it. It takes `Checksum` from the datalibweb catalog and turns a missing one into `""` (pipdata `R/pipdata_dlw_compare.R:141-144` at `5b410d2b658c0eb1fe2a2544c908adaad23a2a6f`, read). So the empty-input value most likely starts with datalibweb publishing no checksum for those files (inferred; where the MD5 of `""` is computed is not traced). Files are matched by name too, so a new DLW version is still found. Under Later. Read by the scratch scripts `empty-checksum.R` and `empty-checksum-2.R` (session scratchpad; no household row printed).
 
-## Gaps
+## pipdata review: saving each module by purpose (2026-12-15)
+
+Andres (2026-12-15, summary): GPWG, HIST, BIN and GROUP feed the poverty calculator (PC); ALL feeds Table Maker (TM). pipdata should read every file, tell its type, treat it accordingly and save it by purpose; he believes this was already designed. Review the pipdata functions, find what is missing or wrong, and add only what is needed; deflation stays for later.
+
+Read only. Running copy: `/Users/acastanedaa/temp/pip-release-20261207/pipdata`, `feat/process-what-we-have`, `5b410d2b658c0eb1fe2a2544c908adaad23a2a6f`, clean; 23 commits not in `origin/PROD` (`776ea813bd14abd081678925c5efe0aa9ea9e858`). Main checkout `/Users/acastanedaa/Developer/pip/pipdata` is on `fix/m2-cpi-admission-checkpoint` `be161e51230ad4e5baee453da46c2a17273a3cba` (6 commits not in the running copy; not used).
+
+| Step Andres named | Running copy today | Evidence |
+|---|---|---|
+| Read every module | Yes: GPWG, GROUP, BIN, HIST, ALL | `R/valid_dlw_load.R:92`, `R/pipdata_dlw_compare.R:6` |
+| Tell its type | Yes: micro or grouped class, and a tool label, ALL = "TB", others = "PC"; the label is carried into the inventories | `R/inv_dlw_load.R:168`, `R/build_pip_inventory.R:583`, `R/dependency_execution.R:258` |
+| Treat it accordingly | Partly: micro and grouped files are cleaned differently; ALL and GPWG are cleaned the same way and keep all columns; no synthetic data for GROUP | `R/pd_dlw_clean.R:89,129,590-640` |
+| Save by purpose | No: every cleaned file goes to store `pip` (`pip_data/surveys`), every deflated file to `pip_deflated`; the tool label is not used to choose a folder | `R/pd_process_data.R:373-374`, `R/pd_deflate_pipeline.R:625`, `R/save_pip.R:32-60` |
+| TM output | Exists only on Rossana's unmerged branch `origin/fix/arrow-schema-repair-prevention` (`24067c224c9280195d7fd3177dbb2fc2b7c91ee4`, 2026-12-07; 34 commits since fork `4d5308b6f9b7b9d73fd269737090928b340462c1`): `prepare_for_arrow()`, `write_survey_parquet()`, `generate_arrow_dataset()`, `generate_release_manifest()`; about 2,000 lines of R and 1,700 of tests. Writes Parquet to `pip_repository/tm_data/arrow` and manifests to `tm_data/manifests` (Windows `Y:` paths in options); reads **deflated** files (`load_pip_deflated_data`); needs package `piptm` (not registered in `packages.csv`) | branch `R/zzz.R`, `R/aaa.R`, `R/arrow_generation.R:202-207`, `NAMESPACE` |
+| PC release folder (design stage 8) | No function found that writes it | export list in `NAMESPACE` |
+
+Merge test, read only (`git merge-tree --write-tree --name-only 5b410d2 origin/fix/arrow-schema-repair-prevention`, exit 1): conflicts only in `DESCRIPTION`, `R/aaa.R`, `R/zzz.R` and `.cg-docs/active-state/current.json`; the four Arrow files merge cleanly. Not in project notes: `notes/pipdata.md` and SYSTEM_DESIGN.md never mention this branch (grep for arrow, parquet, tm_data, piptm).
+
+Gaps found (none fixed): (1) save by purpose: use the existing PC/TB label to pick the folder; (2) TM writer not merged, and it reads deflated files, so it belongs with the deflation talk; (3) GROUP synthetic data missing; (4) a missing price stops formatting (review 4a); (5) PC files keep all columns (stage 8 trims them later).
+
 
 - S2 not done: no pipdata change, no C2 test, nothing installed.
 - C5 not verified; no real-data stage run; the status tool's loaders have not read the release.
