@@ -4,25 +4,26 @@ project: pipsystem
 task: m3-two-approved-changes
 run: 20261216T224217Z-code
 status: completed
-updated: 2026-12-16T22:49:49Z
+updated: 2026-12-16T22:56:06Z
 owner: Claude Code (the two changes Andres approved on 2026-12-16)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: plan/m3-widen-to-all-surveys
 head: fa5ac6fe48f45087570436073d1b5f497a614ece (start; this handoff is committed after)
 plan: NONE (the task prompt was the half-page Plan)
-next: Andres approves the push of the two package branches; then the mean gap
+next: the mean gap (new session); merges of the two branches wait for Andres
 ---
 
 # M3: PFW decides GROUP use; gdm country line removed
 
 ## Summary
 
-Both changes are done and committed. Nothing pushed or merged; nothing written to a shared store.
+Both changes are done, committed and pushed on Andres's approval (same session). Nothing merged; nothing written to a shared store.
 
 ## Changes
 
 - pipaux, branch `fix/gdm-no-country-exception` from `aa712fbc13414ae3f97bf3cf18e7f9e638bdf0e4`: `f07dc81a7c422f2fb6ee7119ef86340e225dabee`, CHN/IDN/IND line removed from `R/aux_gdm.R`.
 - pipdata, branch `feat/m3-save-by-purpose` from `a03c9609e4331df70f889f8add179aae1faf91e9`: `0491280a7f1176d5376de6befca7a530199478aa`. `R/pd_cpfw_merge.R` carries PFW `use_groupdata` on GROUP files; `R/pd_group_synth.R` refuses the file unless it is 1, so the survey is recorded as failed with that reason.
+- Pushed: both branches; `git rev-parse HEAD origin/<branch>` → the two SHAs above match. No pull request opened; CI result UNKNOWN.
 - Both main checkouts stay on these branches.
 
 ## Checks run
