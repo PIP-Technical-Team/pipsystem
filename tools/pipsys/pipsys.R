@@ -37,7 +37,7 @@ DEFAULT_QUARTO <- if (.Platform$OS.type == "windows") {
   unname(Sys.which("quarto"))
 }
 # Plan statuses treated as closed; every other status counts as open.
-CLOSED_PLAN_STATUSES <- c("completed", "complete", "done", "superseded")
+CLOSED_PLAN_STATUSES <- c("completed", "complete", "done", "superseded", "closed")
 
 # ---- helpers -------------------------------------------------------------
 

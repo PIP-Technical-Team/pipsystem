@@ -2,7 +2,7 @@
 type: plan
 title: "M3: format and save every survey module by purpose"
 date: 2026-12-15
-status: approved
+status: completed  # 2026-12-16 process-reset: all steps done (handoff m3-save-by-purpose-work/20261215T192218Z-code); the GROUP mean gap continues as its own task
 supersedes: .cg-docs/plans/2026-12-14-m3-first-piece-survey-means-for-test-countries.md
 ---
 

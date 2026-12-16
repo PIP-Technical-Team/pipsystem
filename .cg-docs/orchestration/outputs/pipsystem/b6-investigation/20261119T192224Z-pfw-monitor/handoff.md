@@ -3,7 +3,7 @@ schema: pip-handoff-v2
 project: pipsystem
 task: b6-investigation
 run: 20261119T192224Z-pfw-monitor
-status: running
+status: cancelled  # set 2026-12-16 by process-reset (Andres, option 9f): run abandoned, no update since 2026-11-19
 updated: 2026-11-19T22:26:03Z
 owner: pip-orchestrator monitor
 repo: E:/PovcalNet/01.personal/wb384996/PIP/pipsystem

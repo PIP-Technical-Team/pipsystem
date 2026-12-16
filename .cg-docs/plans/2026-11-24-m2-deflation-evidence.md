@@ -1,7 +1,7 @@
 ---
 date: 2026-11-24
 title: "M2: identify the tested deflation source before the weighted mean"
-status: active
+status: closed  # 2026-12-16 process-reset: M2 done 2026-12-11 (roadmap.json; pull request #8); slices not rechecked
 scope: Lightweight
 brainstorm: .cg-docs/brainstorms/2026-11-24-pip-system-roadmap-agreement.md
 language: R
