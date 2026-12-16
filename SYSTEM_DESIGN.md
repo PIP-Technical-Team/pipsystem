@@ -128,6 +128,10 @@ Role 1 was reworded on 2026-12-08; it read "It decides which surveys exist in th
 
 Approval source: Andres, in chat, 2026-12-08, recorded in [the release-run handoff](.cg-docs/orchestration/outputs/pipsystem/real-data-release-run-20261207-test/20261208T145748Z-pfw-rule-prs-dryrun/handoff.md).
 
+**Decided. No exceptions by country, country-year or survey.** No code names a country, a country-year or a survey to change a result. Decisions come from data (PFW and the auxiliary tables) or from conditions on that data. A method constant that applies to every distribution of a kind, such as the bottom floor by PPP round, is allowed. An exception found in code is reported with file and line; removing it is a normal change whose check shows the affected numbers before and after.
+
+Approval source: Andres, in chat, 2026-12-16, recorded in [the decisions handoff](.cg-docs/orchestration/outputs/pipsystem/m3-decisions-and-next/20261216T152623Z-code/handoff.md) (the rule) and [the process-reset handoff](.cg-docs/orchestration/outputs/pipsystem/process-reset/20261216T171000Z-code/handoff.md) (its place here).
+
 **Decided.** One survey per country, year ID, and welfare type. If two surveys exist with the same welfare type, only one is included. Two surveys can coexist only if they have different welfare types.
 
 **Decided. Two products, two modules.** The poverty and inequality calculator uses GPWG (welfare, weight and, when needed, area). The table maker uses ALL, which adds education, gender, age, labor status and other covariates for cross tables of poverty. Both modules are processed for every survey that has them (see Modules and Module preference above, and stage 9). Approval source: Andres, in chat, 2026-12-11, recorded in [the release record handoff](.cg-docs/orchestration/outputs/pipsystem/m2-release-record/20261211T153331Z-code/handoff.md).
