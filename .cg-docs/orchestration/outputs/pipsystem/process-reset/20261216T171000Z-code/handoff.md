@@ -3,60 +3,59 @@ schema: pip-handoff-v2
 project: pipsystem
 task: process-reset
 run: 20261216T171000Z-code
-status: partial
-updated: 2026-12-16T20:30:00Z
+status: completed
+updated: 2026-12-16T21:30:00Z
 owner: Claude Code (process reset with Andres)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: plan/m3-widen-to-all-surveys
-head: afe02f6 (rules 50e8f2c, design a7dc83b, records afe02f6); not pushed
+head: c76d1a5 before the last two commits; then push, pull request into main, merge (Andres: "YOU merge")
 plan: NONE (task prompt from Andres, 2026-12-16)
-next: Andres answers the charter and roadmap drafts, the worktree tidy-up and the push/merge; then next-prompt.md
+next: Andres starts next-prompt.md (the two approved changes) in a new session
 ---
 
 # Process reset: a lighter way of working
 
 ## Summary
-Opus review (15 cuts) → proposal → Andres: "1A 2A 3A 4A 5A 6A 7A (yes, add
-the Decided item) 8A, 9 all. 10: yes, show me the text first", plus: the
-roadmap must reflect the scope and process changes since Kilo; commit by
-stage; a second review on Fable/high. That review (blind first) agreed with
-all ten choices; one blocker (what may enter a commit, now that commits are
-free) and 10 cheap fixes were applied before committing. Charter and
-roadmap: revised drafts shown to Andres, not applied (gate).
+Andres approved 1A-8A and 9 (reviews by Opus and, at his request, Fable;
+Fable found one blocker, fixed). Then, word for word: "Charter: yes as
+shown. Roadmap: yes as shown." Q2: `tools/release-run` must be in the
+charter (created by Claude Code on 2026-12-07, `fbcacdc`, 33 commits).
+Q3: no planning sessions; fewer checks and reviews ("just build it ... then
+we can refine") → AGENTS.md Minimal first 6: no reviewer unless he asks.
+Q4 A, Q5 A ("push and open the pull request; YOU merge").
+Q1, his account of the old pipeline: Stata pre-cleans DLW data by hand
+(formatting, e.g. annual to daily), outside the R repo; the R pipeline loads
+all surveys, builds cache data (deflation, formatting, synthetic data from
+GROUP), computes survey estimates (mean, median, Gini, deciles...), then
+lineups, then API folders; no Table Maker. So the M3 harvest covers cache
+data and survey estimates; lineups stay in M4. He is adding {targets}
+support to Syndesmos.
 
 ## Changes
-- 50e8f2c rules: AGENTS.md, ORCHESTRATOR.md (Kilo-only), CONTRACT.md
-  (handoff home), kilo.json, pip-next.md, README.md, wiki banner,
-  verification.md, .gitignore (+ .pip-storage-map.md), test wording;
-  docs/handoffs.md deleted.
-- a7dc83b SYSTEM_DESIGN.md §3.3 Decided: no exceptions by country,
-  country-year or survey.
-- afe02f6 records: 5 M2 plans closed, save-by-purpose plan completed,
-  b6 run cancelled; pipsys counts "closed" as closed. The local-only
-  (git-excluded) pipdata m2-mac-one-survey run also set to cancelled.
-- next-prompt.md: draft prompt for the two approved changes (not run).
+- 50e8f2c rules; a7dc83b Decided item (§3.3, no exceptions); afe02f6
+  records; c76d1a5 handoff and draft prompt.
+- Charter: Current Focus (text as shown), last-reviewed, Constraints
+  citation, `tools/release-run` in Key Deliverables and in pipsystem's role.
+- roadmap.json: M3 in-progress, new objective, 6 new features first,
+  ALL module active, 2 retitles, reorder; M4 harvest retitled.
+- AGENTS.md rule 6; next-prompt.md: one check per step, no reviewer.
+- Worktrees removed (11, all clean): pipaux 1, pipdata 3, pipfun 1,
+  stamp 2, pipsystem 4. Kept: `~/temp/pip-release-20261207/{pipaux,pipdata,stamp}`.
 
 ## Checks run
-- Rule files (8) `wc`: 1136 → 969 lines, 14140 → 11578 words; AGENTS.md
-  2812 → 2488 words.
-- test-pip-next.R: 187 pass before; 187 pass after (one wording line
-  updated to "half a page").
-- test-pipsys.R: 1 fail + 13 errors after; the same 14 tests fail on an
-  untouched copy of c83af30 (`git archive`) → existing failures, not new.
-- `pipsys.R status pipsystem` → open plans: only the Colombia plan.
+- Rule files (8) `wc`: 1136 → 969 lines, 14140 → ~11500 words.
+- test-pip-next.R → 187 pass. test-pipsys.R → same 14 failures as an
+  untouched copy of c83af30 (`git archive`): existing, not new.
+- `pipsys.R overview` → exit 0, "M3 Widen to all surveys | in-progress | 1/23".
+- `git worktree remove` × 11 → all removed, none refused.
 - `git grep` of 20 old-rule phrases in live files → none.
 
 ## Gaps
-- Not touched: `.cg-docs/plans/2026-12-02-m2-colombia-test-release.md`
-  (uncommitted edits by someone else; still "active").
-- Worktrees: 14 (10 package, 4 pipsystem), all clean, all commits on
-  GitHub; Andres decides which to remove. Local-only commits: pipster
-  `PROD` 1a35556, stamp `ready_cran` a941313.
-- Unmerged M2/M3 branches: pipaux 2, pipdata 2, pipload 1, pipfun 2,
-  pipster 1, stamp 3 (`for-each-ref` vs default branch).
-- Local `main` is 58 behind `origin/main`; this branch is 21 ahead of
-  `origin/main` (25 after the 4 commits here), 0 behind.
-- Left as is: pip-doc.md/pip-next.md save their report at the start
-  (command procedures); `tests/pip-orchestration.test.mjs` already failed.
-- Charter: Key Deliverables and "pipsystem is the design and evidence
-  workspace" do not mention `tools/release-run` or test releases (flagged).
+- Stata pre-cleaning rules are not in `pip_ingestion_pipeline`; if a FAIL
+  traces there, that code is needed. UNKNOWN where it lives.
+- Colombia plan 2026-12-02 untouched (someone else's uncommitted edits).
+- Local-only commits: pipster `PROD` 1a35556, stamp `ready_cran` a941313.
+- Unmerged M2/M3 package branches: pipaux 2, pipdata 2, pipload 1, pipfun
+  2, pipster 1, stamp 3; merge proposals follow the cadence rule.
+- Date risk: M3's ClickUp window ends 2027-01-22; no planning session
+  (Andres); speed is the plan.

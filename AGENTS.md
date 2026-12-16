@@ -88,10 +88,8 @@ home; other files point to it.
 5. Write a Plan only for work of three or more steps or two or more
    packages: about half a page, no predictions table. Review it once
    yourself, for correctness and simplicity.
-6. Use a reviewer agent only when a change can move a published number
-   (for example in wbpip, pipster, deflation, means, or the cleaning rules
-   of pipaux and pipdata) or `impact` shows callers in two or more
-   packages.
+6. No reviewer agent unless Andres asks for one. Build, check that it
+   works, move on; refine later.
 
 Write these rules in short form into every Plan and every prompt for
 another session or tool.
