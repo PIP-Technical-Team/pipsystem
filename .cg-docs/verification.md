@@ -15,7 +15,7 @@ The one command that produces the outputs from the inputs:
 Rscript --no-init-file tools/release-run/run-release.R <stage> [country ...]
 ```
 
-Run once per stage, in this order: check, release, aux, download, validate, process, means, record (`tools/release-run/run-release.R:3-28`). Each run on real data needs Andres's approval for that run.
+Run once per stage, in this order: check, release, aux, download, validate, process, means, record (`tools/release-run/run-release.R:3-28`). A run that writes to a shared store or a release target needs Andres's approval for that run (`AGENTS.md`, "Autonomy").
 
 After `process`, the processing status (C5 of the plan below):
 

@@ -1,5 +1,7 @@
 # Home
 
+> Written for the Kilo setup of November 2026. The current working rules are in [AGENTS.md](../AGENTS.md) (reset 2026-12-16).
+
 <!-- cg:auto:overview -->
 
 ## What This Project Is

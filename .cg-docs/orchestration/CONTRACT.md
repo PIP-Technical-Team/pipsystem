@@ -1,18 +1,17 @@
 # Central Development Coordination Contract
 
-Version: `pip-coordination-v2`, 2026-10-29 (rules reset, direct user
-approval). It replaces `pip-coordination-v1`, which is in Git history
-(commit `a0eb61f`). Reports written under v1 stay valid as history.
+Version: `pip-coordination-v2`, rules reset with Andres on 2026-12-16;
+history is in Git. Reports written under earlier versions stay valid as
+history.
 
 ## Scope
 
-This contract covers development coordination for the PIP packages, not
-pipeline execution. `stamp` decides what reruns, and `pipdata` coordinates
-releases (`SYSTEM_DESIGN.md:186,299-307`). The coordination directory is
-`.cg-docs/orchestration/` under the registered main `pipsystem` checkout.
-`ORCHESTRATOR.md` defines how `pip-orchestrator` behaves. Rules shared by
-every agent (Autonomy, Git scope, pipsys, handoffs, development evidence, the
-R rule) are in `AGENTS.md`; this file does not repeat them.
+This contract sets where handoffs go and what they hold. It covers
+development coordination for the PIP packages, not pipeline execution
+(`SYSTEM_DESIGN.md`, sections 6 and 10). The coordination directory is
+`.cg-docs/orchestration/` under the registered main `pipsystem` checkout,
+also when a session runs in a worktree. When to write a handoff, and every
+other shared rule, is in `AGENTS.md`.
 
 ## Output Layout
 
@@ -20,15 +19,16 @@ R rule) are in `AGENTS.md`; this file does not repeat them.
 outputs/<project>/<task-id>/<run-id>/handoff.md
 ```
 
-- `project`: package or repository slug, such as `stamp`, `pipdata`, `pipsystem`.
+- `project`: package or repository slug, such as `stamp`, `pipdata`,
+  `pipsystem` (`pipsystem` for hub work).
 - `task-id`: stable slug for one piece of work.
 - `run-id`: UTC timestamp plus a label, such as `20261029T162630Z-code`. One
-  per attempt.
+  run folder, and one handoff, per session on the task.
 
-Check results go inside the handoff, not in a separate evidence file per
-check. Reviewer reports go in the same run folder. Keep
-temporary run files and raw logs in the location named under “Temporary PIP
-files” in `AGENTS.md`. Link to them from the handoff when needed.
+Check results go inside the handoff. A long reviewer result may go in a
+file in the same run folder. Keep temporary run files and raw logs in the
+location named under "Temporary PIP files" in `AGENTS.md`, and link to them
+when needed.
 
 ## Handoff Format (`pip-handoff-v2`)
 
@@ -38,10 +38,10 @@ schema: pip-handoff-v2
 project: pipdata
 task: m2-engine-work
 run: 20261029T162630Z-code
-status: running            # running | blocked | partial | completed | cancelled | no-change
+status: completed          # running | blocked | partial | completed | cancelled | no-change
 updated: 2026-10-29T16:40:00Z
 owner: <session label>
-repo: E:/PovcalNet/01.personal/wb384996/PIP/pipdata
+repo: <absolute repository path>
 branch: <branch>
 head: <full commit SHA, or UNKNOWN>
 plan: <Plan path and revision, or NONE>
@@ -63,53 +63,28 @@ One line per check: command, exit code, one-line result. Name required checks th
 Limits, unknowns and open decisions. Never empty.
 ```
 
-- Create the report at the start with `status: running`. Update it at
-  checkpoints and before you stop.
-- Keep it to about 60 lines. It is the only record of the task: no separate
-  cg work report next to it. Link to long output instead of copying it.
-  Exception: when Andres types `/cg`, cg writes its own work report; the
-  handoff is then a short pointer to it.
-- Each fact traces to a file and line, or is marked UNKNOWN; a run-time fact traces to the command and result recorded here, with the full SHA.
-- No credentials, production data or raw conversations.
-- A new attempt gets a new run folder. Never overwrite another run's report.
-- v1 reports (initial JSON block and ten headings) stay readable. Tools read
-  both formats.
+- Save it once before you stop. On a run longer than about an hour, save
+  it early with `status: running` and update it in place.
+- Keep it to about 30 lines. Link to long output instead of copying it.
+  When Andres types `/cg`, cg writes its own work report and the handoff is
+  a short pointer to it.
+- Each fact traces to a file and line, or is marked UNKNOWN; a run-time fact
+  traces to the command and result recorded here, with the full SHA.
+- Never overwrite another run's report.
 - Timestamps in reports and run IDs are UTC (`Z`). Status tools, the site and
   messages to people show them in New York time (`America/New_York`, "ET").
 
-## Internal Package Work
+## Paused records
 
-For authorized package work, the parent sends the worker the checkout path,
-branch, full HEAD, scope, checks and exact report path directly. The worker
-verifies the checkout, reads its instructions, makes only the authorized
-changes there, and writes the v2 handoff here. The parent checks the diff
-and test evidence (`ORCHESTRATOR.md`, "Dispatch and return").
-
-## Metadata For User-Facing Commands And Prompts
-
-Follow `ORCHESTRATOR.md`, "Metadata for user-facing commands and prompts": the
-nine labels, template, tier table and placement rules. An assignment's Setup
-card follows it.
-
-## Final Response Endings And Git Checkpoints
-
-Only `pip-orchestrator` ends conversational finals with **Next:** and **Need
-from you:** (`ORCHESTRATOR.md`, "Accurate final response endings"). Its Git
-checkpoint cadence is in `ORCHESTRATOR.md`, "Frequent logical checkpoints".
-Neither grants authorization.
-
-## Retained Formal Records (Paused)
-
-See `ORCHESTRATOR.md`, "Retained Records". `templates/handoff.md` is the v1
-template; the format above replaces it.
+`registry.json`, `projects/`, `STATE.md`, `REQUESTS.md` and `templates/`
+here, and `tools/pip-orchestration.mjs` with its tests, belong to a paused
+workflow. Keep them; do not use or update them. `templates/handoff.md` is
+the v1 template; the format above replaces it.
 
 ## Gaps
 
-- Permissions after the rules reset were tested in a fresh session on
-  2026-10-29 (`outputs/pipsystem/orchestrator-self-maintenance/20261029T171953Z-permission-test/handoff.md`).
-- pipsys `handoffs` (`/pip-handoffs`) reads v2 and v1
-  handoffs; older reports show UNKNOWN status. v2 frontmatter that is not
-  valid YAML is read line by line, and multi-line fields then show UNKNOWN.
-- The package-session pickup (`pip-pickup`, `pickup-path`) was retired on
-  2026-11-25. Older runs under `outputs/` may still hold an
-  `assignment.md`; they are records, not instructions.
+- pipsys `handoffs` (`/pip-handoffs`) reads v2 and v1 handoffs; older
+  reports show UNKNOWN status. v2 frontmatter that is not valid YAML is read
+  line by line, and multi-line fields then show UNKNOWN.
+- Older runs under `outputs/` may hold an `assignment.md`; they are records,
+  not instructions.
