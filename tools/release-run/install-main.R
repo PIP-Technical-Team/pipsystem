@@ -94,12 +94,8 @@ overrides <- c(
   # M3 "save by purpose" (plan 2026-12-15): branch feat/m3-save-by-purpose,
   # 5b410d2 plus a clean-only run, stores pip_pc and pip_tm, synthetic GROUP
   # data at the gdm mean, one log line per save, and the gdm group data type
-  # for GROUP files that have none. Not pushed yet: installed
-  # from the local worktree commit.
-  pipdata = paste0(
-    "local:/Users/acastanedaa/temp/pipdata-m3-save-by-purpose",
-    "@a03c9609e4331df70f889f8add179aae1faf91e9"
-  ),
+  # for GROUP files that have none.
+  pipdata = "PIP-Technical-Team/pipdata@a03c9609e4331df70f889f8add179aae1faf91e9",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
