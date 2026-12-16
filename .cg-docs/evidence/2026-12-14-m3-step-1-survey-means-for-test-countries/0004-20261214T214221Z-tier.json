@@ -1,0 +1,30 @@
+{
+  "report": ".cg-docs/work-reports/2026-12-14-m3-step-1-survey-means-for-test-countries.md",
+  "kind": "tier",
+  "slice": "S2",
+  "tier": "elevated",
+  "reasons": [
+    "number: it computes a number someone will read, or can change one",
+    "interface: it adds or upgrades a dependency, or alters something other code or other people rely on"
+  ],
+  "stop": [],
+  "files": [
+    "R/dependency_execution.R",
+    "R/dependency_inputs.R",
+    "pipdata",
+    "tests/testthat/test-missing-price-input.R",
+    "tools/release-run/install-main.R"
+  ],
+  "facts": {
+    "number": "yes",
+    "personal": "no",
+    "irreversible": "no",
+    "interface": "yes",
+    "choice": "no",
+    "no-check": "no"
+  },
+  "commit": "6098aa228ceb77a4178d314823641ffb556ba0d9",
+  "before": {},
+  "data": [],
+  "time": "2026-12-14T21:42:21Z"
+}

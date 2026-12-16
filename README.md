@@ -10,11 +10,11 @@ Design, evidence and project coordination for the PIP data pipeline. The project
 - [Configuration, permissions and project boundaries](wiki/configuration.md)
 - [Optional task commands and documentation maintenance](wiki/cli-reference.md)
 
-For M2, work from `pipsystem` with `pip-orchestrator` and Compound GPID. The
-hub can coordinate authorized package work without separate package sessions;
+Work from `pipsystem` (Claude Code, or `pip-orchestrator` in Kilo). The hub
+can coordinate authorized package work without separate package sessions;
 package code and tests stay in their owning repositories.
 
-Sources: [Project Charter](compound-gpid.md), lines 10-33; [Orchestrator Rules](ORCHESTRATOR.md), lines 7-45 and 81-110.
+Sources: [Project Charter](compound-gpid.md), "Objective" to "Constraints"; [working rules](AGENTS.md); [Orchestrator Rules](ORCHESTRATOR.md).
 
 ## Rebuild the M2 workstation
 
@@ -26,9 +26,10 @@ stores, credentials, unreviewed logs or Kilo session state in a GitHub branch.
 
 ### 1. Restore the checkout and the directory layout
 
-For current M2 development, use local `main` tracking `origin/main` in
-`PIP-Technical-Team/pipsystem`. The default branch already contains the full
-migration branch history. Do not switch an existing working checkout back to
+For current development, clone `PIP-Technical-Team/pipsystem` and check out
+the working branch named in the latest handoff; it is merged into `main` at
+the end of each milestone or every two weeks (`AGENTS.md`, "Merge cadence").
+The default branch already contains the full migration branch history. Do not switch an existing working checkout back to
 `docs/m2-machine-migration` to resume M2.
 
 Use `docs/m2-machine-migration` only to restore the historical workstation

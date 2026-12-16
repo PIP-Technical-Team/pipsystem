@@ -1,7 +1,7 @@
 ---
 date: 2026-11-25
 title: "M2 Step 06: Format and validate one survey"
-status: active
+status: closed  # 2026-12-16 process-reset: M2 done 2026-12-11 (roadmap.json; pull request #8); slices not rechecked
 scope: Lightweight
 brainstorm: .cg-docs/brainstorms/2026-11-25-m2-step06-format-validate.md
 language: R

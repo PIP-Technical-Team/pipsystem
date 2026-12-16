@@ -20,8 +20,8 @@ before any shell call or report write. Do not interpolate unchecked input.
 
 ROOT is HUB, the main pipsystem checkout registered in
 `tools/pipsys/packages.csv` (`AGENTS.md`, Rules, "pipsys").
-If the session's Git root or branch does not match, print
-`pip-next: run from ROOT on main (this session: PATH, BRANCH)` and stop
+If the session's Git root does not match, print
+`pip-next: run from ROOT (this session: PATH, BRANCH)` and stop
 before any report write.
 A nonempty argument must exactly match a registered package. Otherwise print
 `pip-next: unknown package NAME`, list the registered names and stop before
@@ -72,7 +72,7 @@ any shell call or report write.  Do not guess paths for missing or unregistered 
   pointers only: not proof of any task state, blocker, readiness, approval or recommendation.
   Reread their underlying original sources. This also applies to this command's
   own prior handoffs; a newer assessment timestamp does not refresh its sources.
-  Exclude paused formal orchestration records named in ORCHESTRATOR.md.
+  Exclude the paused records named in CONTRACT.md.
 - Use bounded discovery: open evidence relevant to candidates, blockers and
   parallel options, not every historical file. Missing evidence, conflicting
   dates/claims and uninspected branches must remain explicit UNKNOWNs. No
@@ -159,7 +159,7 @@ material caveats visible. Assessment never executes the recommended action.
 Do not append a long copy-ready prompt by default when the current session can
 continue; retain useful complete prompts in the saved assessment. When a different
 session/environment is actually required, include the complete prompt and its
-mandatory target metadata in chat as required by `AGENTS.md`, "Coordinated Agent Outputs" (setup card), even
+mandatory target metadata in chat as required by `AGENTS.md`, "Records" (setup card), even
 if that exceeds the word target. An estimate is not a deadline.
 
 ## 5. Save the assessment
@@ -196,7 +196,7 @@ historical reported checks current passes.
 Save useful complete copy-ready prompts for the next action, not blocked
 implementation. Target a pipsystem session, also for package work
 (`ORCHESTRATOR.md`, "Dispatch and return"). Follow `ORCHESTRATOR.md`, "Prompts for other
-sessions" and "Metadata for user-facing commands and prompts" (Plan NONE
+sessions" and the setup card in `AGENTS.md`, "Records" (Plan NONE
 when there is none), and add the platform write limits in
 `ORCHESTRATOR.md`, "Tools".
 Read the installed workflow before selecting its
@@ -216,5 +216,5 @@ pipsys (on Windows, under E:-contained `.tmp/pipsys` through the wrapper). All w
 Minimal first: smallest end-to-end answer; safeguards only against almost-irreversible
 harm, otherwise Later; one functional check for each proposed change; use
 installed tools, add dependencies only if they save more work than they cost;
-keep any proposed Plan to about two pages. Approval gates: `AGENTS.md`, "Autonomy" and "Git scope"; copy that list into saved prompts. Everything else within this assessment proceeds without asking. These
+one step is one change with one check; a Plan only for three or more steps or two or more packages, about half a page, no predictions table, reviewed once for correctness and simplicity. Approval gates: `AGENTS.md`, "Autonomy" and "Git scope"; copy that list into saved prompts. Everything else within this assessment proceeds without asking. These
 principles do not widen this command's read-only scope or bypass workflow gates.

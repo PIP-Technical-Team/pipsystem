@@ -1,0 +1,31 @@
+{
+  "packs": [
+    "core",
+    "lang-r"
+  ],
+  "requires-core": "1.99.0.9000",
+  "settings": {
+    "lang-r": {
+      "r-syntax": "data.table-collapse"
+    }
+  },
+  "classification-levels": [
+    "Public",
+    "Official Use Only",
+    "Confidential",
+    "Strictly Confidential"
+  ],
+  "approved-tools": {
+    "Claude Code": "Official Use Only"
+  },
+  "data": {
+    ".cg-docs/orchestration/outputs": "Public",
+    "tables": "Public",
+    "tools/pipsys": "Public",
+    "github.com/PIP-Technical-Team/aux_pfw": "Public",
+    "smb://w1wbgencifs01.wb.ad.worldbank.org/pip/PIP_ingestion_pipeline_v2/aux_repository": "Public",
+    "smb://w1wbgencifs01.wb.ad.worldbank.org/pip/PIP_ingestion_pipeline_v2/pip_repository": "Official Use Only",
+    "https://api.worldbank.org/pip": "Public",
+    "smb://wbgmsddg001.wb.ad.worldbank.org/povcalnet/01.personal/wb384996/temp/kilo_temp/m3-step1": "Official Use Only"
+  }
+}

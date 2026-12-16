@@ -1,7 +1,7 @@
 ---
 date: 2026-12-03
 title: "Build and reopen an offline TEST release"
-status: active
+status: closed  # 2026-12-16 process-reset: M2 done 2026-12-11 (roadmap.json; pull request #8); slices not rechecked
 scope: "Standard"
 brainstorm: null
 language: "R"

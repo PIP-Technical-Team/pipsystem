@@ -1,0 +1,25 @@
+{
+  "report": ".cg-docs/work-reports/2026-12-14-m3-step-1-survey-means-for-test-countries.md",
+  "kind": "tier",
+  "slice": "S4",
+  "tier": "elevated",
+  "reasons": [
+    "interface: it adds or upgrades a dependency, or alters something other code or other people rely on"
+  ],
+  "stop": [],
+  "files": [
+    "tools/release-run/run-release.R"
+  ],
+  "facts": {
+    "number": "no",
+    "personal": "no",
+    "irreversible": "no",
+    "interface": "yes",
+    "choice": "no",
+    "no-check": "no"
+  },
+  "commit": "9a42d5eaa51fe019c344b6657f0c30ede06c7768",
+  "before": {},
+  "data": [],
+  "time": "2026-12-14T21:49:05Z"
+}

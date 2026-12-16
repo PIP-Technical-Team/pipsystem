@@ -1,0 +1,32 @@
+{
+  "report": ".cg-docs/work-reports/2026-12-14-m3-step-1-survey-means-for-test-countries.md",
+  "kind": "tier",
+  "slice": "S1",
+  "tier": "elevated",
+  "reasons": [
+    "number: it computes a number someone will read, or can change one"
+  ],
+  "stop": [],
+  "files": [
+    "tools/release-run/find-missing-price.R",
+    "tools/release-run/m3-test-countries.txt"
+  ],
+  "facts": {
+    "number": "yes",
+    "personal": "no",
+    "irreversible": "no",
+    "interface": "no",
+    "choice": "no",
+    "no-check": "no"
+  },
+  "commit": "f305ff1ab0e853c7207e0749c1eadfdd9d0026d6",
+  "before": {},
+  "data": [
+    {
+      "path": "smb:/w1wbgencifs01.wb.ad.worldbank.org/pip/PIP_ingestion_pipeline_v2/aux_repository",
+      "level": "Public",
+      "cleared": true
+    }
+  ],
+  "time": "2026-12-14T21:40:26Z"
+}

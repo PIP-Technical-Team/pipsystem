@@ -1,0 +1,41 @@
+{
+  "report": ".cg-docs/work-reports/2026-12-14-m3-step-1-survey-means-for-test-countries.md",
+  "kind": "tier",
+  "slice": "S4",
+  "tier": "elevated",
+  "reasons": [
+    "interface: it adds or upgrades a dependency, or alters something other code or other people rely on"
+  ],
+  "stop": [],
+  "files": [
+    "tools/release-run/run-release.R"
+  ],
+  "facts": {
+    "number": "no",
+    "personal": "no",
+    "irreversible": "no",
+    "interface": "yes",
+    "choice": "no",
+    "no-check": "no"
+  },
+  "commit": "9a42d5eaa51fe019c344b6657f0c30ede06c7768",
+  "before": {},
+  "data": [
+    {
+      "path": "smb:/w1wbgencifs01.wb.ad.worldbank.org/pip/PIP_ingestion_pipeline_v2/pip_repository",
+      "level": "Official Use Only",
+      "cleared": true
+    },
+    {
+      "path": "smb:/w1wbgencifs01.wb.ad.worldbank.org/pip/PIP_ingestion_pipeline_v2/aux_repository",
+      "level": "Public",
+      "cleared": true
+    },
+    {
+      "path": "smb:/wbgmsddg001.wb.ad.worldbank.org/povcalnet/01.personal/wb384996/temp/kilo_temp/m3-step1",
+      "level": "Official Use Only",
+      "cleared": true
+    }
+  ],
+  "time": "2026-12-14T21:49:15Z"
+}

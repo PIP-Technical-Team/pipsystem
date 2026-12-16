@@ -98,7 +98,7 @@ test_that("saved assessment retains full evidence and prompts", {
 })
 
 test_that("coordination exception applies only to pip-next", {
-  # The rule lives once, in AGENTS.md ("Coordinated Agent Outputs").
+  # The rule lives once, in AGENTS.md ("Records").
   agents <- paste(
     readLines(file.path("..", "..", "AGENTS.md"), warn = FALSE),
     collapse = " "
@@ -125,7 +125,7 @@ test_that("assessment writes stay bounded and do not become package progress", {
   for (item in c(
     "E:", ".tmp/pipsys", "Do not run the PIP pipeline", "Do not start sessions",
     "Do not edit package files", "Minimal first", "almost-irreversible",
-    "installed tools", "two pages", "functional check"
+    "installed tools", "half a page", "functional check"
   )) expect_match(limits, item, fixed = TRUE)
 })
 
