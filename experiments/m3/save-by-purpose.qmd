@@ -82,11 +82,35 @@ Logs and tables are in the `kilo_temp` folder `m3-save-by-purpose`:
 `run1-process.log`, `process-conditions.csv`, `process-saves.csv`,
 `status-processing.csv`.
 
+## Rerun of the six files without `gd_type` (2026-12-16)
+
+Andres chose: take `gd_type` from the survey file, else from `gdm` (types
+read in any case). pipdata `234f7f8ee83e2d66d8eae0fbf183a1a0aec11fca` adds
+that; `a03c9609e4331df70f889f8add179aae1faf91e9` also labels an area-less
+GROUP file with the area of its single `gdm` mean (COL urban-only surveys).
+Evidence: pipsystem handoff `m3-gd-type-source`.
+
+```{r}
+#| eval: false
+# One run per file, release 20261207_TEST, for example:
+# Rscript --no-init-file tools/release-run/run-release.R process BGD \
+#   --clean-only --bootstrap --survey=BGD_1983_HHES_v01_M_v01_A_GMD_GROUP \
+#   --times=m3-gd-type/rerun-BGD_1983/stage-times.csv
+```
+
+| Survey | Result (all runs exit 0) |
+|---|---|
+| BGD 1983, 1985, 1988 | PASS: saved in `pip_pc` (versions `acdcc8568d1474ac`, `8c68f5a60725460a`, `1a509c4b1ad4b503`) |
+| COL 1988 | PASS: saved in `pip_pc` (version `df6c535b7cb15cec`) |
+| COL 1980 | FAIL: urban synthetic mean 109.726 a day against the `gdm` mean 120.559 (gap 9%) |
+| COL 1989 | FAIL: urban synthetic mean 852.354 a day against the `gdm` mean 866.104 (gap 1.6%) |
+
+Logs: `kilo_temp` folder `m3-gd-type` (`rerun/`, `rerun-*`, `rerun2-*`).
+
 ## Open after this step
 
-- `gd_type` missing in six BGD and COL GROUP files. `gdm` has a `gd_type`
-  column; PFW does not. Which file should give it is a question for Andres.
-- Two CHN rural fits miss the 0.1% mean check.
+- Four GROUP fits miss the 0.1% mean check: CHN 1990 and 1993 rural,
+  COL 1980 and 1989 urban. How to treat them is a question for Andres.
 - Rows of the shared survey list that were not cleaned again (other
   countries) still point to versions in the old store, while readers now pick
   the store from the module. Do not run `means` or `record` for those
