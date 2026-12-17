@@ -4,13 +4,13 @@ project: pipsystem
 task: m3-mean-gap
 run: 20261216T231008Z-code
 status: completed
-updated: 2026-12-16T23:25:00Z
-owner: Claude Code (read-only mean gap analysis, on Andres's request)
+updated: 2026-12-17T00:40:00Z
+owner: Claude Code (mean gap analysis; wbpip rescale approved by Andres 2026-12-16)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: plan/m3-widen-to-all-surveys
 head: 7d9febe3b94f78d1568b70340406f8756dce5f68
 plan: NONE
-next: Andres chooses the wbpip fix (recommendation below); then a wbpip branch and the before/after numbers
+next: Andres reviews wbpip fix/synth-mean-rescale (5bb1e31); push and merge on his word; then install it in the release library and rerun the GROUP clean step
 ---
 
 # Why GROUP synthetic means miss the gdm mean
@@ -21,22 +21,38 @@ next: Andres chooses the wbpip fix (recommendation below); then a wbpip branch a
 
 **Cause.** Synthetic incomes are the mean times the slope of the fitted curve at 100,000 points (wbpip `R/sd_create_synth_vector.R:135`), so their average is the mean times L(1), where the curve ends. At p = 1 the quadratic equation has two roots, L = 1 and L = A + C; the formula takes the smaller, so L(1) = min(1, A + C). wbpip calls the quadratic fit valid when A + C >= 0.9 (`R/gd_compute_pip_stats_lq.R:274`), so a fit ending at 0.9 to 1 is accepted. Data agree: the 4 misses are exactly the 4 areas with A + C < 1, and gap = A + C - 1 (COL 1980: A + C = 0.910, gap -9.0%); the 49 others have A + C from 1.020 to 1.161 and gap 0. pipdata's call is not the cause (same means as production, handoff `m3-production-mean-check`).
 
-## Recommended fix (for Andres to decide)
+## Fix (approved by Andres, done on a wbpip branch, not pushed)
 
-In `sd_create_synth_vector()`, after the model branch (line 152, both models), rescale: `welfare_s <- welfare_s * mean / mean(welfare_s)`. This divides the fitted curve by its end point, so it ends at 1; income shares keep their shape and the mean is exact for both models. Touches only synthetic data, not wbpip's Lorenz-based poverty functions. It changes published-type numbers for the 4 areas (CHN 1993 rural +6%, COL 1980 +9.9%); production has the same gap today. Alternatives rejected: raise 0.9 to 1 (changes every function that calls `check_curve_validity_lq`, 4 places, and sends these areas to beta, which still misses and gives non-positive incomes); force beta (same problems).
+In `sd_create_synth_vector()`, after the model branch (line 152, both models), rescale: `welfare_s <- welfare_s * mean / mean(welfare_s)`, skipped when an income is not finite. This divides the fitted curve by its end point, so it ends at 1; income shares keep their shape and the mean is exact for both models. Touches only synthetic data, not wbpip's Lorenz-based poverty functions. It changes published-type numbers for the 4 areas (CHN 1993 rural +6%, COL 1980 +9.9%); production has the same gap today. Alternatives rejected: raise 0.9 to 1 (changes every function that calls `check_curve_validity_lq`, 4 places, and sends these areas to beta, which still misses and gives non-positive incomes); force beta (same problems).
+
+Before (installed wbpip) and after (branch), `before-after.R` in this folder, daily LCU:
+
+| Area | gdm mean | Synth mean before → after | Median before → after | Gini (both) |
+|---|---|---|---|---|
+| CHN 1990 rural | 1.6018 | 1.5995 → 1.6018 | 1.3375 → 1.3394 | 0.30476 |
+| CHN 1993 rural | 2.1087 | 1.9891 → 2.1087 | 1.7277 → 1.8316 | 0.28044 |
+| COL 1980 national | 120.5589 | 109.7255 → 120.5589 | 62.7572 → 68.9533 | 0.55091 |
+| COL 1989 national | 866.1041 | 852.3535 → 866.1041 | 508.5679 → 516.7724 | 0.52844 |
+
+Gap after: 0 in all four; no non-positive incomes before or after. "Before" means equal production's published `survey_mean_lcu` (handoff `m3-production-mean-check`).
 
 ## Changes
 
-NONE in any package. Added `gap-all.R` (this folder) and two `GLOSSARY.md` terms (local, not in Git).
+- wbpip `/Users/acastanedaa/Developer/pip/wbpip`, new branch `fix/synth-mean-rescale` from PROD `ae0d3937bc61b27fa4566e72a75c56e562ac7f88`: commit `5bb1e318c7dd9e5897563ed928ce6bb254ba810c` (`R/sd_create_synth_vector.R`, `tests/testthat/test-sd_create_synth_vector.R`). Not pushed. Syndesmos `refresh` run (2 files modified).
+- pipsystem: this handoff, `gap-all.R`, `before-after.R`; one row in `experiments/m3/steps.md`; two `GLOSSARY.md` terms (local, not in Git).
 
 ## Checks run
 
 1. `Rscript --no-init-file <scratchpad>/gap-all.R` → exit 0; 53 rows, aggregates only. Reproduces the known COL 1980 numbers (-8.986% q, -0.742% b) and pipdata's CHN misses (0.14%, 5.7%). wbpip in release library 0.1.6, RemoteSha `fd2c687ed527ebe33d0a7addf9859f72f71ff39f`; lines cited at that SHA (checkout `ae0d3937bc61b27fa4566e72a75c56e562ac7f88` has the same lines; PROD, clean).
 2. Inputs: latest GROUP file per survey in `dlw_repository/dlw_data` (read only), cleaned with `wbpip::gd_clean_data` (gd_type 5 for all), gdm monthly mean × 12/365, as pipdata `R/pd_group_synth.R` at `0491280a7f1176d5376de6befca7a530199478aa`.
 
+3. wbpip `devtools::test()` on the branch → 170 tests, 0 failed, 4 skipped. Same suite on a scratch copy with the old function → only the 2 new tests fail (toy mean 9.40 for 10; gd_ex2 mean 7.9999953 for 8). Test file rerun after the last title edit → 4 tests, 0 failed.
+4. `before-after.R before` (release library) and `before-after.R after` (`devtools::load_all` of the branch) → exit 0; table above.
+
 ## Gaps
 
-- The rescale is not tested in wbpip; its unit tests and the numbers before and after are the next step.
+- The release library still has wbpip `fd2c687`; pipdata runs keep the old behaviour until the branch is merged and installed (push, merge and install need Andres's word).
+- Made-up case found while testing: a quadratic fit with A + C = 0.898 (below 0.9, so invalid) was still used, because wbpip falls back to quadratic when both fits are invalid (`R/gd_select_lorenz.R:185-195`). The rescale fixes its mean too; whether such fits should be used at all is not decided.
 - Whether production's published poverty numbers for these 4 areas use the synthetic data or the Lorenz parameters directly is still UNKNOWN.
 - Beta's non-positive incomes (51 areas) do not matter today (quadratic chosen everywhere) but would if beta were ever chosen. Not analysed.
 - The 0.9 threshold's source (Datt 1998 or a PovcalNet choice) is UNKNOWN.
