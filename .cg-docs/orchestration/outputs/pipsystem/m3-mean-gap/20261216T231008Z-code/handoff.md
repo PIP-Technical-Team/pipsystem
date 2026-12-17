@@ -3,14 +3,14 @@ schema: pip-handoff-v2
 project: pipsystem
 task: m3-mean-gap
 run: 20261216T231008Z-code
-status: completed
-updated: 2026-12-17T00:40:00Z
+status: blocked
+updated: 2026-12-17T01:10:00Z
 owner: Claude Code (mean gap analysis; wbpip rescale approved by Andres 2026-12-16)
 repo: /Users/acastanedaa/Developer/pip/pipsystem
 branch: plan/m3-widen-to-all-surveys
 head: 7d9febe3b94f78d1568b70340406f8756dce5f68
 plan: NONE
-next: Andres reviews wbpip fix/synth-mean-rescale (pushed); merge into PROD on his word (changes production); then install in the release library and rerun the GROUP clean step
+next: Andres chooses where the fix is merged (DEV_v2, which pipdata installs, or PROD); install and GROUP rerun wait on that
 ---
 
 # Why GROUP synthetic means miss the gdm mean
@@ -48,6 +48,14 @@ Gap after: 0 in all four; no non-positive incomes before or after. "Before" mean
 
 3. wbpip `devtools::test()` on the branch → 170 tests, 0 failed, 4 skipped. Same suite on a scratch copy with the old function → only the 2 new tests fail (toy mean 9.40 for 10; gd_ex2 mean 7.9999953 for 8). Test file rerun after the last title edit → 4 tests, 0 failed.
 4. `before-after.R before` (release library) and `before-after.R after` (`devtools::load_all` of the branch) → exit 0; table above.
+
+## Merge stopped (2026-12-17)
+
+Andres approved: merge into PROD, install, rerun CHN and COL GROUP. Stopped before any push: pipdata asks for `wbpip@DEV_v2` (pipdata `DESCRIPTION:45`, origin/PROD the same), and `install-main.R` installs that; the release library's `fd2c687` is DEV_v2's head. PROD is 47 commits behind DEV_v2. A PROD merge would not reach the runs.
+
+- Local wbpip PROD: fast-forwarded to origin/PROD `325044f7b37dd0effa90d2b9d54da0f05b7e19cd`, then merged the fix: `8f6a73009a98dedefbae685451482e0624a8df4f`. Not pushed.
+- New local branch `fix/synth-mean-rescale-dev` from origin/DEV_v2 `fd2c687`, fix cherry-picked: `a9be74974f41510372dfda2d20f61b5210df0bf5`. Not pushed. (A plain merge of the PROD-based branch into DEV_v2 would also delete LICENSE.)
+- `devtools::test()`: DEV_v2 unchanged → 183 tests, 0 failed, 3 errors (`test-gd_compute_pip_stats_lb.R` "GAMMLN returns NA when tmp <= 0", `test-gd_compute_pip_stats_lq.R` "gd_compute_pov_gap_lq ... headcount negative"); the dev branch → 186 tests, same 3 errors, new tests pass.
 
 ## Gaps
 
