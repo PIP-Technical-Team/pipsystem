@@ -64,8 +64,9 @@ overrides <- c(
   # pipaux branch run/release-20261207-test: main plus three fixes that each
   # have their own branch: the duplicate-key check works when pipaux is run
   # from a script; PFW keeps its own region codes; GDM finds its inventory
-  # file without a fixed Y: drive.
-  pipaux = "PIP-Technical-Team/pipaux@aa712fbc13414ae3f97bf3cf18e7f9e638bdf0e4",
+  # file without a fixed Y: drive. M3: branch fix/gdm-no-country-exception
+  # adds one commit on top: the CHN/IDN/IND line in aux_gdm is removed.
+  pipaux = "PIP-Technical-Team/pipaux@f07dc81a7c422f2fb6ee7119ef86340e225dabee",
   # pipdata branch feat/process-what-we-have: main plus pull request 46 (a
   # real validation run can save its report) plus the plan "Process what we
   # have": the release name comes from pipfun; the processing function
@@ -94,8 +95,9 @@ overrides <- c(
   # M3 "save by purpose" (plan 2026-12-15): branch feat/m3-save-by-purpose,
   # 5b410d2 plus a clean-only run, stores pip_pc and pip_tm, synthetic GROUP
   # data at the gdm mean, one log line per save, and the gdm group data type
-  # for GROUP files that have none.
-  pipdata = "PIP-Technical-Team/pipdata@a03c9609e4331df70f889f8add179aae1faf91e9",
+  # for GROUP files that have none; then PFW use_groupdata decides whether a
+  # GROUP file is used (0491280).
+  pipdata = "PIP-Technical-Team/pipdata@0491280a7f1176d5376de6befca7a530199478aa",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
