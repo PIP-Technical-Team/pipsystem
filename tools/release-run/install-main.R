@@ -96,8 +96,11 @@ overrides <- c(
   # 5b410d2 plus a clean-only run, stores pip_pc and pip_tm, synthetic GROUP
   # data at the gdm mean, one log line per save, and the gdm group data type
   # for GROUP files that have none; then PFW use_groupdata decides whether a
-  # GROUP file is used (0491280).
-  pipdata = "PIP-Technical-Team/pipdata@0491280a7f1176d5376de6befca7a530199478aa",
+  # GROUP file is used (0491280). M3 December 18, not pushed yet (local
+  # commit, approved install): the welfare floor by PPP round and price
+  # checks (f196cb6), and the shared list records the validated source and
+  # the saved clean file (97507a8).
+  pipdata = "local:/Users/acastanedaa/Developer/pip/pipdata@97507a8a469457147d1fc98964dab15b3f6fea6e",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.

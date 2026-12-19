@@ -17,6 +17,12 @@
 # The plan then holds that survey's clean, metadata and price adjustment
 # steps and nothing else; every other survey is left as it is.
 #
+# Add --force to `process` together with --survey=<file> to rebuild those
+# surveys even when their saved files look current (pipdata's
+# force_surveys). Use it to rewrite a survey's row in the shared list, for
+# example to record a source that an earlier run left empty. Without
+# --survey= it stops.
+#
 # Add --clean-only to `process` to format and save the surveys and stop:
 # no CPI, PPP or other price table is read, and the price-adjustment steps
 # are not run. Other stages ignore it. Each cleaned file is saved in the
@@ -63,10 +69,14 @@ stage     <- arguments[1L]
 is_worker <- "--worker" %in% arguments
 bootstrap <- "--bootstrap" %in% arguments
 clean_only <- "--clean-only" %in% arguments
+force      <- "--force" %in% arguments
 
 # One survey, by the name of its validated file. Empty means no choice.
 survey_flag <- grep("^--survey=", arguments, value = TRUE)
 survey      <- sub("^--survey=", "", survey_flag)
+if (force && length(survey) == 0L) {
+  stop("--force needs at least one --survey=<file>.", call. = FALSE)
+}
 
 # Countries file and stage times file, by path. Empty means no choice.
 countries_file_flag <- grep("^--countries-file=", arguments, value = TRUE)
@@ -78,7 +88,7 @@ times_file          <- sub("^--times=", "", times_flag)
 countries <- setdiff(
   arguments[-1L],
   c(
-    "--worker", "--bootstrap", "--clean-only", survey_flag,
+    "--worker", "--bootstrap", "--clean-only", "--force", survey_flag,
     countries_file_flag, times_flag
   )
 )
@@ -113,6 +123,7 @@ if (!is_worker) {
     "-i", "Rscript", "--no-init-file", script, stage, countries,
     if (bootstrap) "--bootstrap",
     if (clean_only) "--clean-only",
+    if (force) "--force",
     survey_flag,
     times_flag,
     "--worker"
@@ -329,7 +340,8 @@ run_stage <- list(
       verbose    = TRUE,
       bootstrap  = bootstrap,
       countries  = countries,
-      clean_only = clean_only
+      clean_only = clean_only,
+      force_surveys = if (force) survey
     )
 
     # After: the same comparison with the surveys that came out of the last
