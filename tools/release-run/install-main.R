@@ -19,7 +19,7 @@ source("experiments/one-survey/local-root.R")
 Sys.setenv(PIP_ROOT_DIR = dirname(read_pip_main(".")))
 
 # The versions main asks for are written in pipdata's own DESCRIPTION.
-pipdata_checkout <- path.expand("~/Developer/pip/pipdata")
+pipdata_checkout <- path.expand("~/Developer/pip-backend-v2/pipdata")
 system2("git", c("-C", shQuote(pipdata_checkout), "fetch", "--quiet", "origin"))
 description <- system2(
   "git",
@@ -100,7 +100,7 @@ overrides <- c(
   # commit, approved install): the welfare floor by PPP round and price
   # checks (f196cb6), and the shared list records the validated source and
   # the saved clean file (97507a8).
-  pipdata = "local:/Users/acastanedaa/Developer/pip/pipdata@97507a8a469457147d1fc98964dab15b3f6fea6e",
+  pipdata = "local:/Users/acastanedaa/Developer/pip-backend-v2/pipdata@97507a8a469457147d1fc98964dab15b3f6fea6e",
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.
