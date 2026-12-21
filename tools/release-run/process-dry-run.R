@@ -66,19 +66,40 @@ replace_in_pipdata("pd_manifest_publish", function(...) {
   stop("REACHED THE LAST WRITE")
 })
 
+# Stored versions whose content equals `x`. Each stored hash is compared
+# with `x` hashed by the method that version recorded (stamp from 0.1.1.9001;
+# a version without a method used obj-v1). With an older stamp there is one
+# method, so `x` is hashed once.
+dry_matching_versions <- function(x, versions) {
+  if (!NROW(versions)) {
+    return(versions)
+  }
+  with_methods <- "method" %in% names(formals(stamp::st_hash_obj))
+  methods <- versions[["hash_method"]] %||% rep(NA_character_, nrow(versions))
+  methods[is.na(methods) | !nzchar(methods)] <- "obj-v1"
+  if (!with_methods) {
+    methods[] <- "default"
+  }
+  hashes <- vapply(unique(methods), function(method) {
+    if (with_methods) stamp::st_hash_obj(x, method = method)
+    else stamp::st_hash_obj(x)
+  }, character(1L))
+  versions[versions$content_hash == hashes[methods]]
+}
+
 # Saving: build the receipt a real save would give, and save nothing. When a
 # version with this content is already stored, a real save would skip and
 # point at it; otherwise it would add a version.
 dry_save <- function(x, id, alias, verbose = FALSE, lease = NULL) {
   state$saves <- state$saves + 1L
   state$rows[[id]] <- nrow(x)
-  hash <- stamp::st_hash_obj(x)
   path <- file.path(stamp::st_alias_get(alias)$root, paste0(id, ".qs2"))
   versions <- tryCatch(
     data.table::as.data.table(stamp::st_versions(path, alias = alias)),
     error = function(e) NULL
   )
-  same <- if (is.null(versions)) NULL else versions[versions$content_hash == hash]
+  same <- dry_matching_versions(x, versions)
+  hash <- if (NROW(same)) same$content_hash[[1L]] else stamp::st_hash_obj(x)
   list(
     alias = alias, artifact = id, path = path,
     version_id = if (NROW(same)) same$version_id[[1L]] else "would-be-new",
