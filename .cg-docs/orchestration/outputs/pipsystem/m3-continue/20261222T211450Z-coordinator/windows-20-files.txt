@@ -1,0 +1,65 @@
+PLANNER TIMING | Windows | R 4.5.1 | 2026-12-22 21:51 UTC
+kilo_temp is on this same computer: YES
+ping kilo_temp server:     Minimum = 0ms, Maximum = 0ms, Average = 0ms
+ping release share server: Minimum = 0ms, Maximum = 1ms, Average = 0ms
+
+                                 kilo_temp release_share
+does a file exist, ms                  0.5           3.3
+list a folder, ms                      1.5           1.5
+read a small file, ms                  1.0           7.3
+files saved                           20.0          20.0
+save one file, ms                    584.0         688.0
+plan one file, stamp df67ba4, ms     242.0         271.0
+plan one file, stamp b975f9a, ms     187.5         218.0
+disk calls per file, df67ba4         195.0         195.0
+disk calls per file, b975f9a         161.1         161.1
+
+Details for Claude: both plan times, and the disk calls per file
+kilo_temp, df67ba4: 270 and 242 ms per file
+                      calls_per_file ms_per_call ms_per_file
+base::file.exists                 74        0.72        53.5
+base::normalizePath               74        0.59        44.0
+fs::file_exists                   25        0.80        20.0
+base::file.info                    2        3.75         7.5
+jsonlite::read_json                4        1.75         7.0
+qs2::qs_read                       5        1.30         6.5
+secretbase::siphash13              8        0.69         5.5
+fs::dir_exists                     1        4.50         4.5
+fs::dir_ls                         1        4.00         4.0
+base::readLines                    1        1.00         1.0
+kilo_temp, b975f9a: 192.5 and 187.5 ms per file
+                      calls_per_file ms_per_call ms_per_file
+base::normalizePath            68.00        0.71        48.0
+base::file.exists              68.00        0.57        39.0
+fs::file_exists                13.05        0.84        11.0
+secretbase::siphash13           5.00        1.70         8.5
+jsonlite::read_json             3.00        2.83         8.5
+base::readLines                 1.00        5.50         5.5
+fs::dir_exists                  1.00        3.50         3.5
+base::file.info                 1.00        2.00         2.0
+fs::dir_ls                      1.00        2.00         2.0
+qs2::qs_read                    0.05        0.00         0.0
+release_share, df67ba4: 292 and 271 ms per file
+                      calls_per_file ms_per_call ms_per_file
+base::normalizePath               74        1.30        96.0
+base::file.exists                 74        0.45        33.5
+fs::file_exists                   25        1.22        30.5
+jsonlite::read_json                4        2.25         9.0
+fs::dir_exists                     1        8.50         8.5
+qs2::qs_read                       5        1.50         7.5
+base::file.info                    2        3.00         6.0
+secretbase::siphash13              8        0.62         5.0
+fs::dir_ls                         1        1.50         1.5
+base::readLines                    1        0.50         0.5
+release_share, b975f9a: 227 and 218 ms per file
+                      calls_per_file ms_per_call ms_per_file
+base::normalizePath            68.00        1.21        82.0
+base::file.exists              68.00        0.55        37.5
+fs::file_exists                13.05        1.00        13.0
+jsonlite::read_json             3.00        2.33         7.0
+secretbase::siphash13           5.00        1.20         6.0
+fs::dir_exists                  1.00        3.50         3.5
+base::file.info                 1.00        3.00         3.0
+base::readLines                 1.00        2.50         2.5
+fs::dir_ls                      1.00        1.00         1.0
+qs2::qs_read                    0.05        0.00         0.0

@@ -1,0 +1,37 @@
+PLANNER TIMING | Darwin | R 4.6.2 | 2026-12-22 21:33 UTC
+kilo_temp is on this same computer: no
+ping kilo_temp server:     round-trip min/avg/max/stddev = 64.061/67.486/76.276/3.628 ms
+ping release share server: round-trip min/avg/max/stddev = 63.496/74.133/146.327/24.181 ms
+
+                                 kilo_temp release_share
+does a file exist, ms                  157         160.7
+list a folder, ms                      330         263.9
+read a small file, ms                  194         348.5
+files saved                              1            NA
+save one file, ms                    30985            NA
+plan one file, stamp df67ba4, ms      6111            NA
+plan one file, stamp b975f9a, ms      3094            NA
+disk calls per file, df67ba4            47            NA
+disk calls per file, b975f9a            27            NA
+
+Details for Claude: both plan times, and the disk calls per file
+kilo_temp, df67ba4: 6625 and 6111 ms per file
+                      calls_per_file ms_per_call ms_per_file
+fs::file_exists                   25       97.44        2436
+secretbase::siphash13              8      131.00        1048
+jsonlite::read_json                4      231.25         925
+qs2::qs_read                       5      158.80         794
+base::readLines                    1      330.00         330
+base::file.info                    2       99.00         198
+fs::dir_exists                     1       69.00          69
+fs::dir_ls                         1       66.00          66
+kilo_temp, b975f9a: 3094 and 3342 ms per file
+                      calls_per_file ms_per_call ms_per_file
+fs::file_exists                   14       61.29         858
+jsonlite::read_json                3      262.00         786
+secretbase::siphash13              5       93.40         467
+qs2::qs_read                       1      134.00         134
+base::readLines                    1      132.00         132
+fs::dir_ls                         1       64.00          64
+base::file.info                    1       63.00          63
+fs::dir_exists                     1        1.00           1

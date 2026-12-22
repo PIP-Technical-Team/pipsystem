@@ -84,8 +84,27 @@ would need about 4.8 hours in one process (estimate from 20 files). The rest is
 network waiting: one round trip takes about 76 ms and each file needs 34 calls.
 This is the stop condition above; Andres decides how to go on.
 
+### On the Windows computer (December 22, 2026, 20 made-up files)
+
+| Planning one unchanged file | `df67ba4` | `b975f9a` | 4,150 files with `b975f9a` |
+|---|---|---|---|
+| Shared drive from this Mac (`kilo_temp`) | 5,648 ms | 4,134 ms | 4.8 hours |
+| Windows, `kilo_temp` (that computer's own disk) | 242 ms | 188 ms | 13 minutes |
+| Windows, release share | 271 ms | 218 ms | 15 minutes |
+
+Ordering the files adds about 1 minute (measured on the Mac). Reading the bytes
+of full-size files comes on top and is not timed on Windows. **Recommendation
+(coordinator): no more changes to stamp for speed; plan and save on Windows,
+not on the Mac.** Evidence:
+`m3-continue/20261222T211450Z-coordinator`.
+
+**Later, only if 15 minutes becomes a problem:** on Windows stamp looks up the
+same folder addresses 68 times per file (`.st_normalize_path()`,
+`stamp/R/aaa.R:156`), 120 of the 218 ms. Remembering them within one plan would
+save up to about 8 minutes per 4,150 files.
+
 ## Gaps
 
 Saving with stamp on the share took about 33 seconds per small file
-(about 176 disk calls); this plan does not change it. Not timed on Windows. The
+(about 176 disk calls) from this Mac, 0.7 on Windows; this plan does not change it. The
 call counts are upper counts, because some calls are nested.
