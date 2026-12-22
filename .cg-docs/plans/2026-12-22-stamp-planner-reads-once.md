@@ -63,6 +63,27 @@ new time is still too long to plan 4,150 files. One protected read per file has 
 cost that this plan does not remove: opening a small file on the share took 0.3
 to 0.5 seconds from this Mac.
 
+## Result (December 22, 2026)
+
+All six steps are done. stamp `fix/plan-reads-once` at
+`b975f9a52c7a1bea179fd7384183f3dc4f16bce6`, reviewed and pushed; not merged and
+not installed. Decisions are the same as before the change.
+
+| Planning one unchanged file | Before (`df67ba4`) | After |
+|---|---|---|
+| Reads of the version list, whole plan | 5 per file | 1 |
+| Reads of the data (saved version + current file) | 3 | 2, one each |
+| Disk calls | 56 | 34 |
+| This Mac's disk, 160 files | 13 ms | 11 ms |
+| Shared drive from this Mac, same 20 files | 5,648 ms | 4,134 ms |
+| Same, 4 R processes at once | not timed | 1,420 ms |
+| Same, 10 R processes at once | not timed | 739 ms |
+
+**The goal is met, but the share is still too slow from this Mac:** 4,150 files
+would need about 4.8 hours in one process (estimate from 20 files). The rest is
+network waiting: one round trip takes about 76 ms and each file needs 34 calls.
+This is the stop condition above; Andres decides how to go on.
+
 ## Gaps
 
 Saving with stamp on the share took about 33 seconds per small file

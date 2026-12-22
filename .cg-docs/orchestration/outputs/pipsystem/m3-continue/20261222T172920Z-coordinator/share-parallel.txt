@@ -1,0 +1,16 @@
+4-processes | stamp local build | files 5 | plan 24.76 and 11.79 s, 2359 ms per file | current 5
+4-processes | stamp local build | files 5 | plan 27.65 and 14.76 s, 2952 ms per file | current 5
+4-processes | stamp local build | files 5 | plan 28.39 and 15.16 s, 3032 ms per file | current 5
+4-processes | stamp local build | files 5 | plan 28.34 and 15.87 s, 3175 ms per file | current 5
+4 processes | wall time with two plans each: 46 s
+10-processes | stamp local build | files 2 | plan 10.45 and 3.14 s, 1569 ms per file | current 2
+10-processes | stamp local build | files 2 | plan 10.99 and 3.60 s, 1800 ms per file | current 2
+10-processes | stamp local build | files 2 | plan 11.58 and 3.83 s, 1913 ms per file | current 2
+10-processes | stamp local build | files 2 | plan 12.17 and 4.94 s, 2469 ms per file | current 2
+10-processes | stamp local build | files 2 | plan 12.18 and 5.09 s, 2545 ms per file | current 2
+10-processes | stamp local build | files 2 | plan 12.44 and 4.97 s, 2483 ms per file | current 2
+10-processes | stamp local build | files 2 | plan 12.65 and 5.66 s, 2829 ms per file | current 2
+10-processes | stamp local build | files 2 | plan 13.73 and 7.09 s, 3543 ms per file | current 2
+10-processes | stamp local build | files 2 | plan 14.56 and 7.08 s, 3541 ms per file | current 2
+10-processes | stamp local build | files 2 | plan 14.77 and 8.16 s, 4081 ms per file | current 2
+10 processes | wall time with two plans each: 24 s

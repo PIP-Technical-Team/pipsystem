@@ -1,0 +1,16 @@
+share-new | stamp local build | files 20 | plan 82.69 and 88.28 s, 4134 ms per file | current 20
+share-new | stamp local build | files 20 | 4497 ms per file | 33.9 disk calls per file, 4482 ms
+                      calls ms_per_call ms_per_file
+fs::file_exists        13.1        97.4      1271.0
+secretbase::siphash13   5.0       228.7      1143.5
+jsonlite::read_json     3.0       316.0       948.0
+fs::dir_ls              1.0       504.1       504.1
+base::readLines         1.0       433.2       433.2
+fs::dir_exists          1.0       130.6       130.6
+base::file.info         1.0        31.7        31.7
+qs2::qs_read            0.0       394.0        19.7
+base::readRDS           1.8         0.3         0.6
+base::normalizePath     0.7         0.1         0.1
+base::dir.exists        0.3         0.0         0.0
+base::file.exists       6.0         0.0         0.0
+share-new-5-files | stamp local build | files 5 | plan 22.04 and 7.47 s, 1493 ms per file | current 5

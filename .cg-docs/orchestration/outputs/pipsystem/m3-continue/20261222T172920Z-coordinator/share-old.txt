@@ -1,0 +1,16 @@
+stamp df67ba4 | saved 20 files | 34.47 s each
+share-old | stamp df67ba4 | files 20 | plan 119.47 and 112.95 s, 5648 ms per file | current 20
+share-old | stamp df67ba4 | files 20 | 5580 ms per file | 55.8 disk calls per file, 5554 ms
+                      calls ms_per_call ms_per_file
+fs::file_exists        25.0        71.8      1795.1
+secretbase::siphash13   8.0       127.5      1020.3
+jsonlite::read_json     4.0       252.6      1010.5
+qs2::qs_read            5.0       144.8       723.8
+fs::dir_ls              1.0       461.3       461.3
+base::readLines         1.0       347.0       347.0
+fs::dir_exists          1.0       131.3       131.3
+base::file.info         2.0        32.3        64.7
+base::readRDS           1.8         0.1         0.2
+base::file.exists       6.0         0.0         0.1
+base::dir.exists        0.3         0.0         0.0
+base::normalizePath     0.7         0.0         0.0

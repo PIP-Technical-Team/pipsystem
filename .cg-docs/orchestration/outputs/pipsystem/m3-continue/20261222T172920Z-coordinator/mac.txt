@@ -1,0 +1,22 @@
+stamp df67ba4 | saved 160 files | 0.03 s each
+mac-old | stamp df67ba4 | files 10 | plan 0.19 and 0.12 s, 12 ms per file | current 10
+mac-new | stamp local build | files 10 | plan 0.15 and 0.10 s, 10 ms per file | current 10
+mac-old | stamp df67ba4 | files 160 | plan 2.09 and 2.02 s, 13 ms per file | current 160
+mac-new | stamp local build | files 160 | plan 1.79 and 1.71 s, 11 ms per file | current 160
+mac-new | stamp local build | files 160 | 13 ms per file | 26.1 disk calls per file, 2 ms
+                      calls ms_per_call ms_per_file
+jsonlite::read_json     3.0         0.2         0.6
+fs::dir_exists          1.0         0.4         0.4
+secretbase::siphash13   5.0         0.1         0.3
+fs::dir_ls              1.0         0.3         0.3
+test folder deleted: TRUE 
+plan, all current: 32.1 calls per file
+    fs::file_exists       base::readBin stamp::st_hash_file       fs::file_info 
+               13.1                 6.0                 5.0                 3.0 
+    base::file.info          fs::dir_ls      fs::dir_exists       fs::path_real 
+                1.0                 1.0                 1.0                 1.0 
+    base::readLines 
+                1.0 
+file 0.0 MB | plan 0.01 s | skip | read for fingerprints 0.0 MB
+file 10.4 MB | plan 0.02 s | skip | read for fingerprints 20.8 MB
+file 52.0 MB | plan 0.03 s | skip | read for fingerprints 104.0 MB
