@@ -1,0 +1,46 @@
+✔ stamp options updated
+  store_file_hash = "TRUE"
+
+1. The same request saved in two folders: which parts differ?
+fields that differ:                                            id, artifact.root, request_id, request.path, request.parents.path, request.parents.version_id, output.version_id, output.metadata_checksum, created_at 
+
+2. The same store after a move to another address
+request, no parent:                                            blocked invalid_state (Invalid committed receipt envelope.) 
+request, one parent:                                           blocked invalid_state (Invalid committed receipt envelope.) 
+moved back to the first address:                               skip current 
+
+3. A file saved without a request, with a parent (full address too)
+used as a parent, same address:                                run missing_output 
+st_is_stale(b) after p changed, same address:                  TRUE 
+used as a parent, other address:                               blocked invalid_request (Artifact path escapes alias root.) 
+st_is_stale(b) after p changed, other address:                 FALSE 
+
+4. Two addresses for one folder in one session (a link stands in for a
+  drive letter against a network address)
+store opened by one address, file named by the other:          blocked invalid_request (✖ Absolute path
+  '<temp>/link/a.rds'
+  is not under alias root.
+ℹ Alias "s31446dedfaf9" root:
+  '<temp>/real'
+ℹ Provide a relative path or an absolute path under the alias root.) 
+store opened and file named by the other address:              blocked invalid_state (Invalid committed receipt envelope.) 
+
+5. Capital letters: Windows records paths in lower case
+path inside the store, as recorded:                            col_2010.rds 
+same address, read with capitals:                              blocked invalid_state (Invalid committed receipt envelope.) 
+
+6. The R version in the digests
+same request, digest equal in R version 4.5.3 (2026-03-11) and this R: FALSE 
+  equal without the 14-byte header:                            TRUE 
+list and names grown one by one, equal without the header:     TRUE 
+saved with R 4.5.1's bytes in .st_request_id                   blocked invalid_state (Committed request binding is invalid.) 
+saved with R 4.5.1's bytes in .st_execution_validate_pin       blocked invalid_state (Committed output proof disagrees with retained storage.) 
+
+7. Does the address tell one store from another?
+success record copied in from another store:                   blocked invalid_state (Snapshot catalog binding is missing or contradictory.) 
+failure record copied in from another store:                   blocked deterministic_failure (Deterministic failure requires a change.) 
+
+8. Deleting old versions (retention) when the catalog holds another address
+version of p that c's record needs, catalog has this address:  execution_reference 
+same, catalog written through another address:                 policy 
+  versions of p on disk before and after a real prune:         2 2 
