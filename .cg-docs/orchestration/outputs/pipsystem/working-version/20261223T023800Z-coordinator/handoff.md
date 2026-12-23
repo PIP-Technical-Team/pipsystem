@@ -4,7 +4,7 @@ project: pipsystem
 task: working-version
 run: 20261223T023800Z-coordinator
 status: running
-updated: 2026-12-23T08:55:00Z
+updated: 2026-12-23T13:20:00Z
 owner: coordinator (Opus), thread 3ba72946-0cd9-40f8-aa38-8b669f715861
 repo: /Users/acastanedaa/Developer/pip-backend-v2/pipsystem
 branch: plan/m3-widen-to-all-surveys
@@ -24,7 +24,7 @@ Mac because the network drive takes about 17 saves a minute.
 
 ## Changes
 Local commits, nothing pushed:
-- pipdata `feat/m3-working-version`, HEAD `78fed41`, installed. Since `ceab214`:
+- pipdata `feat/m3-working-version`, HEAD `c1d3680`, installed. Since `ceab214`:
   auxiliary files found from any address (`b9d0fd5`), failures of a group taken
   out in one write (`b3badcf`), whole-number count of violations (`1317ad0`),
   survey year by PFW, rows without a weight, `subnatid0` (`c22324e`), CPI and
@@ -32,7 +32,8 @@ Local commits, nothing pushed:
   always get their population, old rule R055 (`120bbf4`), negative incomes of a
   fitted curve stay as zero and get the minimum, rule R037 (`06b4c3f`),
   downloads one by one in the main session, because on macOS a copy of an R
-  session cannot use the network (`78fed41`).
+  session cannot use the network (`78fed41`), a newer file version replaces the
+  rows of the older one in the shared list (`c1d3680`).
 - pipster `feat/m3-survey-estimates` `dfd8387`.
 - stamp `perf/batch-saves` `748bec3`, installed: fewer trips to the drive per save.
 - pipsystem `3ddf84b`: stages that start again by themselves, `--workers`,
@@ -62,6 +63,14 @@ Local commits, nothing pushed:
   --modules=GPWG,BIN,GROUP,HIST`): 0 invalid, 0 failed.
 - Live download of six files already held (COL ALB BGD GHA PER AUS), in memory:
   welfare equals the stored file in all six.
+
+- Whole world, `process`, first part (09:01Z to 13:03Z): 2,910 cleaned files
+  saved, 62 files refused, the same 62 as in memory. Then planning stopped:
+  seven surveys had two rows in the shared list, one per file version. Fixed in
+  `c1d3680`; the seven old rows were taken out once with
+  `/Users/acastanedaa/temp/pip-runs/working-version/repair-list.R` (stamp keeps
+  the list before it). Started again 13:08Z: cleaned files current, metadata
+  under way.
 
 ## Gaps
 - Whole world saved, `estimates` and `record` for it, a second run that finds
