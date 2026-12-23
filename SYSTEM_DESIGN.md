@@ -207,6 +207,8 @@ Approval source: [remaining M0 decisions](.cg-docs/brainstorms/2026-10-07-m0-rem
 
 **Decided.** `stamp` tracks every artifact, its parents, and its versions, and decides what reruns.
 
+**Decided.** `stamp` knows a store by an ID saved inside it, and a file by its place in that store, never by its address.
+
 **Decided. Dependencies are tracked per estimation, not per survey.** If an estimate for Colombia 2010 depends on CPI and another depends on population, a population change reruns only the second.
 
 **Decided. Rebuild and failure policy.** Artifacts are eligible to rerun when an input or rule changes. In incremental mode, successful unchanged work is skipped. An unchanged deterministic failure waits for analyst review and an input or rule change. An external service failure is eligible on the next analyst-started execution. There are no automatic runs or retry loops.

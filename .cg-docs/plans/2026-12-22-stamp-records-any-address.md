@@ -2,13 +2,13 @@
 type: plan
 title: "stamp accepts its own records from any address"
 date: 2026-12-22
-status: draft
+status: active
 ---
 
 # stamp accepts its own records from any address
 
 Revision 1 · December 22, 2026 · M3 task 11, before any stage is switched ·
-**Waiting for Andres's approval.** Lines: `stamp/R/execution_state.R` at
+**Approved by Andres, steps 1 to 6.** Lines: `stamp/R/execution_state.R` at
 `b975f9a52c7a1bea179fd7384183f3dc4f16bce6`. Evidence and the paths not chosen:
 handoff `m3-continue/20261222T221846Z-coordinator`.
 
@@ -66,6 +66,23 @@ records; the ID is also in every record, so it can be put back.
 section 6: "**Decided.** `stamp` knows a store by an ID saved inside it, and a file by
 its place in that store, never by its address." **Not included:** merge, pull
 request, release, install in the release library, switching a stage, real data.
+
+## Result so far (December 22, 2026)
+
+Steps 1 to 4 are done. stamp `fix/portable-records` is at
+`9f2e04b8e84615b11044e7d2c25e6554e5640320` on this Mac, not pushed.
+
+| Step | Result |
+|---|---|
+| 1 | PASS: branch made from `b975f9a` |
+| 2 | PASS: 35 of the 110 new checks fail on `b975f9a`, as they should |
+| 3 | PASS: full suite, 4,650 checks, 0 failed (4,540 before) |
+| 4 | PASS: same answers as `df67ba4` on a store it saved and in the December 22 scripts; R 4.5.3 and 4.6.2 give the same check code |
+| 5 | NOT RUN |
+| 6 | NOT RUN |
+
+Evidence and one open point about old records:
+`m3-continue/20261223T013443Z-coordinator`.
 
 ## Gaps
 
