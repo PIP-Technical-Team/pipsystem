@@ -2,9 +2,7 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** nothing. The goal of 2026-12-23T02:38Z, a pipeline that works
-from download to estimates, was met at 2026-12-23T18:59Z: handoff
-`working-version/20261223T023800Z-coordinator`.
+**Running now:** nobody
 
 **Last daily page:** 2026-12-23
 
@@ -15,13 +13,16 @@ The timer's sessions read this file first and update it last. Rules:
 
 ## Ready, in this order
 
-1. **Push the package branches of the working pipeline.** They are only on this
-   Mac: pipdata `feat/m3-working-version` (`593173c`), pipster
-   `feat/m3-survey-estimates` (`dfd8387`), stamp `perf/batch-saves` (`748bec3`).
-   First the independent check of `AGENTS.md`, "Working without Andres". No merge,
-   no pull request.
-2. **On hold: M3 task 11, step 6:** stamp's records between Windows and this Mac.
-   Next to do after the push.
+1. **Repair stamp, then push it:** plan `.cg-docs/plans/2026-12-23-repair-before-push.md`,
+   revision 2, steps 1 to 3 (branch `perf/batch-saves`, `748bec3`). Why: three fresh
+   reviews held the push of December 23; stamp can record an incomplete file as good.
+   Evidence and scripts: handoff `package-push/20261223T192900Z-coordinator`. The plan
+   has had its independent check. No merge, no install in the release library.
+2. **Repair pipdata, then push it:** same plan, steps 4 to 6 (branch
+   `feat/m3-working-version`, `593173c`). After item 1. The push also waits for
+   pipster on GitHub (question 9), because pipdata names its exact commit.
+3. **On hold: M3 task 11, step 6:** stamp's records between Windows and this Mac.
+   Next to do after items 1 and 2.
    - Steps 1 to 5 are done: stamp `fix/portable-records` is on GitHub at
      `63eb100d07edeb9754903b756d3f43f6e50f93fd`, not merged or installed.
      Handoff `m3-continue/20261223T025500Z-coordinator`; its Gaps say how to run step 6.
@@ -32,7 +33,7 @@ The timer's sessions read this file first and update it last. Rules:
      release, install in the release library, switching a stage, any real-data run."
    - Done means: Andres has the Windows result. Then one ClickUp comment on
      1gar0bknz55.
-3. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
+4. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
    December 18: read the latest handoffs and `experiments/m3/steps.md` first, and
    check that the task is still open and needs no real-data run.
 
@@ -72,7 +73,7 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
    once per imputation and averages (rules R136, R137, without a mark); the new
    code puts all imputations together. The Gini moves by up to 0.23%.
    Recommended: average, as public PIP does and as is usual for imputations.
-   Blocks nothing.
+   Blocks the push of pipdata, because the review counts it as an open finding.
 6. **India 1983 and 1977: which file?** 1983: the grouped file mixes rural and
    urban points without saying which is which, and gdm has a mean for each only, so
    there is no estimate. 1977: the mean agrees with public PIP, the Gini does not
@@ -80,15 +81,37 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 
 7. **Run the files with all variables (Table Maker) for the whole world?** They
    work for Bangladesh, 15 of 15 files. They are larger than the calculator's.
-   Recommended: yes, on the Windows computer. It is a real-data run on the test
+   Recommended: yes, on the Windows computer, but only after items 1 and 2, because
+   stamp can now record an incomplete file as good. It is a real-data run on the test
    release; stamp keeps what was there. Blocks M3 task 16.
-8. **One table per estimate: is that the design?** The estimates are saved as seven
-   tables, each with its own versions. `SYSTEM_DESIGN.md` leaves it Open.
-   Recommended: yes, because a change in one method then repeats only that
-   estimate. Blocks nothing.
+8. **Who decides when an estimate is calculated again?** The design says stamp
+   (Decided); the code of December 23 lets pipdata decide, with seven tables, one per
+   estimate. Root cause: two places decide, and pipdata's list of reasons was not
+   complete (it ignored a change of coverage). Blocks nothing: the repair is right
+   with both answers.
+   - A (recommended): stamp decides, as designed, with one saved result per survey and
+     estimate. About 20,000 small files, so first a timing on made-up files.
+   - B: keep the seven tables and let pipdata decide. This changes the design.
+9. **Shares of each tenth of the population (deciles): keep the published method?**
+   When people at the limit of a tenth have the same income, the share depends on the
+   order of the rows. Root cause: wbpip gives a whole observation to one tenth instead
+   of dividing its weight. Against public PIP, 1,556 of 25,300 shares differ, by 0.002
+   percentage points in the middle case and 0.13 at most (the order may not explain
+   all). Blocks the push of pipster, and so of pipdata.
+   - A (recommended): keep the published method now, push pipster, and list the change
+     as a method to decide before a release.
+   - B: divide the weight now. More exact, but it changes published numbers.
+10. **Two files of one survey in the estimates.** 385 surveys appear twice: 381 with
+    BIN and GPWG, 4 with HIST and GPWG. Root cause: the design prefers GPWG but does not
+    say where the choice is made, so nothing chooses. Blocks the push of pipdata.
+    - A (recommended): the estimates use only the file PFW asks for (`use_microdata`,
+      `use_bin`, `use_groupdata`, `use_imputed`).
+    - B: keep both, with the kind of file in the name, and choose when the release is
+      put together.
 
 ## Sessions started by the timer
 
 | Start (UTC) | Item | Result | Handoff |
 |---|---|---|---|
 | 2026-12-23T02:28Z | M3 task 11, step 5 | done: three errors found and fixed, stamp `63eb100` pushed; step 6 on hold | `m3-continue/20261223T025500Z-coordinator` |
+| 2026-12-23T19:29Z | Push of the package branches | held: three reviews found real faults; saved numbers not damaged as far as checked; repair plan ready | `package-push/20261223T192900Z-coordinator` |
