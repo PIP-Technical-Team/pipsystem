@@ -2,7 +2,8 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** nobody
+**Running now:** thread `3ba72946-0cd9-40f8-aa38-8b669f715861`, since 2026-12-23T02:38Z: a pipeline that works
+from download to estimates (Andres's goal in that thread, 2026-12-23T02:38Z)
 
 **Last daily page:** 2026-12-22
 
@@ -13,25 +14,17 @@ The timer's sessions read this file first and update it last. Rules:
 
 ## Ready, in this order
 
-1. **M3 task 11, steps 5 and 6:** stamp accepts its own records from any address.
-   - Plan: `.cg-docs/plans/2026-12-22-stamp-records-any-address.md`, revision 1.
-     Start from handoff `m3-continue/20261223T013443Z-coordinator` and verify it:
-     stamp on `fix/portable-records` at
-     `9f2e04b8e84615b11044e7d2c25e6554e5640320`, not on origin.
-   - Order: settle the handoff's open point about old records; fresh Opus review
-     at high (brief ready); fix at the root and rerun the checks; one push;
-     step 6 on this Mac; then ask Andres for the Windows part, with one script
-     and the exact lines.
-   - Rules of this task: a record from a different store or file must still be
-     refused; never weaken the check for missing or damaged files; network inputs
-     read-only; never commit `records-test.R` while it holds the server's address.
+1. **On hold: M3 task 11, step 6:** stamp's records between Windows and this Mac.
+   A working pipeline comes first; the thread under "Running now" decides when.
+   - Steps 1 to 5 are done: stamp `fix/portable-records` is on GitHub at
+     `63eb100d07edeb9754903b756d3f43f6e50f93fd`, not merged or installed.
+     Handoff `m3-continue/20261223T025500Z-coordinator`; its Gaps say how to run step 6.
    - Andres's approval (2026-12-22, thread "Portable Stamp Record Lookup"):
      "steps 1 to 6; both helpers (Astra at high writes, a fresh Opus at high
      reviews); made-up files in kilo_temp; one push of the new stamp branch
-     fix/portable-records". "Not approved: merge, pull request, release, install
-     in the release library, switching a stage, any real-data run."
-   - Done means: every check in the plan's table has a result, origin shows the
-     branch, and Andres has the Windows result. Then one ClickUp comment on
+     fix/portable-records". The push is used. "Not approved: merge, pull request,
+     release, install in the release library, switching a stage, any real-data run."
+   - Done means: Andres has the Windows result. Then one ClickUp comment on
      1gar0bknz55.
 2. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
    December 18: read the latest handoffs and `experiments/m3/steps.md` first, and
@@ -65,3 +58,4 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 
 | Start (UTC) | Item | Result | Handoff |
 |---|---|---|---|
+| 2026-12-23T02:28Z | M3 task 11, step 5 | done: three errors found and fixed, stamp `63eb100` pushed; step 6 on hold | `m3-continue/20261223T025500Z-coordinator` |

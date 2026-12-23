@@ -69,20 +69,20 @@ request, release, install in the release library, switching a stage, real data.
 
 ## Result so far (December 22, 2026)
 
-Steps 1 to 4 are done. stamp `fix/portable-records` is at
-`9f2e04b8e84615b11044e7d2c25e6554e5640320` on this Mac, not pushed.
+Steps 1 to 5 are done. stamp `fix/portable-records` is on GitHub at
+`63eb100d07edeb9754903b756d3f43f6e50f93fd`, not merged or installed.
 
 | Step | Result |
 |---|---|
 | 1 | PASS: branch made from `b975f9a` |
 | 2 | PASS: 35 of the 110 new checks fail on `b975f9a`, as they should |
-| 3 | PASS: full suite, 4,650 checks, 0 failed (4,540 before) |
+| 3 | PASS: full suite, 4,675 checks, 0 failed (4,540 before) |
 | 4 | PASS: same answers as `df67ba4` on a store it saved and in the December 22 scripts; R 4.5.3 and 4.6.2 give the same check code |
-| 5 | NOT RUN |
-| 6 | NOT RUN |
+| 5 | PASS: the review found three ways to keep old numbers; all fixed, then pushed |
+| 6 | NOT RUN: waits, because a working pipeline comes first (Andres, December 23) |
 
-Evidence and one open point about old records:
-`m3-continue/20261223T013443Z-coordinator`.
+Evidence: `m3-continue/20261223T013443Z-coordinator` (steps 1 to 4) and
+`m3-continue/20261223T025500Z-coordinator` (step 5).
 
 ## Gaps
 
