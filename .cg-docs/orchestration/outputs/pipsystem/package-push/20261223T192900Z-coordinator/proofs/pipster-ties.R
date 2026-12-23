@@ -1,0 +1,6 @@
+source("/Users/acastanedaa/Developer/pip-backend-v2/pipsystem/tools/release-run/main-library.R"); use_main_library()
+s <- function(w, p) round(pipster::pipmd_quantile_shares(w, p)$share, 4)
+cat("A ", s(c(1,1,2,10), c(3,1,3,3)), "\nB ", s(c(1,1,2,10), c(1,3,3,3)), "\nExpanded ", s(rep(c(1,2,10), c(4,3,3)), rep(1,10)), "\n")
+cat("tiny ", sum(pipster::pipmd_quantile_shares(c(1,1e12), c(1,1e-12))$share), "\n")
+cat("neg gini ", pipster::pipmd_gini(c(-2,3), c(1,1))$gini, "\n")
+print(try(pipster::pipmd_poverty(2, 1, c(1,3,5)), silent=TRUE))
