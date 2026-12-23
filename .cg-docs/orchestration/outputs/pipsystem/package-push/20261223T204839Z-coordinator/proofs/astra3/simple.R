@@ -1,0 +1,6 @@
+source("init.R")
+st_init(root,state_dir=".STAMP",alias="alt",verbose=FALSE)
+cat("start",attempt(st_batch_start(c(a,"alt"))),"\n")
+st_batch_start(a)
+cat("save",attempt(st_save(1,"x.rds",alias="alt",verbose=FALSE)),"\n")
+cat("finish",st_batch_finish(),"\n")

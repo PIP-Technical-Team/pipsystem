@@ -1,0 +1,1 @@
+source("pre.R"); x <- file.path("/private/tmp/op2/s", "st-f8b37df014b"); st_init(x, alias="A", verbose=FALSE); cat("new session:\n"); print(st_catalog_query("A")[, .(basename(path), version_id)]); print(st_load("e.rds",alias="A",verbose=FALSE)); print(st_load("f.rds",alias="A",verbose=FALSE))

@@ -93,3 +93,10 @@ batch or in an ordinary save. Nothing in stamp can tell that store from a new on
 **Steps 1 to 3 again:** tests first from the reviewers' scripts (handoff
 `package-push`, second session, `proofs/`), each failing on `f31789d`; then T1 to T7;
 full suite; time per save; the same two reviewers' questions, fresh; then push.
+
+**Taken out of this plan (session of 21:28Z): which version is the newest.** stamp
+decides it by the time of the save, on GitHub too. `0cbca28` corrected the time, which
+is the symptom, and left cases open; `e4fbf76` takes it out. Root repair, with its own
+plan: the catalog gives each version a sequence number under its lock; rows without one
+keep the time order. Rows alone do not show the order in old catalogs
+(`proofs/saved-order.R`: 49 files of the store `pip`).

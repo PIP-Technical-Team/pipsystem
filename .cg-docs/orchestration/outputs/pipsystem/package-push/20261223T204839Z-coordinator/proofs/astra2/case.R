@@ -1,0 +1,10 @@
+source("init.R")
+alt <- root
+st_init(alt, state_dir=".STAMP", alias="second", verbose=FALSE)
+old <- save1(1)
+new <- save1(2)
+st_batch_start(a)
+s <- save1(3)
+prune <- attempt(suppressMessages(st_prune_versions(policy=1L,dry_run=FALSE,alias="second")))
+cat("pruned",NROW(prune),"old exists",dir.exists(.st_version_dir("x.rds",old$version_id,a)),"\n")
+cat("finish",attempt(st_batch_finish()),"\n")

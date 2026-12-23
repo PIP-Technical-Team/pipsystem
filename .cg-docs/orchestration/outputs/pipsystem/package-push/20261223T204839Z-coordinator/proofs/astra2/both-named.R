@@ -1,0 +1,10 @@
+source("init.R")
+st_init(root,state_dir=".STAMP",alias="other",verbose=FALSE)
+aliases <- c(a,"other")
+paths <- vapply(aliases,function(z) as.character(.st_catalog_path(z)),"")
+ord <- aliases[order(paths,decreasing=TRUE)]
+st_batch_start(aliases)
+s1 <- st_save(1,"x.rds",alias=ord[1],verbose=FALSE)
+s2 <- st_save(2,"x.rds",alias=ord[2],verbose=FALSE)
+cat("finish",st_batch_finish(),"same file",fs::file_info(paths[1])$inode == fs::file_info(paths[2])$inode,"\n")
+cat("versions",vers(),"live",load1(v=NULL),"latest",load1(),"catalog points to",load1(v=st_catalog_query(a)$version_id),"\n")

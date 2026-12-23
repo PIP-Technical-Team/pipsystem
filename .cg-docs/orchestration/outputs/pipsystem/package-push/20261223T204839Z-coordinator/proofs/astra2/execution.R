@@ -1,0 +1,7 @@
+source("init.R")
+st_init(root,state_dir=".STAMP",alias="other",verbose=FALSE)
+st_batch_start(a)
+other <- list(root=root,alias="other")
+r <- portable_request(other)
+cat("outcome",attempt({portable_failure(other,r);"accepted"}),"state",st_execution_info(r$path,alias="other")$state,"\n")
+cat("finish",st_batch_finish(),"\n")

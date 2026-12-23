@@ -1,0 +1,5 @@
+source("init.R")
+x=sprintf("2026-12-23T23:59:59.%06dZ",0:999999)
+ts=.st_parse_utc_times(x)
+adjusted=format(ts+0.001,"%Y-%m-%dT%H:%M:%OS6Z",tz="UTC")
+cat("not later",sum(.st_parse_utc_times(adjusted)<=ts),"out of",length(x),"\n")

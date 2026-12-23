@@ -1,0 +1,5 @@
+source("init.R")
+st_batch_start(a)
+save1(1); old <- st_batch_take()
+save1(2); new <- st_batch_take()
+cat("finish",st_batch_finish(c(new,old)),"live",load1(v=NULL),"latest",load1(),"catalog",load1(v=st_catalog_query(a)$version_id),"versions",vers(),"\n")

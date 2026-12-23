@@ -1,0 +1,6 @@
+source("init.R")
+st_batch_start(a)
+s <- save1(1)
+notes <- st_batch_take()
+s2 <- save1(1)
+cat("taken",length(notes),"skip",s2$skipped,"same",identical(s2$version_id,s$version_id),"before",vers(),"finish",st_batch_finish(),"after",vers(),"\n")

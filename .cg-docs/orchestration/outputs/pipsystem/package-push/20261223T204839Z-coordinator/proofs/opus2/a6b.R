@@ -1,0 +1,1 @@
+source("pre.R"); x <- tail(list.files("/private/tmp/op2/s", full.names=TRUE)[order(file.mtime(list.files("/private/tmp/op2/s", full.names=TRUE)))],1); st_init(x, alias="A", verbose=FALSE); cat("new session:\n"); print(st_catalog_query("A")[, .(basename(path), version_id)]); print(st_load("e.rds",alias="A",verbose=FALSE)); print(st_load("f.rds",alias="A",verbose=FALSE))

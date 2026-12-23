@@ -1,0 +1,8 @@
+source("init.R")
+req <- portable_request(store,"x.rds")
+cat("initial",st_rebuild(portable_plan(req),function(path,parents) list(x=1,format="rds"))$status,"\n")
+st_batch_start(a)
+cat("rebuild refused",grepl("batch",attempt(st_rebuild(portable_plan(req)))),"\n")
+cat("failure refused",grepl("batch",attempt(portable_failure(store,req))),"\n")
+cat("prune refused",grepl("batch",attempt(st_prune_versions(policy=1L,dry_run=FALSE,alias=a))),"\n")
+cat("finish",st_batch_finish(),"state",st_execution_info(req$path,alias=a)$state,"\n")

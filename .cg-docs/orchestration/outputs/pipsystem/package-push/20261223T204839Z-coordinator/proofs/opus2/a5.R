@@ -1,0 +1,7 @@
+source("pre.R")
+r <- new("A"); lk <- "/private/tmp/op2/s/link"; unlink(lk); file.symlink(r, lk); st_init(lk, alias="B", verbose=FALSE)
+for (i in 1:3) st_save(i,"f.rds",alias="A",verbose=FALSE)
+st_batch_start("A"); st_save(9,"g.rds",alias="A",verbose=FALSE)
+print(tryCatch({st_prune_versions(policy=1, dry_run=FALSE, alias="A"); "ran"}, error=function(e) conditionMessage(e)))
+print(tryCatch({st_prune_versions(policy=1, dry_run=FALSE, alias="B"); "ran"}, error=function(e) conditionMessage(e)))
+for (i in 1:2) print(tryCatch(st_batch_finish(), error=function(e) conditionMessage(e)))

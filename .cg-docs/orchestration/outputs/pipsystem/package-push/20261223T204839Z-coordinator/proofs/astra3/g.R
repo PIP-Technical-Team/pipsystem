@@ -1,0 +1,6 @@
+source("init.R")
+st_batch_start(a)
+save1(1); n <- st_batch_take()
+cat("first",attempt(st_batch_finish(list(n))),"\n")
+v <- save1(1)
+cat("repeat skipped",v$skipped,"version returned",length(v$version_id),"finished",st_batch_finish(),"on disk",vers(),"\n")

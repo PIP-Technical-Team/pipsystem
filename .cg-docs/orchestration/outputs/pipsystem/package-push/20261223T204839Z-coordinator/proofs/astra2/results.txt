@@ -1,0 +1,65 @@
+=== slow
+review success 2 notes 2 listed 2 success but missing 0 
+other success 2 notes 0 listed 1 success but missing 1 
+=== both-named
+finish 2 same file TRUE 
+versions 2 live 2 latest 2 catalog points to 1 
+=== case
+pruned 1 old exists FALSE 
+finish Store "review" lost its catalog, earlier versions or original ID.
+ℹ Notes are kept. Check the store and call `st_batch_finish()` again. 
+=== execution
+outcome accepted state recorded 
+finish 0 
+=== legacy
+before 2 
+miss TRUE id 1 error 
+finish 1 
+versions 1 catalog rows 2 old st_load found FALSE direct 2 
+again skipped TRUE versions 1 
+=== base-legacy
+before 2 
+miss TRUE id 1 error 
+versions 1 catalog rows 2 old st_load found FALSE direct 2 
+again skipped TRUE versions 1 
+=== catcase
+before 1 listed TRUE 
+miss TRUE id 1 error 
+after 0 new 1 
+=== base-catcase
+before 1 listed TRUE 
+miss TRUE id 1 error 
+after 0 new 1 
+=== pd-size
+missed TRUE 
+success TRUE size NA recorded 1 
+revalidated TRUE check Pinned metadata and catalog disagree. 
+Warning message:
+In identical(as.numeric(meta$size_bytes), as.numeric(file.info(bytes)$size)) :
+  NAs introduced by coercion
+retry TRUE versions 2 
+Warning message:
+In .st_execution_validate_pin(path, pin, alias = alias) :
+  NAs introduced by coercion
+pipload SHA 4ef0d90a974cb6ff0725da69373bde421dd04ad5 
+=== base-size
+missed TRUE 
+id 1 error size NA logged NA versions 1 
+check Pinned metadata and catalog disagree. retry versions 2 
+Warning messages:
+1: In identical(as.numeric(meta$size_bytes), as.numeric(file.info(bytes)$size)) :
+  NAs introduced by coercion
+2: In .st_execution_validate_pin(path, pin, alias = alias) :
+  NAs introduced by coercion
+=== withdraw
+first finish drive offline 
+withdrawn 1 skip TRUE same TRUE before 1 finish 0 after 0 
+=== verify
+initial built 
+rebuild refused TRUE 
+failure refused TRUE 
+prune refused TRUE 
+finish 0 state success 
+=== snapshot-kill
+worker lost TRUE versions 0 live 5 direct Version 7cca8412c41a37ac not found for x.csv. 
+retry 5 interrupted version Version 7cca8412c41a37ac not found for x.csv. 
