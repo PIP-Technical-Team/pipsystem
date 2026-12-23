@@ -1,0 +1,81 @@
+
+meta
+ℹ Loading stamp
+✔ stamp options updated
+  meta_format = "json", verify_on_load = "TRUE"
+hidden TRUE success TRUE error 
+count 1 catalog json files artifact 
+read Required historical sidecar is unavailable. 
+retry skipped versions 2 
+
+modern
+ℹ Loading stamp
+✔ stamp options updated
+  meta_format = "json", verify_on_load = "TRUE"
+hidden TRUE success FALSE error Required pinned sidecar is missing. 
+count 1 versions 1 
+read Required historical sidecar is unavailable. 
+
+snapshot-kill
+ℹ Loading stamp
+✔ stamp options updated
+  meta_format = "json", verify_on_load = "TRUE"
+worker lost TRUE versions 0 live 5 direct 2 
+retry 5 interrupted version 2 
+
+lost
+ℹ Loading stamp
+✔ stamp options updated
+  meta_format = "json", verify_on_load = "TRUE"
+visible at check 2 versions on disk 1 
+visible at check 4 versions on disk 1 
+count 1 checks 4 
+old 0 new 1 saved file TRUE 
+
+window
+ℹ Loading stamp
+✔ stamp options updated
+  meta_format = "json", verify_on_load = "TRUE"
+checks 3 disk after record 0 
+count 0 old versions 0 old file 1 
+
+fork
+ℹ Loading stamp
+✔ stamp options updated
+  meta_format = "json", verify_on_load = "TRUE"
+workers built built notes 2 ID present TRUE 
+finish 2 checks 3 
+ID present FALSE states invalid invalid 
+rebuild plan invalid_state 
+
+group
+ℹ Loading stamp
+✔ stamp options updated
+  meta_format = "json", verify_on_load = "TRUE"
+initial built success 
+worker built lost TRUE other 3 
+live 2 latest 1 state invalid 
+restored 1 live 1 state invalid 
+retry blocked invalid_state 
+
+control
+ℹ Loading stamp
+✔ stamp options updated
+  meta_format = "json", verify_on_load = "TRUE"
+workers built built notes 2 ID present TRUE 
+count 2 
+ID present TRUE states success success 
+rebuild plan current 
+
+checks
+ℹ Loading stamp
+✔ stamp options updated
+  meta_format = "json", verify_on_load = "TRUE"
+batch: ............................v stamp options updated
+  retain_versions = "1"
+.........v stamp options updated
+  meta_format = "both"
+....................................................................................
+lock-unsupported: ........
+
+══ DONE ════════════════════════════════════════════════════════════════════════

@@ -7,7 +7,8 @@ status: active
 
 # Repair what the review found, then push the package branches
 
-Revision 2 · December 23, 2026. Checked by a fresh Astra helper ("agree with
+Revision 3 · December 23, 2026 (stamp part: see "Revision 3" below; the pipdata part is as in
+revision 2). Revision 2 was checked by a fresh Astra helper ("agree with
 changes"; all its changes are in this revision). Everything here is a commit on a
 task branch and can be undone. Not included: push before the review passes, merge,
 install in the release library, any real-data run, any change of a method that
@@ -55,3 +56,40 @@ is right with either answer to 8.
 **Later, before a release uses this code:** damage to a file after its save (stamp
 5); old records that name `pip_means` (pipdata 13); a damaged newest run record
 stops the next write (pipdata 14).
+
+## Revision 3: the stamp part after the second review
+
+Checked by a fresh Astra helper ("agree with changes"; all its changes are below).
+
+S1 to S4 were made (stamp `f31789d`, local commit). Two fresh reviews (Astra and Opus)
+held it again, with scripts that show each fault. Together they show two deeper roots.
+
+- **Root A.** stamp reads "I do not see the file" as "the file does not exist":
+  for the catalog, at the start and at the end of a batch and in an ordinary save
+  (`R/version_store.R:295`), and for the metadata of a version (`:949`).
+- **Root B.** An execution record is final at once; a version saved in a batch is
+  pending until the end. The two were never made for each other. A worker that stops,
+  or a store ID that is lost, makes records invalid for good. PIP does not combine
+  them: `st_rebuild()` is called only in pipdata `R/dependency_execution.R:149`, a
+  route that opens no batch, and `st_record_outcome()` nowhere.
+
+| | Change | Root | Finding |
+|---|---|---|---|
+| T1 | One reader decides whether a catalog exists. An error of the drive is an error, not an absence (`fs::file_info()` stops on any error but "not found"; `fs::file_exists()` says FALSE). An absence must also agree with the list of files in the state folder, which `st_init()` always makes; if not, stop. Hidden files count, and Windows ignores capitals. Without a state folder a question answers "no versions", as today; a write makes the folder first or fails. It costs nothing when the catalog is there, and it protects ordinary saves too | A | Astra 3; the older fault of ordinary saves |
+| T2 | The batch remembers whether each catalog was there at the start. If it was, or if an earlier try of the finish wrote it, a missing catalog is an error, also for a store without versions; if not, T1 decides. The start writes nothing. The check of known versions and ID stays, in both looks | A | Astra 3, 4; Opus 2 |
+| T3 | One decision, made once per save (option `meta_format`), says which metadata files are written, copied to the version and named in the catalog: exactly those. One that is missing stops the save. When the option changed, the old file of the other kind must really be gone, or the save stops | A | Astra 1; Opus 5 |
+| T4 | In a version folder the data file gets its final name last, by a rename inside the folder. A folder with a data file is complete | S2 | Astra 2 |
+| T5 | In a batch, `st_rebuild()`, `st_record_outcome()` and a real `st_prune_versions()` on its stores are refused before they do anything (the whole plan is checked first; dry runs and other stores work). The S4 code for IDs in a batch goes away. Saves with a request stay. Automatic pruning after a save does not run in a batch | B | Astra 4, 5; Opus 2, 4, 6 |
+| T6 | A note keeps the address of its catalog, taken when the file is saved; the end of the batch groups, reads, locks and writes by that, not by the alias | alias looked up twice | Opus 1 |
+| T7 | `st_save()` alone decides to go without a lock, when the store it saves to is in the batch. The lock helper has no exception | path used instead of store | Opus 3 |
+
+T5 replaces S4: refusing an unused combination removes code; supporting it would add a
+pending state to every record. If Andres chooses 8 A (stamp decides, one result per
+survey and estimate), records in batches must be designed then, with their own test.
+
+Not covered: a drive that hides a file from two different questions, at the start of a
+batch or in an ordinary save. Nothing in stamp can tell that store from a new one.
+
+**Steps 1 to 3 again:** tests first from the reviewers' scripts (handoff
+`package-push`, second session, `proofs/`), each failing on `f31789d`; then T1 to T7;
+full suite; time per save; the same two reviewers' questions, fresh; then push.
