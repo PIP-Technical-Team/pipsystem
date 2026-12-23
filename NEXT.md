@@ -3,9 +3,8 @@
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
 **Running now:** thread `3ba72946-0cd9-40f8-aa38-8b669f715861`, since 2026-12-23T02:38Z,
-last seen 2026-12-23T13:58Z: a pipeline that works from download to estimates.
-Stopped 2026-12-23T13:58Z because Andres restarts the Mac. The same thread goes on when Andres
-writes "continue"; how to start the run again is in the handoff, "Start again".
+last seen 2026-12-23T14:32Z: a pipeline that works from download to estimates.
+Goes on since 2026-12-23T14:32Z, after a restart of the Mac.
 Handoff `working-version/20261223T023800Z-coordinator`. Andres's words
 (2026-12-23T02:38Z, that thread): "We only need a workable version. We need to make
 sure we can download and process the data, format it, deflate it, and make
