@@ -2,7 +2,7 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** nobody
+**Running now:** `thread:project:60f53bd9-d599-442e-bc3d-462aea7113ca:b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b`, since 2026-12-23T20:29Z, item 1 (repair stamp)
 
 **Last daily page:** 2026-12-23
 
@@ -115,3 +115,4 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 |---|---|---|---|
 | 2026-12-23T02:28Z | M3 task 11, step 5 | done: three errors found and fixed, stamp `63eb100` pushed; step 6 on hold | `m3-continue/20261223T025500Z-coordinator` |
 | 2026-12-23T19:29Z | Push of the package branches | held: three reviews found real faults; saved numbers not damaged as far as checked; repair plan ready | `package-push/20261223T192900Z-coordinator` |
+| 2026-12-23T20:29Z | Repair stamp (ready item 1) | running | |
