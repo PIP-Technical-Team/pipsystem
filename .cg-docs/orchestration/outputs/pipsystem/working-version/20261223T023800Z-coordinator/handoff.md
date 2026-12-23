@@ -4,7 +4,7 @@ project: pipsystem
 task: working-version
 run: 20261223T023800Z-coordinator
 status: running
-updated: 2026-12-23T13:58:00Z
+updated: 2026-12-23T17:09:00Z
 owner: coordinator (Opus), thread 3ba72946-0cd9-40f8-aa38-8b669f715861
 repo: /Users/acastanedaa/Developer/pip-backend-v2/pipsystem
 branch: plan/m3-widen-to-all-surveys
@@ -24,7 +24,7 @@ Mac because the network drive takes about 17 saves a minute.
 
 ## Changes
 Local commits, nothing pushed:
-- pipdata `feat/m3-working-version`, HEAD `c1d3680`, installed. Since `ceab214`:
+- pipdata `feat/m3-working-version`, HEAD `101d942`, installed. Since `ceab214`:
   auxiliary files found from any address (`b9d0fd5`), failures of a group taken
   out in one write (`b3badcf`), whole-number count of violations (`1317ad0`),
   survey year by PFW, rows without a weight, `subnatid0` (`c22324e`), CPI and
@@ -33,7 +33,8 @@ Local commits, nothing pushed:
   fitted curve stay as zero and get the minimum, rule R037 (`06b4c3f`),
   downloads one by one in the main session, because on macOS a copy of an R
   session cannot use the network (`78fed41`), a newer file version replaces the
-  rows of the older one in the shared list (`c1d3680`).
+  rows of the older one in the shared list (`c1d3680`), the income and
+  consumption files of one survey keep their own names (`101d942`).
 - pipster `feat/m3-survey-estimates` `dfd8387`.
 - stamp `perf/batch-saves` `748bec3`, installed: fewer trips to the drive per save.
 - pipsystem `3ddf84b`: stages that start again by themselves, `--workers`,
@@ -72,24 +73,19 @@ Local commits, nothing pushed:
   the list before it). Started again 13:08Z: cleaned files current, metadata
   under way.
 
-## Start again
-Stopped on purpose at 2026-12-23T13:58Z for a restart of the Mac. Recorded for the poverty
-calculator: 2,910 cleaned files, 399 with metadata, 0 deflated. The shared list
-and the run record can be read. Files saved after the last record are saved again.
-1. The World Bank network is connected and `/Volumes/pip` is mounted. No
-   `run-release.R` is running (`pgrep -fl run-release.R`).
-2. `cd /Users/acastanedaa/temp/pip-runs/working-version`, then
-   `nohup zsh world-save.sh >> world-save.log 2>&1 &`. It runs `process`
-   (goes on from the last record), `estimates` and `record`.
-3. `zsh watch.sh` in the background ends when the run ends, fails or stands still.
-   `state.R` (run from pipsystem) prints how far the lists are.
-4. After it: `compare-published.R` on the saved numbers, a second `process` that
-   finds everything current, `process BGD` with the ALL files, `run-release.R all`
-   for one small country, the results page, and one ClickUp comment.
+- Whole world saved, end to end, on `c1d3680` (after a restart of the Mac at
+  14:20Z): `process` 2,910 files cleaned, with metadata and deflated, 62 refused;
+  `estimates` 2,910 files, 7 tables, 20,370 results, 0 failed; `record`
+  `4071f331036957e4`, no processed file without an estimate.
+- Second run of `process`, `estimates` and `record`, nothing changed in between:
+  8,715 results current, 0 files saved, record unchanged. 18 minutes.
+- Saved estimates against the same numbers calculated in memory: 26 means differed.
+  Income and consumption were swapped in the names of 13 surveys (Nicaragua and
+  the Philippines). Old defect of `pd_split_alt_welfare()`, fixed in `101d942`;
+  the world is run again with it.
 
 ## Gaps
-- Whole world saved, `estimates` and `record` for it, a second run that finds
-  everything current, the ALL files: NOT RUN.
+- The ALL files of the world (Table Maker): NOT RUN.
 - 6 surveys with imputed welfare: the old pipeline averages the results of each
   imputation (R136, R137), the new code pools them. Gini differs by up to 0.23%.
 - India 1977: the mean agrees, the Gini does not (0.322 against 0.297). Both
