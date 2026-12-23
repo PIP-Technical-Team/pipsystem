@@ -2,16 +2,9 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** thread `3ba72946-0cd9-40f8-aa38-8b669f715861`, since 2026-12-23T02:38Z,
-last seen 2026-12-23T16:15Z: a pipeline that works from download to estimates.
-Goes on since 2026-12-23T14:32Z, after a restart of the Mac.
-Handoff `working-version/20261223T023800Z-coordinator`. Andres's words
-(2026-12-23T02:38Z, that thread): "We only need a workable version. We need to make
-sure we can download and process the data, format it, deflate it, and make
-estimations. [...] Do whatever you need to do. Build it and make sure it works.
-Modify any package you need to, from Stamp, pipfun, `pipdata`, pipaux, or any
-other package in order to meet your goal. when is done, you'll let me know. [...]
-I need you to work autonomously while I am away."
+**Running now:** nothing. The goal of 2026-12-23T02:38Z, a pipeline that works
+from download to estimates, was met at 2026-12-23T18:59Z: handoff
+`working-version/20261223T023800Z-coordinator`.
 
 **Last daily page:** 2026-12-23
 
@@ -22,8 +15,13 @@ The timer's sessions read this file first and update it last. Rules:
 
 ## Ready, in this order
 
-1. **On hold: M3 task 11, step 6:** stamp's records between Windows and this Mac.
-   A working pipeline comes first; the thread under "Running now" decides when.
+1. **Push the package branches of the working pipeline.** They are only on this
+   Mac: pipdata `feat/m3-working-version` (`593173c`), pipster
+   `feat/m3-survey-estimates` (`dfd8387`), stamp `perf/batch-saves` (`748bec3`).
+   First the independent check of `AGENTS.md`, "Working without Andres". No merge,
+   no pull request.
+2. **On hold: M3 task 11, step 6:** stamp's records between Windows and this Mac.
+   Next to do after the push.
    - Steps 1 to 5 are done: stamp `fix/portable-records` is on GitHub at
      `63eb100d07edeb9754903b756d3f43f6e50f93fd`, not merged or installed.
      Handoff `m3-continue/20261223T025500Z-coordinator`; its Gaps say how to run step 6.
@@ -34,7 +32,7 @@ The timer's sessions read this file first and update it last. Rules:
      release, install in the release library, switching a stage, any real-data run."
    - Done means: Andres has the Windows result. Then one ClickUp comment on
      1gar0bknz55.
-2. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
+3. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
    December 18: read the latest handoffs and `experiments/m3/steps.md` first, and
    check that the task is still open and needs no real-data run.
 
@@ -79,6 +77,15 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
    urban points without saying which is which, and gdm has a mean for each only, so
    there is no estimate. 1977: the mean agrees with public PIP, the Gini does not
    (0.322 against 0.297), and no use of this file gives 0.297. Blocks these two.
+
+7. **Run the files with all variables (Table Maker) for the whole world?** They
+   work for Bangladesh, 15 of 15 files. They are larger than the calculator's.
+   Recommended: yes, on the Windows computer. It is a real-data run on the test
+   release; stamp keeps what was there. Blocks M3 task 16.
+8. **One table per estimate: is that the design?** The estimates are saved as seven
+   tables, each with its own versions. `SYSTEM_DESIGN.md` leaves it Open.
+   Recommended: yes, because a change in one method then repeats only that
+   estimate. Blocks nothing.
 
 ## Sessions started by the timer
 

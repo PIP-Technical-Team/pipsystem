@@ -3,28 +3,29 @@ schema: pip-handoff-v2
 project: pipsystem
 task: working-version
 run: 20261223T023800Z-coordinator
-status: running
-updated: 2026-12-23T17:09:00Z
+status: complete
+updated: 2026-12-23T18:59:00Z
 owner: coordinator (Opus), thread 3ba72946-0cd9-40f8-aa38-8b669f715861
 repo: /Users/acastanedaa/Developer/pip-backend-v2/pipsystem
 branch: plan/m3-widen-to-all-surveys
-head: 3ddf84b
+head: beeb5bc
 plan: NONE (Andres's goal of 2026-12-23T02:38Z, quoted in NEXT.md)
-next: start the saving run again (see Start again), then compare the saved numbers with public PIP
+next: Andres's answers in NEXT.md; push of the package branches; the ALL files of the world
 ---
 
 # A pipeline that works from download to estimates
 
 ## Summary
-The pipeline works from the downloaded files to estimates. All 2,957 newest
-files were read, cleaned, deflated and estimated in memory: 2,889 gave estimates
-and the mean agrees with public PIP in 2,531 of 2,561 cases. Four countries were
-also saved end to end. Saving the whole world is under way: it is slow on this
-Mac because the network drive takes about 17 saves a minute.
+The pipeline works from download to estimates, and the whole world has gone
+through it on the test release `20261207_TEST`: 2,910 survey files cleaned, with
+metadata, deflated and with their 7 estimates, and a release record. The saved
+numbers equal the ones calculated in memory, and 2,537 of 2,567 survey means equal
+public PIP within 0.01%. A second run repeats nothing. `run-release.R all BGD` runs
+the whole chain with one command.
 
 ## Changes
 Local commits, nothing pushed:
-- pipdata `feat/m3-working-version`, HEAD `101d942`, installed. Since `ceab214`:
+- pipdata `feat/m3-working-version`, HEAD `593173c`, installed. Since `ceab214`:
   auxiliary files found from any address (`b9d0fd5`), failures of a group taken
   out in one write (`b3badcf`), whole-number count of violations (`1317ad0`),
   survey year by PFW, rows without a weight, `subnatid0` (`c22324e`), CPI and
@@ -34,7 +35,8 @@ Local commits, nothing pushed:
   downloads one by one in the main session, because on macOS a copy of an R
   session cannot use the network (`78fed41`), a newer file version replaces the
   rows of the older one in the shared list (`c1d3680`), the income and
-  consumption files of one survey keep their own names (`101d942`).
+  consumption files of one survey keep their own names (`101d942`), a survey's own price
+  columns are not taken for the release's (`593173c`).
 - pipster `feat/m3-survey-estimates` `dfd8387`.
 - stamp `perf/batch-saves` `748bec3`, installed: fewer trips to the drive per save.
 - pipsystem `3ddf84b`: stages that start again by themselves, `--workers`,
@@ -50,7 +52,7 @@ Local commits, nothing pushed:
 - `compare-published.R` against `20260922_2021_01_02_PROD`, 0.01%: mean 2,531 of
   2,561, Gini 2,552 of 2,565, headcount 7,598 of 7,683. Before the CPI fix the
   mean agreed in 1,952.
-- pipdata suite at `06b4c3f`: 800 blocks, 3,581 checks, 0 failed, 44 errors, all
+- pipdata suite at `593173c`: 803 blocks, 3,603 checks, 0 failed, 44 errors, all
   old (39 need a run-folder setting, 5 a Windows folder). stamp suite at
   `748bec3`: 449 blocks, 4,713 checks, 0 failed.
 - DOM GNB KEN MRT SLV SWZ in memory at `06b4c3f`: the six refused surveys give
@@ -84,6 +86,17 @@ Local commits, nothing pushed:
   the Philippines). Old defect of `pd_split_alt_welfare()`, fixed in `101d942`;
   the world is run again with it.
 
+- The corrected world on `101d942`: 26 files had new content, 8,652 saves were
+  skipped as identical, 182 estimates calculated and 20,188 current. All 69,417
+  numbers compared equal the ones calculated in memory; with public PIP: mean
+  2,537 of 2,567, Gini 2,560 of 2,571, headcount 7,613 of 7,701.
+- `run-release.R all BGD --bootstrap`, all modules: aux, download, validate,
+  process, estimates and record in 4 minutes. BGD 2022 ALL failed at deflation (its
+  own `ppp_2011`); fixed in `593173c`, then 15 of 15 succeeded.
+
+- Last run of the world on `593173c`: no file with new content, 20,370 estimates
+  current, record `3424722d3de81116`, all 69,417 numbers as before.
+
 ## Gaps
 - The ALL files of the world (Table Maker): NOT RUN.
 - 6 surveys with imputed welfare: the old pipeline averages the results of each
@@ -98,4 +111,5 @@ Local commits, nothing pushed:
   ALL files included. Andres has to ask for the subscriptions.
 - Storage of the estimates (one table per estimate) is this coordinator's
   choice on an Open item of `SYSTEM_DESIGN.md`.
-- ClickUp sync: none in this session; pending, one comment at the milestone.
+- ClickUp sync: 2026-12-23T18:59Z, read 1gar0bknz25 (M3), one comment there. 2 calls. Pending: a
+  comment on 1gar0bknz55 when task 11 ends.
