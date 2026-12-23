@@ -23,3 +23,15 @@ use_main_library <- function() {
 
   invisible(.libPaths())
 }
+
+# Where a script's own output goes (stage times, conditions, comparisons). A
+# path that starts with "m3-" (a task folder, such as m3-working-version/)
+# goes to kilo_temp, the shared folder for temporary files. Needs
+# connect_pip_share() from experiments/one-survey/local-root.R.
+kilo_temp_path <- function(path) {
+  if (!startsWith(path, "m3-")) {
+    return(path)
+  }
+  root <- connect_pip_share("wbgmsddg001.wb.ad.worldbank.org/povcalnet")
+  file.path(root, "01.personal/wb384996/temp/kilo_temp", path)
+}

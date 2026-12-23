@@ -20,6 +20,8 @@ Sys.setenv(PIP_ROOT_DIR = dirname(read_pip_main(".")))
 
 # The versions main asks for are written in pipdata's own DESCRIPTION.
 pipdata_checkout <- path.expand("~/Developer/pip-backend-v2/pipdata")
+pipster_checkout <- path.expand("~/Developer/pip-backend-v2/pipster")
+stamp_checkout   <- path.expand("~/Developer/pub-Rpackages/stamp")
 system2("git", c("-C", shQuote(pipdata_checkout), "fetch", "--quiet", "origin"))
 description <- system2(
   "git",
@@ -39,10 +41,13 @@ install_order <- c("stamp", "pipfun", "pipload", "wbpip", "dlw", "pipaux")
 stopifnot(all(install_order %in% names(references)))
 references <- c(
   references[install_order],
-  # pipster computes the survey mean that pipdata saves (stage `means`).
-  # pipdata main does not ask for it yet, and its mean function is on branch
-  # feat/m2-offline-test-release, not on PROD: pinned by commit.
-  pipster = "PIP-Technical-Team/pipster@1a3555647f7389f0e7e19ac24abba959181970e0",
+  # pipster calculates the survey estimates that pipdata saves (stage
+  # `estimates`): mean, median, Gini, mean log deviation, polarization,
+  # decile shares and poverty. pipdata main does not ask for it yet. Branch
+  # feat/m3-survey-estimates (local commit).
+  pipster = paste0(
+    "local:", pipster_checkout, "@dfd83876025bff0bc140f147e59361e301e4ce0f"
+  ),
   pipdata = "PIP-Technical-Team/pipdata@PROD"
 )
 
@@ -59,8 +64,13 @@ overrides <- c(
   # have their own branch. (1) Pull request 25: a save that stopped half way
   # is saved again, so its version is recorded, and a failed save keeps its
   # reason. (2) The move of the snapshot folder is tried for about 47
-  # seconds, not 2 (decision D8).
-  stamp = "randrescastaneda/stamp@df67ba4b5a8ce37990a14acd008fbdbad62e1c97",
+  # seconds, not 2 (decision D8). M3 December 23, branch perf/batch-saves
+  # (local commit): stamp accepts its own records from any address, a save
+  # makes fewer trips to the network drive, and several processes can save at
+  # the same time (st_batch_start()).
+  stamp = paste0(
+    "local:", stamp_checkout, "@769b934b9c884c2e36c68f2809c0299b30c9efe5"
+  ),
   # pipaux branch run/release-20261207-test: main plus three fixes that each
   # have their own branch: the duplicate-key check works when pipaux is run
   # from a script; PFW keeps its own region codes; GDM finds its inventory
@@ -101,8 +111,15 @@ overrides <- c(
   # validated source and the saved clean file (97507a8). M3 December 22,
   # branch fix/m3-partial-run-code-record: each file is judged by its own
   # code record, so a run for some countries no longer hides that the files
-  # of the others were built with older code.
-  pipdata = "PIP-Technical-Team/pipdata@0be39cf216b97c78e4883725d343744f8e749298",
+  # of the others were built with older code. M3 December 23, branch
+  # feat/m3-working-version (local commit): one survey's failure never stops
+  # the run, GDP and private consumption are optional, the full check runs
+  # once per checkpoint instead of at each save, grouped files by area get
+  # the weight of their population, one stage saves every survey estimate,
+  # and the steps work on several surveys at the same time.
+  pipdata = paste0(
+    "local:", pipdata_checkout, "@38643b6c33539b6b40b79932bcc030de86c794f2"
+  ),
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,
   # which names the exact file, finds nothing.

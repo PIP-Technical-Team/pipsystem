@@ -2,8 +2,15 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** thread `3ba72946-0cd9-40f8-aa38-8b669f715861`, since 2026-12-23T02:38Z: a pipeline that works
-from download to estimates (Andres's goal in that thread, 2026-12-23T02:38Z)
+**Running now:** thread `3ba72946-0cd9-40f8-aa38-8b669f715861`, since 2026-12-23T02:38Z,
+last seen 2026-12-23T04:25Z: a pipeline that works from download to estimates.
+Handoff `working-version/20261223T023800Z-coordinator`. Andres's words
+(2026-12-23T02:38Z, that thread): "We only need a workable version. We need to make
+sure we can download and process the data, format it, deflate it, and make
+estimations. [...] Do whatever you need to do. Build it and make sure it works.
+Modify any package you need to, from Stamp, pipfun, `pipdata`, pipaux, or any
+other package in order to meet your goal. when is done, you'll let me know. [...]
+I need you to work autonomously while I am away."
 
 **Last daily page:** 2026-12-22
 

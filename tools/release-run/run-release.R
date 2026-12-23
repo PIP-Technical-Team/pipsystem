@@ -1,11 +1,15 @@
-# Run a PIP release on real data, one stage at a time.
+# Run a PIP release on real data, one stage at a time or all of them.
 #
 # From the pipsystem root:
 #   Rscript --no-init-file tools/release-run/run-release.R <stage> [country ...]
 #
+# The whole chain, from the auxiliary data to the release record, in one
+# command. It stops at the first stage that fails:
+#   Rscript --no-init-file tools/release-run/run-release.R all [country ...]
+#
 # Without country codes a stage works on every country. With codes (for
 # example COL, or COL PRY) the stages `download`, `validate`, `process`,
-# `means` and `record` work only on those countries.
+# `estimates` and `record` work only on those countries.
 #
 # Add --bootstrap to `process` the first time a release is processed. pipdata
 # keeps a record of what it built from which inputs. A new release has no
@@ -28,6 +32,11 @@
 # are not run. Other stages ignore it. Each cleaned file is saved in the
 # store of its purpose: ALL in pip_tm, the other modules in pip_pc.
 #
+# Add --modules=<names> to `validate`, `process` or `all` to work on some
+# modules only. The poverty calculator uses GPWG, BIN, GROUP and HIST; the
+# large ALL files are for Table Maker and are slow on a remote connection:
+#   process --modules=GPWG,BIN,GROUP,HIST
+#
 # Add --countries-file=<file> to take the country codes from a file, one per
 # line (for example tools/release-run/m3-test-countries.txt), instead of the
 # command line.
@@ -47,8 +56,10 @@
 #   download  download what is missing     pipdata::pipdata_dlw_process()
 #   validate  check the downloaded files   pipdata::pipdata_dlw_process()
 #   process   clean, deflate and save      pipdata::pd_run_pipeline()
-#   means     save each survey's mean      pipdata::pd_survey_means()
+#   estimates mean, median, inequality and
+#             poverty of each survey       pipdata::pd_survey_estimates()
 #   record    record the exact files used  pipdata::pd_release_record()
+#   all       aux, download, validate, process, estimates and record
 #
 # Every stage starts a fresh R session, finds the pipeline drive by its
 # address, and points R at the release. If the drive is lost, the stage waits
@@ -61,9 +72,10 @@ retry_wait_seconds <- 300
 drive_lost_status  <- 75L
 
 stages    <- c(
-  "check", "release", "aux", "download", "validate", "process", "means",
+  "check", "release", "aux", "download", "validate", "process", "estimates",
   "record"
 )
+chain     <- c("aux", "download", "validate", "process", "estimates", "record")
 arguments <- commandArgs(trailingOnly = TRUE)
 stage     <- arguments[1L]
 is_worker <- "--worker" %in% arguments
@@ -78,6 +90,12 @@ if (force && length(survey) == 0L) {
   stop("--force needs at least one --survey=<file>.", call. = FALSE)
 }
 
+# Modules, separated by commas. NULL means all of them.
+modules_flag <- grep("^--modules=", arguments, value = TRUE)
+modules <- if (length(modules_flag) > 0L) {
+  strsplit(sub("^--modules=", "", modules_flag), ",", fixed = TRUE)[[1L]]
+}
+
 # Countries file and stage times file, by path. Empty means no choice.
 countries_file_flag <- grep("^--countries-file=", arguments, value = TRUE)
 times_flag          <- grep("^--times=", arguments, value = TRUE)
@@ -89,7 +107,7 @@ countries <- setdiff(
   arguments[-1L],
   c(
     "--worker", "--bootstrap", "--clean-only", "--force", survey_flag,
-    countries_file_flag, times_flag
+    modules_flag, countries_file_flag, times_flag
   )
 )
 if (length(countries_file_flag) > 0L) {
@@ -106,8 +124,11 @@ if (length(countries) == 0L) {
   countries <- NULL
 }
 
-if (is.na(stage) || !stage %in% stages) {
-  stop("Give one stage: ", paste(stages, collapse = ", "), call. = FALSE)
+if (is.na(stage) || !stage %in% c(stages, "all")) {
+  stop(
+    "Give one stage: ", paste(c(stages, "all"), collapse = ", "),
+    call. = FALSE
+  )
 }
 
 source("tools/release-run/main-library.R")
@@ -116,7 +137,7 @@ source("experiments/one-survey/local-root.R")
 
 # ---- Supervisor: start the stage, and start it again if the drive is lost --
 
-if (!is_worker) {
+run_one_stage <- function(stage) {
   script <- "tools/release-run/run-release.R"
   # caffeinate keeps the Mac awake while the stage runs.
   command <- c(
@@ -125,6 +146,7 @@ if (!is_worker) {
     if (clean_only) "--clean-only",
     if (force) "--force",
     survey_flag,
+    modules_flag,
     times_flag,
     "--worker"
   )
@@ -133,7 +155,7 @@ if (!is_worker) {
     status <- system2("/usr/bin/caffeinate", command)
 
     if (status != drive_lost_status) {
-      quit(save = "no", status = status)
+      return(status)
     }
 
     message(
@@ -144,6 +166,17 @@ if (!is_worker) {
     )
     Sys.sleep(retry_wait_seconds)
   }
+}
+
+if (!is_worker) {
+  for (one in if (identical(stage, "all")) chain else stage) {
+    message(format(Sys.time(), "%H:%M"), " Stage '", one, "' starts.")
+    status <- run_one_stage(one)
+    if (status != 0L) {
+      quit(save = "no", status = status)
+    }
+  }
+  quit(save = "no", status = 0L)
 }
 
 
@@ -174,9 +207,24 @@ github_token <- Sys.getenv("GITHUB_PAT")
 if (!nzchar(github_token)) {
   github_token <- system2("gh", c("auth", "token"), stdout = TRUE)
 }
+# The Mac's keychain does not always answer. Only `release`, `aux` and
+# `record` read GitHub, so the other stages go on without the sign-in.
+if (length(github_token) != 1L) {
+  message("No GitHub sign-in in this session.")
+  github_token <- ""
+}
 Sys.setenv(GITHUB_PAT = github_token, GH_PASS = github_token)
 
 use_main_library()
+
+# Most of the time is spent waiting for the network drive, so the stages work
+# on several surveys at once. pipdata records what was done every 100 surveys:
+# each record rewrites the shared list, which takes about a minute.
+surveys_per_record <- 100L
+options(
+  pipdata.workers = 12L,
+  pipdata.manifest_checkpoint_n = surveys_per_record
+)
 
 release_is_registered <- function() {
   registered <- pipfun::get_pip_releases()
@@ -304,7 +352,8 @@ run_stage <- list(
       validate_dlw_data = TRUE,
       release           = release,
       identity          = identity,
-      countries         = countries
+      countries         = countries,
+      modules           = modules
     )
   },
 
@@ -341,7 +390,9 @@ run_stage <- list(
       bootstrap  = bootstrap,
       countries  = countries,
       clean_only = clean_only,
-      force_surveys = if (force) survey
+      modules    = modules,
+      force_surveys = if (force) survey,
+      checkpoint_size = surveys_per_record
     )
 
     # After: the same comparison with the surveys that came out of the last
@@ -357,23 +408,30 @@ run_stage <- list(
     result
   },
 
-  # Step 6. The mean of each price-adjusted file, saved in the store
-  # pip_means. stamp decides what is current: a file whose mean is saved and
-  # whose price-adjusted file has no newer version is not computed again.
-  means = function() {
+  # Step 6. The estimates of each price-adjusted poverty-calculator file, one
+  # saved table per estimate (estimate_mean, estimate_gini, ...) in the
+  # release's inventory store. A file whose estimates were calculated from
+  # its newest version, with the same method, is not calculated again.
+  estimates = function() {
     set_working_release()
 
-    result <- pipdata::pd_survey_means(countries = countries, verbose = TRUE)
+    result <- pipdata::pd_survey_estimates(countries = countries, verbose = TRUE)
     options(width = 200L)
-    print(result, nrows = 1000L)
+    print(result$tables)
+    print(result$files[, .(files = .N), by = .(estimate, status)], nrows = 100L)
+    failed <- result$files[result$files$status == "failed", ]
+    if (nrow(failed) > 0L) {
+      message("Estimates that failed:")
+      print(failed, nrows = 1000L)
+    }
 
     invisible(result)
   },
 
   # Step 7. The release record: one table, in the release's inventory store,
   # that names the exact version of every file the release uses (cleaned
-  # data, metadata, price-adjusted file and mean of each processed survey in
-  # PFW, plus CPI, PPP, population and PFW). Stops and saves nothing when a
+  # data, metadata and price-adjusted file of each processed survey in PFW,
+  # the tables of estimates, plus CPI, PPP, population and PFW). Stops and saves nothing when a
   # file has no version, or when the saved PFW is not the file on the
   # release branch on GitHub (then run `aux` again first). Read a file of the release through it with
   # pipdata::pd_release_read().
@@ -389,21 +447,12 @@ run_stage <- list(
     # Reported, not recorded: the surveys PFW lists without a processed file.
     message("PFW surveys without a processed file:")
     print(saved$pfw_without_files, nrows = 1000L)
+    message("Processed files that lack an estimate:")
+    print(saved$files_without_estimates, nrows = 1000L)
 
     invisible(saved)
   }
 )
-
-# Where the stage times and the process conditions go, when asked for. A
-# path that starts with "m3-" (a task folder, such as m3-step1/ or
-# m3-save-by-purpose/) goes to kilo_temp.
-kilo_temp_path <- function(path) {
-  if (!startsWith(path, "m3-")) {
-    return(path)
-  }
-  root <- connect_pip_share("wbgmsddg001.wb.ad.worldbank.org/povcalnet")
-  file.path(root, "01.personal/wb384996/temp/kilo_temp", path)
-}
 
 # One row per stage run: its start and end time and how it ended.
 write_stage_time <- function(started, ended, status) {
@@ -425,6 +474,12 @@ write_stage_time <- function(started, ended, status) {
     append = file.exists(path), col.names = !file.exists(path)
   )
   invisible(NULL)
+}
+
+# To see where the time goes: PIP_PROFILE=<file> keeps R's profile of the main
+# session (read it with summaryRprof()).
+if (nzchar(Sys.getenv("PIP_PROFILE"))) {
+  Rprof(Sys.getenv("PIP_PROFILE"), interval = 0.05, event = "elapsed")
 }
 
 stage_started <- Sys.time()
