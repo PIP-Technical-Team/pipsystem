@@ -1,0 +1,23 @@
+source("/Users/acastanedaa/Developer/pip-backend-v2/pipsystem/tools/release-run/main-library.R")
+use_main_library()
+suppressMessages(pkgload::load_all("/Users/acastanedaa/temp/stamp-review/astra7"))
+st_opts_reset()
+root <- tempfile()
+for(a in c("a","b")) st_init(file.path(root,a),alias=a,verbose=FALSE)
+s <- function(i,alias="a") st_save(i,"x.rds",alias=alias,verbose=FALSE)
+q <- function() st_load_version("x.rds",st_catalog_query("a")$version_id,alias="a",verbose=FALSE)
+invisible(s(1))
+st_batch_start(c("a","b"))
+invisible(s(2)); invisible(s(3,"b"))
+write <- .st_catalog_write
+testthat::with_mocked_bindings({
+  cat(tryCatch(st_batch_finish(),error=conditionMessage),"\n")
+},.st_catalog_write=function(cat,path) {
+  if(path==.st_catalog_path("b")) stop("offline")
+  write(cat,path=path)
+},.package="stamp")
+cat("disk a",nrow(.st_catalog_read_disk(.st_catalog_path("a"))$versions),"\n")
+withdrawn <- st_batch_take()
+cat("notes withdrawn",length(withdrawn),"live",st_load("x.rds",alias="a",verbose=FALSE),"latest",st_load("x.rds",version=0,alias="a",verbose=FALSE),"query",q(),"\n")
+invisible(st_save(st_load("x.rds",version=0,alias="a",verbose=FALSE),"copy.rds",alias="a",verbose=FALSE))
+cat("finish",st_batch_finish(),"latest",st_load("x.rds",version=0,alias="a",verbose=FALSE),"copy",st_load("copy.rds",alias="a",verbose=FALSE),"\n")
