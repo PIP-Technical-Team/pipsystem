@@ -2,7 +2,7 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** thread `b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b` (the timer's thread), since 2026-12-23T22:29Z
+**Running now:** nobody
 
 **Last daily page:** 2026-12-23
 
@@ -13,19 +13,18 @@ The timer's sessions read this file first and update it last. Rules:
 
 ## Ready, in this order
 
-1. **Repair pipdata:** plan `.cg-docs/plans/2026-12-23-repair-before-push.md`, steps 4
-   and 5 (branch `feat/m3-working-version`, `593173c`). The new stamp commit for
-   `DESCRIPTION` is `71a137bc36d8a23080d334462b36ca66a916a7e7`, on GitHub since December 23
-   (branch `perf/batch-saves`; not merged, not installed). Its push (step 6) waits for
-   questions 5, 9 and 10, and for pipster on GitHub.
-   Run the tests with a temporary library that holds this stamp, not the release library.
+1. **The runner must report failed estimates.** `tools/release-run/run-release.R:724`
+   gives the status "some failed" only for `process`. When estimates fail, the stage ends
+   as a success: no second try, and `all` goes on to `record`. Root cause: the rule names
+   one stage instead of asking the result. Small change and a test, made-up data only.
+   Evidence: handoff `package-push/20261223T223000Z-coordinator`, Gaps.
 2. **Plan: the order of versions in stamp.** Only the plan and its independent check.
    Root cause: stamp chooses the newest version of a file by the clock, on GitHub too.
    Idea: a sequence number in the catalog, given under its lock, and time order for older
    rows. It changes a file format that the Windows computer also reads. Evidence: handoff
    `package-push/20261223T204839Z-coordinator`, Gaps.
 3. **On hold: M3 task 11, step 6:** stamp's records between Windows and this Mac.
-   Next to do after item 1.
+   Its wait for the pipdata repair is over: do it after item 2.
    - Steps 1 to 5 are done: stamp `fix/portable-records` is on GitHub at
      `63eb100d07edeb9754903b756d3f43f6e50f93fd`, not merged or installed.
      Handoff `m3-continue/20261223T025500Z-coordinator`; its Gaps say how to run step 6.
@@ -83,11 +82,13 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
    (0.322 against 0.297), and no use of this file gives 0.297. Blocks these two.
 
 7. **Run the files with all variables (Table Maker) for the whole world?** They
-   work for Bangladesh, 15 of 15 files. They are larger than the calculator's.
-   Recommended: yes, on the Windows computer, but only after ready item 1 and an
-   install of both repaired packages in the release library, because the installed stamp
-   can record an incomplete file as good (its repair is on GitHub since December 23). It
-   is a real-data run on the test release; stamp keeps what was there. Blocks M3 task 16.
+   work for Bangladesh, 15 of 15 files. They are larger than the calculator's. Both
+   packages are repaired (stamp `71a137b`, pipdata `db06e93`), but the release library
+   still holds the old ones, which can record an incomplete file as good. Recommended:
+   yes, on the Windows computer, after an install of both in the release library; a
+   "yes" covers that install and this one run on the test release. The code changed, so the
+   next full `process` calculates every survey again once; the numbers should stay the
+   same. stamp keeps what was there. Blocks M3 task 16.
 8. **Who decides when an estimate is calculated again?** The design says stamp
    (Decided); the code of December 23 lets pipdata decide, with seven tables, one per
    estimate. Root cause: two places decide, and pipdata's list of reasons was not
@@ -121,4 +122,4 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 | 2026-12-23T19:29Z | Push of the package branches | held: three reviews found real faults; saved numbers not damaged as far as checked; repair plan ready | `package-push/20261223T192900Z-coordinator` |
 | 2026-12-23T20:29Z | Repair stamp | repairs made; the last check was still running when the next session began | `package-push/20261223T204839Z-coordinator` |
 | 2026-12-23T21:28Z | Repair stamp, going on | done: reviews 5 to 9 found more, all repaired; review 10 clean; stamp `71a137b` pushed to `perf/batch-saves` | `package-push/20261223T204839Z-coordinator` |
-| 2026-12-23T22:29Z | Repair pipdata, steps 4 and 5 | running | |
+| 2026-12-23T22:29Z | Repair pipdata, steps 4 and 5 | done: `db06e93` on `feat/m3-working-version`, fresh review clean; push waits for questions 5, 9 and 10, and pipster | `package-push/20261223T223000Z-coordinator` |

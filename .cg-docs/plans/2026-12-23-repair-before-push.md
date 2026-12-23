@@ -49,6 +49,9 @@ PFW rows hold the same values. P6: the six surveys stay within the approved 0.1%
 | 5 | P1 to P6; new stamp commit in `DESCRIPTION` | Astra, high | New tests pass; the only errors are the same 44 tests as before, by name |
 | 6 | Fresh review; push, once pipster is on GitHub | Reviewer; coordinator | No open finding |
 
+**State, December 23:** steps 1 to 5 done; the fresh review of step 6 is clean (pipdata
+`db06e93`, handoff `package-push/20261223T223000Z-coordinator`). The push is open.
+
 **Waits for Andres** (`NEXT.md`): the decile method (9), imputations (5), two files
 per survey in the estimates (10), who decides when an estimate is repeated (8). P3
 is right with either answer to 8.
