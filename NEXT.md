@@ -3,7 +3,7 @@
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
 **Running now:** thread `3ba72946-0cd9-40f8-aa38-8b669f715861`, since 2026-12-23T02:38Z,
-last seen 2026-12-23T08:55Z: a pipeline that works from download to estimates.
+last seen 2026-12-23T09:20Z: a pipeline that works from download to estimates.
 Handoff `working-version/20261223T023800Z-coordinator`. Andres's words
 (2026-12-23T02:38Z, that thread): "We only need a workable version. We need to make
 sure we can download and process the data, format it, deflate it, and make
@@ -60,6 +60,24 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
    one session reads the full difference, commits it in logical parts on the
    current branch, and pushes nothing. Blocks nothing, but a loss could not be
    repaired.
+
+4. **16 surveys of PFW cannot be downloaded.** Root cause: Datalibweb says "Not
+   subscribed" (code 674) for this account, on December 7 and again on December 23.
+   Only Andres can ask for the subscriptions: BRA 2024, CAN 2022, CHE 2024, COM
+   2020 and 2024, CRI 2025, ECU 2025, IND 1987, ISR 2022, MDA 2024, MEX 2024, MLT
+   2024, UGA 2023, USA 2024, UZB 2025, ZAF 2022. Then
+   `run-release.R download` for those countries, `validate`, `process`,
+   `estimates`. Blocks only those surveys.
+5. **Imputed welfare: average or pool?** Six surveys (NGA 2010, 2012 and 2015, SSD
+   2016, ZMB 2022, ZWE 2019). Root cause: the old pipeline calculates each number
+   once per imputation and averages (rules R136, R137, without a mark); the new
+   code puts all imputations together. The Gini moves by up to 0.23%.
+   Recommended: average, as public PIP does and as is usual for imputations.
+   Blocks nothing.
+6. **India 1983 and 1977: which file?** 1983: the grouped file mixes rural and
+   urban points without saying which is which, and gdm has a mean for each only, so
+   there is no estimate. 1977: the mean agrees with public PIP, the Gini does not
+   (0.322 against 0.297), and no use of this file gives 0.297. Blocks these two.
 
 ## Sessions started by the timer
 
