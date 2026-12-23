@@ -70,6 +70,7 @@ identity <- "TEST"
 
 retry_wait_seconds <- 300
 drive_lost_status  <- 75L
+some_failed_status <- 76L
 
 stages    <- c(
   "check", "release", "aux", "download", "validate", "process", "estimates",
@@ -151,20 +152,38 @@ run_one_stage <- function(stage) {
     "--worker"
   )
 
+  tries <- 0L
+  second_pass <- FALSE
   repeat {
     status <- system2("/usr/bin/caffeinate", command)
 
+    # Some surveys failed. A file on the network drive can fail for a moment,
+    # so they are tried once more; the ones already saved are not done again.
+    # What fails twice is a real failure: it is in the log, and the next stage
+    # goes on with the other surveys.
+    if (status == some_failed_status) {
+      if (second_pass) {
+        return(0L)
+      }
+      second_pass <- TRUE
+      message(
+        format(Sys.time(), "%H:%M"),
+        " Some surveys failed. They are tried once more."
+      )
+      next
+    }
     if (status != drive_lost_status) {
       return(status)
     }
 
+    # The drive is often back after a moment, so the first new try is soon.
+    tries <- tries + 1L
+    wait_seconds <- if (tries == 1L) 15 else retry_wait_seconds
     message(
-      format(Sys.time(), "%H:%M"),
-      " Pipeline drive not reachable. Trying again in ",
-      retry_wait_seconds / 60,
-      " minutes."
+      format(Sys.time(), "%H:%M"), " The pipeline drive was lost. ",
+      "Trying again in ", wait_seconds, " seconds."
     )
-    Sys.sleep(retry_wait_seconds)
+    Sys.sleep(wait_seconds)
   }
 }
 
@@ -218,9 +237,10 @@ Sys.setenv(GITHUB_PAT = github_token, GH_PASS = github_token)
 use_main_library()
 
 # Most of the time is spent waiting for the network drive, so the stages work
-# on several surveys at once. pipdata records what was done every 100 surveys:
-# each record rewrites the shared list, which takes about a minute.
-surveys_per_record <- 100L
+# on several surveys at once. pipdata records what was done every 200 files:
+# each record rewrites the shared lists, which takes about half a minute. If
+# the run stops, at most the last 200 files are done again.
+surveys_per_record <- 200L
 options(
   pipdata.workers = 12L,
   pipdata.manifest_checkpoint_n = surveys_per_record
@@ -482,11 +502,23 @@ if (nzchar(Sys.getenv("PIP_PROFILE"))) {
   Rprof(Sys.getenv("PIP_PROFILE"), interval = 0.05, event = "elapsed")
 }
 
+# The number macOS gives a drive when it attaches it. Another number later, or
+# none, means that the drive was lost during the stage, even if it is back.
+drive_number <- function() {
+  number <- suppressWarnings(system2(
+    "stat", c("-f", "%d", shQuote(pipeline_folder)),
+    stdout = TRUE, stderr = FALSE
+  ))
+  paste(as.character(number), collapse = "")
+}
+
+drive_at_start <- drive_number()
 stage_started <- Sys.time()
 result <- tryCatch(
   run_stage[[stage]](),
   error = function(e) e
 )
+drive_was_lost <- !identical(drive_number(), drive_at_start)
 write_stage_time(
   stage_started,
   Sys.time(),
@@ -496,7 +528,7 @@ write_stage_time(
 if (inherits(result, "error")) {
   # A stage that failed because the drive went away is tried again later.
   # Any other error is a real one: show it and stop.
-  if (!dir.exists(pipeline_folder)) {
+  if (drive_was_lost) {
     message("Stage '", stage, "' stopped: ", conditionMessage(result))
     quit(save = "no", status = drive_lost_status)
   }
@@ -625,6 +657,22 @@ if (identical(stage, "process") && is.list(result) &&
   saves_file <- file.path(dirname(conditions_file), "process-saves.csv")
   utils::write.csv(saves, saves_file, row.names = FALSE)
   message("Saves: ", nrow(saves), " rows in ", saves_file)
+}
+
+# A run that stopped before its end is not a finished stage, although pipdata
+# returns its result like any other. Surveys that failed because the drive
+# went away are done again; the ones already saved are not.
+if (inherits(result, "pipdata_pipeline_result")) {
+  if (drive_was_lost && (isTRUE(result$terminal) || result$counts$failed > 0L)) {
+    quit(save = "no", status = drive_lost_status)
+  }
+  if (isTRUE(result$terminal)) {
+    stop("Stage '", stage, "' stopped before its end.", call. = FALSE)
+  }
+  if (stage == "process" && result$counts$failed > 0L) {
+    message("Stage '", stage, "' finished, with failures.")
+    quit(save = "no", status = some_failed_status)
+  }
 }
 
 message("Stage '", stage, "' finished.")

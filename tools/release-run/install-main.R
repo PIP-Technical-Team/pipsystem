@@ -118,7 +118,7 @@ overrides <- c(
   # the weight of their population, one stage saves every survey estimate,
   # and the steps work on several surveys at the same time.
   pipdata = paste0(
-    "local:", pipdata_checkout, "@38643b6c33539b6b40b79932bcc030de86c794f2"
+    "local:", pipdata_checkout, "@b3badcfabfe3ad6952ae11480ec391300795c4d5"
   ),
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,

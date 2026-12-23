@@ -12,10 +12,17 @@
 # line, all in the PPP year of the public version (2021).
 #
 # Which file stands for a survey: the one PFW says to use (use_microdata,
-# use_bin, use_groupdata, use_imputed). A public row is matched by country,
-# survey, welfare type, reporting level and reporting year (PFW's
-# reporting_year). A number agrees when it is within 0.01% of the published
-# one, or within 1e-6 when it is a share or an index close to zero.
+# use_bin, use_groupdata, use_imputed). Microdata are in the GPWG file or, for
+# old surveys, in the HIST file. When public PIP used another kind of data
+# than this release's PFW asks for (microdata instead of grouped data, or the
+# reverse), a difference is expected and is counted apart.
+#
+# A public row is matched by country, survey, welfare type, reporting level
+# and reporting year (PFW's reporting_year). A number agrees when it is within
+# 0.01% of the published one, or within 1e-6 when it is a share or an index
+# close to zero. Decile shares can differ a little more: when several people
+# at the limit of a decile have the same welfare, the order of the rows
+# decides who falls on each side.
 #
 # Output: one row per survey, reporting level and number (with the gap), and
 # a printed summary of counts.
@@ -67,13 +74,16 @@ ours <- lapply(scalars, function(name) {
     _[, `:=`(number = name, povline = NA_real_)]
 })
 deciles <- read_estimate("decile_shares")[
-  , c(.SD, .(value = share, number = paste0("decile", quantile),
-             povline = NA_real_)),
-  .SDcols = KEYS
+  , c(KEYS, "decile", "share"), with = FALSE
 ]
+deciles[, `:=`(number = paste0("decile", decile), povline = NA_real_)]
+deciles[, decile := NULL]
+setnames(deciles, "share", "value")
 POVERTY <- c("headcount", "poverty_gap", "poverty_severity", "watts")
 poverty <- melt(
-  read_estimate("poverty")[, c(KEYS, "povline", POVERTY), with = FALSE],
+  setnames(read_estimate("poverty"), "poverty_line", "povline")[
+    , c(KEYS, "povline", POVERTY), with = FALSE
+  ],
   id.vars = c(KEYS, "povline"), measure.vars = POVERTY,
   variable.name = "number", value.name = "value", variable.factor = FALSE
 )
@@ -104,11 +114,19 @@ ours[, `:=`(
 ours <- pfw[ours, on = .(
   country_code, surveyid_year, survey_acronym, welfare_type
 ), nomatch = NULL]
+ours[, rank := fcase(
+  source %in% c("micro", "imputed") & module == "GPWG", 1L,
+  source %in% c("micro", "imputed") & module == "HIST", 2L,
+  source == "bin" & module == "BIN", 1L,
+  source == "group" & module == "GROUP", 1L,
+  source == "group" & module == "HIST", 2L
+)]
+ours <- ours[!is.na(rank)]
 ours <- ours[
-  (source %in% c("micro", "imputed") & module == "GPWG") |
-    (source == "bin" & module == "BIN") |
-    (source == "group" & module %in% c("GROUP", "HIST"))
-]
+  ours[, .I[rank == min(rank)], by = .(
+    country_code, surveyid_year, survey_acronym, welfare_type
+  )]$V1
+][, rank := NULL]
 
 
 # ---- Published numbers ------------------------------------------------------
@@ -148,6 +166,11 @@ if (length(countries)) {
 
 by_number <- c(PUBLIC_KEYS, "number", "povline")
 compared <- merge(published, ours, by = by_number, all = TRUE)
+# Public PIP calls binned data micro, and China's joined grouped data
+# synthetic.
+compared[, other_data := !is.na(source) & !is.na(distribution_type) &
+           (source == "group") != (distribution_type %in%
+                                     c("group", "synthetic"))]
 compared[, gap := abs(value - published)]
 compared[, relative_gap := gap / abs(published)]
 compared[, result := fcase(
@@ -157,6 +180,7 @@ compared[, result := fcase(
   is.na(value), "ours is missing",
   is.na(published), "published is missing",
   gap <= ABSOLUTE_TOLERANCE | relative_gap <= RELATIVE_TOLERANCE, "agrees",
+  other_data, "other data in public PIP",
   default = "differs"
 )]
 setorderv(compared, by_number)
@@ -182,8 +206,13 @@ surveys <- compared[, .(result = fcase(
   any(result == "published, not ours"), "published, not ours",
   any(result == "ours, not published"), "ours, not published",
   all(result %in% c("agrees", "both missing")), "every number agrees",
+  any(other_data), "other data in public PIP",
   result[number == "mean"][1L] == "agrees", "mean agrees, others differ",
-  default = "mean differs"
+  # The distribution is the same and only its level moved: the price index,
+  # the PPP or, for grouped data, the survey mean is another one.
+  all(result[number %in% c("gini", "mld", "polarization")] == "agrees"),
+  "only the level differs",
+  default = "mean and distribution differ"
 )), by = PUBLIC_KEYS]
 surveys[types, distribution_type := i.distribution_type, on = PUBLIC_KEYS]
 print(dcast(
