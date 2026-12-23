@@ -4,8 +4,12 @@
 #   Rscript --no-init-file tools/release-run/run-release.R <stage> [country ...]
 #
 # The whole chain, from the auxiliary data to the release record, in one
-# command. It stops at the first stage that fails:
+# command. It stops at the first stage that stops with an error:
 #   Rscript --no-init-file tools/release-run/run-release.R all [country ...]
+#
+# When only some surveys, files or datasets of a stage fail, the run goes on
+# with the others (SYSTEM_DESIGN.md, section 7). It then ends by naming the
+# stages with failures, and with exit status 76 instead of 0.
 #
 # Without country codes a stage works on every country. With codes (for
 # example COL, or COL PRY) the stages `download`, `validate`, `process`,
@@ -171,13 +175,14 @@ run_one_stage <- function(stage) {
   repeat {
     status <- system2("/usr/bin/caffeinate", command)
 
-    # Some surveys failed. A file on the network drive can fail for a moment,
-    # so they are tried once more; the ones already saved are not done again.
-    # What fails twice is a real failure: it is in the log, and the next stage
-    # goes on with the other surveys.
+    # Some surveys failed. In `process`, a file on the network drive can fail
+    # for a moment, so they are tried once more; the ones already saved are
+    # not done again. No other stage is tried again: the design wants no
+    # automatic retries (SYSTEM_DESIGN.md, section 6), and `process` is an
+    # older exception that waits for Andres's decision (NEXT.md).
     if (status == some_failed_status) {
-      if (second_pass) {
-        return(0L)
+      if (second_pass || stage != "process") {
+        return(status)
       }
       second_pass <- TRUE
       message(
@@ -209,12 +214,23 @@ run_one_stage <- function(stage) {
 }
 
 if (!is_worker) {
+  with_failures <- character()
   for (one in if (identical(stage, "all")) chain else stage) {
     message(format(Sys.time(), "%H:%M"), " Stage '", one, "' starts.")
     status <- run_one_stage(one)
-    if (status != 0L) {
+    if (status == some_failed_status) {
+      with_failures <- c(with_failures, one)
+    } else if (status != 0L) {
       quit(save = "no", status = status)
     }
+  }
+  if (length(with_failures) > 0L) {
+    message(
+      "Finished, with failures in: ",
+      paste(with_failures, collapse = ", "),
+      ". The reasons are above, under each stage."
+    )
+    quit(save = "no", status = some_failed_status)
   }
   quit(save = "no", status = 0L)
 }
@@ -368,6 +384,8 @@ run_stage <- list(
       dataset  = sub("[.]qs2$", "", basename(saved$path)),
       modified = format(saved$modification_time, "%Y-%m-%d %H:%M")
     ))
+
+    invisible(update_log)
   },
 
   # Step 4a. Uses what is already downloaded; downloads what is missing or
@@ -399,6 +417,7 @@ run_stage <- list(
       selected <- sort(unique(toupper(downloaded$Country_code)))
     }
     groups <- split(selected, ceiling(seq_along(selected) / 10))
+    validations <- list()
 
     for (group in groups) {
       result <- pipdata::pipdata_dlw_process(
@@ -424,9 +443,10 @@ run_stage <- list(
       if (identical(result$outcome, "failed")) {
         stop("Validation was not saved for this group.", call. = FALSE)
       }
+      validations <- c(validations, list(result$validation))
     }
 
-    invisible(NULL)
+    invisible(validations)
   },
 
   # Step 5. Clean, deflate with this release's CPI and PPP, and save. Works
@@ -525,6 +545,37 @@ run_stage <- list(
     invisible(saved)
   }
 )
+
+# How many parts of a stage failed, from what the stage returned: datasets in
+# `aux`, surveys or files in the others. Every stage needs an entry, so a new
+# stage cannot end without saying it. A survey that breaks PIP's rules is a
+# result of `validate`, not a failure of it. `record` lists what is missing,
+# and stops when it cannot be saved.
+none_failed <- function(result) 0L
+
+dlw_failed <- function(part) {
+  if (part$outcome %in% c("success", "no_work")) {
+    return(0L)
+  }
+  # "failed" with no failed survey means that the list was not saved.
+  max(1L, part$summary$n_failed)
+}
+
+count_failed <- list(
+  check     = none_failed,
+  release   = none_failed,
+  # pipaux writes one error for each step of a dataset that failed.
+  aux       = function(result) {
+    errors <- result$logmeta[result$event == "error"]
+    length(unique(lapply(errors, function(error) error$measure)))
+  },
+  download  = function(result) dlw_failed(result$acquisition),
+  validate  = function(result) sum(vapply(result, dlw_failed, integer(1))),
+  process   = function(result) result$counts$failed,
+  estimates = function(result) sum(result$files$status == "failed"),
+  record    = none_failed
+)
+stopifnot(identical(names(count_failed), names(run_stage)))
 
 # One row per stage run: its start and end time and how it ended.
 write_stage_time <- function(started, ended, status) {
@@ -712,19 +763,21 @@ if (identical(stage, "process") && is.list(result) &&
 }
 
 # A run that stopped before its end is not a finished stage, although pipdata
-# returns its result like any other. Surveys that failed because the drive
-# went away are done again; the ones already saved are not.
-if (inherits(result, "pipdata_pipeline_result")) {
-  if (drive_was_lost && (isTRUE(result$terminal) || result$counts$failed > 0L)) {
-    quit(save = "no", status = drive_lost_status)
-  }
-  if (isTRUE(result$terminal)) {
-    stop("Stage '", stage, "' stopped before its end.", call. = FALSE)
-  }
-  if (stage == "process" && result$counts$failed > 0L) {
-    message("Stage '", stage, "' finished, with failures.")
-    quit(save = "no", status = some_failed_status)
-  }
+# returns its result like any other. What failed because the drive went away
+# is done again; what is already saved is not.
+failed      <- count_failed[[stage]](result)
+was_stopped <- inherits(result, "pipdata_pipeline_result") &&
+  isTRUE(result$terminal)
+
+if (drive_was_lost && (was_stopped || failed > 0L)) {
+  quit(save = "no", status = drive_lost_status)
+}
+if (was_stopped) {
+  stop("Stage '", stage, "' stopped before its end.", call. = FALSE)
+}
+if (failed > 0L) {
+  message("Stage '", stage, "' finished, with ", failed, " failed.")
+  quit(save = "no", status = some_failed_status)
 }
 
 message("Stage '", stage, "' finished.")
