@@ -8,15 +8,15 @@ updated: 2026-12-23T21:55:00Z
 owner: coordinator (Opus), timer thread b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b, sessions of 20:29Z and 21:28Z
 repo: /Users/acastanedaa/Developer/pub-Rpackages/stamp
 branch: perf/batch-saves
-head: b11121acf78f82e4b66c20e46336483164bcd54a
+head: 71a137bc36d8a23080d334462b36ca66a916a7e7
 plan: .cg-docs/plans/2026-12-23-repair-before-push.md, revision 3, steps 1 to 3
-next: coordinator, act on the verdict of "stamp push check 9": PUSH, push the task branch; HOLD, see Gaps
+next: coordinator, act on the verdict of "stamp push check 10": PUSH, push the task branch; HOLD, see Gaps
 ---
 
 # stamp repaired; last check before its push
 
 ## Summary
-S1 to S4 and T1 to T7 of the plan are made, with the findings of eight review rounds.
+S1 to S4 and T1 to T7 of the plan are made, with the findings of nine review rounds.
 One subject stays open on purpose: stamp chooses the newest version by the clock. A
 repair of that (`0cbca28`) treated the symptom and was taken out again (`e4fbf76`).
 
@@ -25,12 +25,15 @@ repair of that (`0cbca28`) treated the symptom and was taken out again (`e4fbf76
   `5313041` and `1dd2695` findings of reviews 2 and 3; `0cbca28` and its revert
   `e4fbf76` (same files as `1dd2695`); `1aa69bb` findings of review 6: each note
   has its number in the batch; `a71c152` findings of review 7;
-  `b11121a` the route "go on after a failed finish" is taken out.
+  `b11121a` the route "go on after a failed finish" is taken out;
+  `ba03019` the rebuild planner no longer reads an error as "no dependents" (review 9);
+  `71a137b` help text.
 - Here: plan revision 3; `proofs/` (each reviewer's scripts; `timing.R`,
   `order-compare.R` and `saved-order.R` of this coordinator).
 
 ## Checks run
-- Full suite on `b11121a`: 496 blocks, 4,979 checks, 0 failed, 0 errors. The new tests
+- Full suite on `ba03019`: 497 blocks, 4,984 checks, 0 failed, 0 errors (`71a137b`
+  changes only help text). The new tests
   of `1aa69bb` and `a71c152` fail on the commit before each.
 - Review 7 (Astra, high) on `1aa69bb`: HOLD, a drive that writes the list and loses its
   answer. Review 8 on `a71c152`: HOLD, an old value after a withdrawal while one store is away;
@@ -53,6 +56,10 @@ repair of that (`0cbca28`) treated the symptom and was taken out again (`e4fbf76
 - Search of the diff for addresses and credentials: none.
 
 ## Gaps
+- `ba03019` changes one older assertion (`test-audit-retention-rebuild.R`): an unreadable
+  catalog must give an error, no longer an empty list of dependents. That fault is on
+  GitHub too. PIP plans with requests, another path (pipdata
+  `R/dependency_execution.R:145`).
 - Choice of this coordinator, for Andres to know: after a failed finish a batch can only
   be finished again or closed; withdrawn notes cannot be recorded later. PIP never went on
   with such a batch (pipdata `R/parallel.R:47-68`). `git revert b11121a` undoes it.

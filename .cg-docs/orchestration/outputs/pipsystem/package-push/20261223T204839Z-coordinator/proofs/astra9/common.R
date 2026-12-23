@@ -1,0 +1,6 @@
+source("/Users/acastanedaa/Developer/pip-backend-v2/pipsystem/tools/release-run/main-library.R")
+use_main_library()
+suppressMessages(pkgload::load_all("/Users/acastanedaa/temp/stamp-review/astra9"))
+st_opts_reset()
+root <- tempfile()
+for(a in c("a","b")) st_init(file.path(root,a),alias=a,verbose=FALSE)
