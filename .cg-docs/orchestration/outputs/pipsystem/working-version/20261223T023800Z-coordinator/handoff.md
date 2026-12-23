@@ -4,40 +4,78 @@ project: pipsystem
 task: working-version
 run: 20261223T023800Z-coordinator
 status: running
-updated: 2026-12-23T04:25:00Z
+updated: 2026-12-23T08:55:00Z
 owner: coordinator (Opus), thread 3ba72946-0cd9-40f8-aa38-8b669f715861
 repo: /Users/acastanedaa/Developer/pip-backend-v2/pipsystem
 branch: plan/m3-widen-to-all-surveys
-head: bd1655b
+head: 3ddf84b
 plan: NONE (Andres's goal of 2026-12-23T02:38Z, quoted in NEXT.md)
-next: finish the four-country run, then estimates, record, comparison with public PIP, then all countries
+next: validate the other countries, then process, estimates and record for the whole world
 ---
 
 # A pipeline that works from download to estimates
 
 ## Summary
-In progress. Andres asked for "a workable version": download, format, deflate
-and estimate, on the test release `20261207_TEST`.
+The pipeline works from the downloaded files to estimates. All 2,957 newest
+files were read, cleaned, deflated and estimated in memory: 2,889 gave estimates
+and the mean agrees with public PIP in 2,531 of 2,561 cases. Four countries were
+also saved end to end. Saving the whole world is under way: it is slow on this
+Mac because the network drive takes about 17 saves a minute.
 
 ## Changes
 Local commits, nothing pushed:
-- pipdata `feat/m3-working-version` `ceab214`: one survey's failure no longer
-  stops the run (`6391b61`), one full check per record (`ea0594a`), grouped
-  files by area get the weight of their population (`24d03fe`), stage for all
-  estimates (`b336561`), several surveys at once (`4e99a24`, `ceab214`).
-- pipster `feat/m3-survey-estimates` `dfd8387`: median, Gini, MLD,
-  polarization, shares and poverty, with wbpip's formulas.
-- stamp `perf/batch-saves` `769b934`: many saves with one catalog update.
-- pipsystem `tools/release-run/`: stages `estimates` and `all`,
-  `compare-published.R`.
+- pipdata `feat/m3-working-version`, HEAD `78fed41`, installed. Since `ceab214`:
+  auxiliary files found from any address (`b9d0fd5`), failures of a group taken
+  out in one write (`b3badcf`), whole-number count of violations (`1317ad0`),
+  survey year by PFW, rows without a weight, `subnatid0` (`c22324e`), CPI and
+  population by the years PFW gives (`8a67d02`), the areas of a grouped survey
+  always get their population, old rule R055 (`120bbf4`), negative incomes of a
+  fitted curve stay as zero and get the minimum, rule R037 (`06b4c3f`),
+  downloads one by one in the main session, because on macOS a copy of an R
+  session cannot use the network (`78fed41`).
+- pipster `feat/m3-survey-estimates` `dfd8387`.
+- stamp `perf/batch-saves` `748bec3`, installed: fewer trips to the drive per save.
+- pipsystem `3ddf84b`: stages that start again by themselves, `--workers`,
+  validation in groups, `compare-published.R --estimates`.
 
 ## Checks run
-- pipdata suite at `b336561` plus the parallel steps, with stamp `769b934`:
-  786 blocks, 3,529 checks, 0 failed, 45 errors, the same 45 as on untouched code.
-- stamp files `test-batch.R`, `test-lock-unsupported.R`, `test-m2-state.R`: 0 failed.
-- One save on the share: 23 s before, about 4 s in a batch of 25.
+- COL JPN BGD CHN saved end to end on `b3badcf`: `process` 152 succeeded, 76
+  current, 0 failed; `estimates` 76 files, 7 tables; `record` with no gap.
+- Whole world in memory at `8a67d02` (`practice.R`, scratch folder
+  `/Users/acastanedaa/temp/pip-runs/working-version/`): 68 of 2,957 files give no
+  estimate: 54 not in PFW, 7 not used by PFW or without grouped-data type,
+  6 with values that are not positive, 1 without a national mean.
+- `compare-published.R` against `20260922_2021_01_02_PROD`, 0.01%: mean 2,531 of
+  2,561, Gini 2,552 of 2,565, headcount 7,598 of 7,683. Before the CPI fix the
+  mean agreed in 1,952.
+- pipdata suite at `06b4c3f`: 800 blocks, 3,581 checks, 0 failed, 44 errors, all
+  old (39 need a run-folder setting, 5 a Windows folder). stamp suite at
+  `748bec3`: 449 blocks, 4,713 checks, 0 failed.
+- DOM GNB KEN MRT SLV SWZ in memory at `06b4c3f`: the six refused surveys give
+  estimates; GNB 1991 and SLV 1989 equal public PIP on every number compared.
+- 23 old grouped surveys with another mean: rebuilding their incomes with the
+  wbpip before `a9be749` gives public PIP's mean to four decimals, in all 29
+  rows tried (six of them controls or second areas). The new mean equals gdm.
+  DOM 1992, KEN 1992, MRT 1993 and SWZ 1994 show the same pattern (mean 0.6% to
+  1.2% higher); they were not rebuilt.
+- Validation of every country (`run-release.R validate
+  --modules=GPWG,BIN,GROUP,HIST`): 0 invalid, 0 failed.
+- Live download of six files already held (COL ALB BGD GHA PER AUS), in memory:
+  welfare equals the stored file in all six.
 
 ## Gaps
-- Four-country run, estimates, record and comparison: not finished.
+- Whole world saved, `estimates` and `record` for it, a second run that finds
+  everything current, the ALL files: NOT RUN.
+- 6 surveys with imputed welfare: the old pipeline averages the results of each
+  imputation (R136, R137), the new code pools them. Gini differs by up to 0.23%.
+- India 1977: the mean agrees, the Gini does not (0.322 against 0.297). Both
+  areas of this file have a higher Gini than public PIP; which points public PIP
+  used is UNKNOWN. India 1983: the file mixes rural and urban points without a
+  label, and gdm has a mean for each only.
+- 16 surveys of PFW are not downloaded. Datalibweb refused all of them
+  on December 7, and on December 23 the five files tried again (BRA, CAN, IND,
+  UGA): "Not subscribed", code 674. The list marks 32 files as not available,
+  ALL files included. Andres has to ask for the subscriptions.
 - Storage of the estimates (one table per estimate) is this coordinator's
   choice on an Open item of `SYSTEM_DESIGN.md`.
+- ClickUp sync: none in this session; pending, one comment at the milestone.
