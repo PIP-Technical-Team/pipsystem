@@ -98,5 +98,5 @@ full suite; time per save; the same two reviewers' questions, fresh; then push.
 decides it by the time of the save, on GitHub too. `0cbca28` corrected the time, which
 is the symptom, and left cases open; `e4fbf76` takes it out. Root repair, with its own
 plan: the catalog gives each version a sequence number under its lock; rows without one
-keep the time order. Rows alone do not show the order in old catalogs
+keep the time order. Rows alone do not show the order in some old catalogs
 (`proofs/saved-order.R`: 49 files of the store `pip`).

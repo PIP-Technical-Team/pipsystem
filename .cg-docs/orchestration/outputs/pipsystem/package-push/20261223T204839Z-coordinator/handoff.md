@@ -8,32 +8,40 @@ updated: 2026-12-23T21:55:00Z
 owner: coordinator (Opus), timer thread b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b, sessions of 20:29Z and 21:28Z
 repo: /Users/acastanedaa/Developer/pub-Rpackages/stamp
 branch: perf/batch-saves
-head: e4fbf76ccfbf06b5ac3be06c6e2c50e5ad50dce2
+head: 1aa69bbb3d0b67bbdaaff6709a605eaf88a7f718
 plan: .cg-docs/plans/2026-12-23-repair-before-push.md, revision 3, steps 1 to 3
-next: coordinator, act on the verdict of "stamp push check 6": PUSH, push the task branch; HOLD, see Gaps
+next: coordinator, act on the verdict of "stamp push check 7": PUSH, push the task branch; HOLD, see Gaps
 ---
 
 # stamp repaired; last check before its push
 
 ## Summary
-S1 to S4 and T1 to T7 of the plan are made, with the findings of five review rounds.
+S1 to S4 and T1 to T7 of the plan are made, with the findings of six review rounds.
 One subject stays open on purpose: stamp chooses the newest version by the clock. A
 repair of that (`0cbca28`) treated the symptom and was taken out again (`e4fbf76`).
 
 ## Changes
 - stamp, on this Mac only, after `748bec3`: `f31789d` S1 to S4; `09f5e93` T1 to T7;
   `5313041` and `1dd2695` findings of reviews 2 and 3; `0cbca28` and its revert
-  `e4fbf76` (same files as `1dd2695`).
+  `e4fbf76` (same files as `1dd2695`); `1aa69bb` findings of review 6: each note
+  has its number in the batch, and a store that was written is the known state.
 - Here: plan revision 3; `proofs/` (each reviewer's scripts; `timing.R`,
   `order-compare.R` and `saved-order.R` of this coordinator).
 
 ## Checks run
-- Full suite on `e4fbf76`: 488 blocks, 4,932 checks, 0 failed, 0 errors.
+- Full suite on `1aa69bb`: 491 blocks, 4,950 checks, 0 failed, 0 errors. The three new
+  tests fail on `e4fbf76`.
+- Review 6 (Astra, high) on `e4fbf76`: HOLD, three faults that the batch caused, two of
+  them with a normal clock. Seen again here, then repaired; its scripts
+  (`proofs/astra6/`) give the right answer on `1aa69bb`.
 - `timing.R`, made-up files on kilo_temp, seconds per save in a batch: new file 2.60,
-  new version 2.10 on `1dd2695` (same files as `e4fbf76`). Before the repairs 2.1 and
+  new version 2.10 on `1dd2695` (`1aa69bb` not timed on
+  the drive; it adds no request, and 3,000 notes finish in 0.5 s as before). Before the repairs 2.1 and
   2.0 (figures of the session of 20:29Z, from its thread).
 - `order-compare.R` on `63eb100` and `e4fbf76`: clock normal, equal times, clock back,
-  whole seconds. Both choose the same version each time; right only with a normal clock.
+  whole seconds. `st_latest()` is the same
+  on both, right only with a normal clock. The script did not look at the catalog's own
+  pointer, which was worse in a batch until `1aa69bb` (review 6, `comp4.R`).
 - `saved-order.R`, read-only, 13 stores of the test release: 0 times in whole seconds.
   Row order and time order name another newest version for 49 of 4,150 files of `pip`,
   0 elsewhere. `latest_version_id` differs from the newest in 45 files of `dlw`, 1 of
@@ -43,8 +51,8 @@ repair of that (`0cbca28`) treated the symptom and was taken out again (`e4fbf76
 ## Gaps
 - **Root left open: the order of versions.** `R/version_store.R:445` and
   `R/retention.R:194,403` sort by `created_at` as text. Row order cannot replace it:
-  stamp sorted old catalogs in place until `daa687d`, so in `pip` the first 32,503 rows
-  are not in the order of the saves. Root repair: a sequence number in the catalog,
+  in `pip` the first 32,503 rows are not in the order of the saves. Why is UNKNOWN (the
+  code before `daa687d` already sorted a copy). Root repair: a sequence number in the catalog,
   given under its lock, and time order for older rows. It changes the file format that
   the Windows computer shares, so it needs a plan and a check first.
 - The catalog's own pointer to the latest version names the first version in those 46
