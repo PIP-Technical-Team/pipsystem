@@ -2,7 +2,7 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** timer thread `b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b`, since 2026-12-23T23:29Z
+**Running now:** nobody
 
 **Last daily page:** 2026-12-23
 
@@ -13,18 +13,13 @@ The timer's sessions read this file first and update it last. Rules:
 
 ## Ready, in this order
 
-1. **The runner must report failed estimates.** `tools/release-run/run-release.R:724`
-   gives the status "some failed" only for `process`. When estimates fail, the stage ends
-   as a success: no second try, and `all` goes on to `record`. Root cause: the rule names
-   one stage instead of asking the result. Small change and a test, made-up data only.
-   Evidence: handoff `package-push/20261223T223000Z-coordinator`, Gaps.
-2. **Plan: the order of versions in stamp.** Only the plan and its independent check.
+1. **Plan: the order of versions in stamp.** Only the plan and its independent check.
    Root cause: stamp chooses the newest version of a file by the clock, on GitHub too.
    Idea: a sequence number in the catalog, given under its lock, and time order for older
    rows. It changes a file format that the Windows computer also reads. Evidence: handoff
    `package-push/20261223T204839Z-coordinator`, Gaps.
-3. **On hold: M3 task 11, step 6:** stamp's records between Windows and this Mac.
-   Its wait for the pipdata repair is over: do it after item 2.
+2. **On hold: M3 task 11, step 6:** stamp's records between Windows and this Mac.
+   Its wait for the pipdata repair is over: do it after item 1.
    - Steps 1 to 5 are done: stamp `fix/portable-records` is on GitHub at
      `63eb100d07edeb9754903b756d3f43f6e50f93fd`, not merged or installed.
      Handoff `m3-continue/20261223T025500Z-coordinator`; its Gaps say how to run step 6.
@@ -35,7 +30,7 @@ The timer's sessions read this file first and update it last. Rules:
      release, install in the release library, switching a stage, any real-data run."
    - Done means: Andres has the Windows result. Then one ClickUp comment on
      1gar0bknz55.
-4. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
+3. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
    December 18: read the latest handoffs and `experiments/m3/steps.md` first, and
    check that the task is still open and needs no real-data run.
 
@@ -113,6 +108,16 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
       `use_bin`, `use_groupdata`, `use_imputed`).
     - B: keep both, with the kind of file in the name, and choose when the release is
       put together.
+11. **May the release runner try again by itself?** `run-release.R` tries failed surveys of
+    `process` once more, and starts a stage that stopped with an error up to four more
+    times. Root cause: the network drive can fail for a moment, but the design (section 6,
+    Decided) says "no automatic runs or retry loops", and nobody settled which one rules.
+    Blocks nothing. The other stages now only tell their failures.
+    - A (recommended): allow it in the design for one case, work that reads and writes our
+      own drive: one second try of what failed in `validate`, `process` and `estimates`.
+      Saved work is not done again, and Datalibweb is not asked twice. A stage that
+      stopped with an error starts again only when the drive was lost.
+    - B: follow the design as written: take out both, and Andres starts the stage again.
 
 ## Sessions started by the timer
 
@@ -123,4 +128,4 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 | 2026-12-23T20:29Z | Repair stamp | repairs made; the last check was still running when the next session began | `package-push/20261223T204839Z-coordinator` |
 | 2026-12-23T21:28Z | Repair stamp, going on | done: reviews 5 to 9 found more, all repaired; review 10 clean; stamp `71a137b` pushed to `perf/batch-saves` | `package-push/20261223T204839Z-coordinator` |
 | 2026-12-23T22:29Z | Repair pipdata, steps 4 and 5 | done: `db06e93` on `feat/m3-working-version`, fresh review clean; push waits for questions 5, 9 and 10, and pipster | `package-push/20261223T223000Z-coordinator` |
-| 2026-12-23T23:29Z | The runner reports failed estimates | running | `runner-failed-estimates/20261223T232900Z-coordinator` |
+| 2026-12-23T23:29Z | The runner reports failed estimates | done: the fault was in four stages, not one; all tell their failures now (`64a0b0d`, local); question 11 is new | `runner-failed-estimates/20261223T232900Z-coordinator` |
