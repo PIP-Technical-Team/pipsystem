@@ -69,7 +69,7 @@ overrides <- c(
   # makes fewer trips to the network drive, and several processes can save at
   # the same time (st_batch_start()).
   stamp = paste0(
-    "local:", stamp_checkout, "@769b934b9c884c2e36c68f2809c0299b30c9efe5"
+    "local:", stamp_checkout, "@f633810ab68ee5388ed684c82f2558d6398a7a7f"
   ),
   # pipaux branch run/release-20261207-test: main plus three fixes that each
   # have their own branch: the duplicate-key check works when pipaux is run
@@ -118,7 +118,7 @@ overrides <- c(
   # the weight of their population, one stage saves every survey estimate,
   # and the steps work on several surveys at the same time.
   pipdata = paste0(
-    "local:", pipdata_checkout, "@b3badcfabfe3ad6952ae11480ec391300795c4d5"
+    "local:", pipdata_checkout, "@8a67d02ed7284c2561235acf2537dd4f89948a2b"
   ),
   # dlw branch fix/inventory-filename-case: master plus one fix. A file is
   # found by its name whatever its case; without it pipdata's download call,

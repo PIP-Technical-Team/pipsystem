@@ -2,7 +2,11 @@
 #
 # From the pipsystem root, after `estimates`:
 #   Rscript --no-init-file tools/release-run/compare-published.R \
-#     [--out=<file>.csv] [--version=<public version>] [country ...]
+#     [--out=<file>.csv] [--version=<public version>] \
+#     [--estimates=<file>.rds] [country ...]
+#
+# --estimates reads the tables of estimates from a file (a named list, one
+# table per estimate) instead of the release's store.
 #
 # Without country codes it compares every country. A path that starts with m3-
 # is a task folder under kilo_temp. Nothing on the pipeline drive is changed.
@@ -60,10 +64,18 @@ KEYS <- c(
   "welfare_type", "module", "reporting_level"
 )
 
+estimates_file <- flag("estimates")
+in_memory <- if (!is.null(estimates_file)) readRDS(estimates_file)
+
 read_estimate <- function(name) {
-  table <- as.data.table(pipload::pip_read(
-    paste0("estimate_", name), alias = "pip_inv", verbose = FALSE
-  ))
+  table <- if (is.null(in_memory)) {
+    pipload::pip_read(
+      paste0("estimate_", name), alias = "pip_inv", verbose = FALSE
+    )
+  } else {
+    copy(in_memory[[name]])
+  }
+  table <- as.data.table(table)
   return(table[ppp_column == PPP_COLUMN])
 }
 

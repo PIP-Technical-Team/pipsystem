@@ -37,6 +37,9 @@
 # large ALL files are for Table Maker and are slow on a remote connection:
 #   process --modules=GPWG,BIN,GROUP,HIST
 #
+# Add --workers=<number> to work on fewer than 12 surveys at once, for example
+# --workers=4 for the ALL files.
+#
 # Add --countries-file=<file> to take the country codes from a file, one per
 # line (for example tools/release-run/m3-test-countries.txt), instead of the
 # command line.
@@ -69,6 +72,7 @@ release  <- "20261207"
 identity <- "TEST"
 
 retry_wait_seconds <- 300
+most_tries         <- 4L
 drive_lost_status  <- 75L
 some_failed_status <- 76L
 
@@ -97,6 +101,15 @@ modules <- if (length(modules_flag) > 0L) {
   strsplit(sub("^--modules=", "", modules_flag), ",", fixed = TRUE)[[1L]]
 }
 
+# How many surveys to work on at once: --workers=<number>. The ALL files are
+# up to 900 MB each, so fewer of them fit in memory together.
+workers_flag <- grep("^--workers=", arguments, value = TRUE)
+workers      <- if (length(workers_flag) > 0L) {
+  as.integer(sub("^--workers=", "", workers_flag))
+} else {
+  12L
+}
+
 # Countries file and stage times file, by path. Empty means no choice.
 countries_file_flag <- grep("^--countries-file=", arguments, value = TRUE)
 times_flag          <- grep("^--times=", arguments, value = TRUE)
@@ -108,7 +121,7 @@ countries <- setdiff(
   arguments[-1L],
   c(
     "--worker", "--bootstrap", "--clean-only", "--force", survey_flag,
-    modules_flag, countries_file_flag, times_flag
+    modules_flag, workers_flag, countries_file_flag, times_flag
   )
 )
 if (length(countries_file_flag) > 0L) {
@@ -148,6 +161,7 @@ run_one_stage <- function(stage) {
     if (force) "--force",
     survey_flag,
     modules_flag,
+    workers_flag,
     times_flag,
     "--worker"
   )
@@ -172,15 +186,22 @@ run_one_stage <- function(stage) {
       )
       next
     }
-    if (status != drive_lost_status) {
-      return(status)
+    if (status == 0L) {
+      return(0L)
     }
 
-    # The drive is often back after a moment, so the first new try is soon.
+    # The network drive can go away, or stop answering for a moment and then
+    # say that a folder does not exist. Every stage goes on from what is
+    # saved, so a stage that stopped is started again. A real error stops it
+    # every time, so there is a limit.
     tries <- tries + 1L
-    wait_seconds <- if (tries == 1L) 15 else retry_wait_seconds
+    if (status != drive_lost_status && tries > most_tries) {
+      return(status)
+    }
+    wait_seconds <- if (tries <= 2L) 30 else retry_wait_seconds
     message(
-      format(Sys.time(), "%H:%M"), " The pipeline drive was lost. ",
+      format(Sys.time(), "%H:%M"), " The stage stopped. ",
+      if (status == drive_lost_status) "The pipeline drive was lost. ",
       "Trying again in ", wait_seconds, " seconds."
     )
     Sys.sleep(wait_seconds)
@@ -237,12 +258,12 @@ Sys.setenv(GITHUB_PAT = github_token, GH_PASS = github_token)
 use_main_library()
 
 # Most of the time is spent waiting for the network drive, so the stages work
-# on several surveys at once. pipdata records what was done every 200 files:
+# on several surveys at once. pipdata records what was done every 100 files:
 # each record rewrites the shared lists, which takes about half a minute. If
-# the run stops, at most the last 200 files are done again.
-surveys_per_record <- 200L
+# the run stops, at most the last 100 files are done again.
+surveys_per_record <- 100L
 options(
-  pipdata.workers = 12L,
+  pipdata.workers = workers,
   pipdata.manifest_checkpoint_n = surveys_per_record
 )
 
@@ -364,17 +385,48 @@ run_stage <- list(
   },
 
   # Step 4b. Checks the downloaded files against PIP's rules. No download.
+  #
+  # The list of validated files is saved at the end of a call. Every country
+  # is half an hour of work, so the countries go in groups of 10: an error or
+  # a lost drive costs one group. What is validated already is not read again.
   validate = function() {
     set_working_release()
-    pipdata::pipdata_dlw_process(
-      inv_gmd_list      = "dlw_gmd_inv",
-      get_dlw_data      = FALSE,
-      validate_dlw_data = TRUE,
-      release           = release,
-      identity          = identity,
-      countries         = countries,
-      modules           = modules
-    )
+    selected <- countries
+    if (is.null(selected)) {
+      downloaded <- pipload::pip_read(
+        "dlw_gmd_inv", alias = "dlw_inv", verbose = FALSE
+      )
+      selected <- sort(unique(toupper(downloaded$Country_code)))
+    }
+    groups <- split(selected, ceiling(seq_along(selected) / 10))
+
+    for (group in groups) {
+      result <- pipdata::pipdata_dlw_process(
+        inv_gmd_list      = "dlw_gmd_inv",
+        get_dlw_data      = FALSE,
+        validate_dlw_data = TRUE,
+        release           = release,
+        identity          = identity,
+        countries         = group,
+        modules           = modules
+      )
+      summary <- result$validation$summary
+      message(
+        format(Sys.time(), "%H:%M"), " Validation ", group[[1L]], " to ",
+        group[[length(group)]], ": ", result$outcome, ", ",
+        length(summary$surveys_valid), " valid, ",
+        length(summary$surveys_invalid), " invalid, ",
+        length(summary$surveys_failed), " failed."
+      )
+      if (isTRUE(nrow(result$validation$failures) > 0L)) {
+        print(result$validation$failures)
+      }
+      if (identical(result$outcome, "failed")) {
+        stop("Validation was not saved for this group.", call. = FALSE)
+      }
+    }
+
+    invisible(NULL)
   },
 
   # Step 5. Clean, deflate with this release's CPI and PPP, and save. Works
@@ -536,7 +588,7 @@ if (inherits(result, "error")) {
   stop(result)
 }
 
-if (!is.null(result) && stage %in% c("download", "validate", "process")) {
+if (!is.null(result) && stage %in% c("download", "process")) {
   print(result)
 }
 
