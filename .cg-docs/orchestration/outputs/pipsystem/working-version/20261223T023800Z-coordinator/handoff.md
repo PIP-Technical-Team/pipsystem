@@ -4,13 +4,13 @@ project: pipsystem
 task: working-version
 run: 20261223T023800Z-coordinator
 status: running
-updated: 2026-12-23T13:20:00Z
+updated: 2026-12-23T13:58:00Z
 owner: coordinator (Opus), thread 3ba72946-0cd9-40f8-aa38-8b669f715861
 repo: /Users/acastanedaa/Developer/pip-backend-v2/pipsystem
 branch: plan/m3-widen-to-all-surveys
 head: 3ddf84b
 plan: NONE (Andres's goal of 2026-12-23T02:38Z, quoted in NEXT.md)
-next: validate the other countries, then process, estimates and record for the whole world
+next: start the saving run again (see Start again), then compare the saved numbers with public PIP
 ---
 
 # A pipeline that works from download to estimates
@@ -71,6 +71,21 @@ Local commits, nothing pushed:
   `/Users/acastanedaa/temp/pip-runs/working-version/repair-list.R` (stamp keeps
   the list before it). Started again 13:08Z: cleaned files current, metadata
   under way.
+
+## Start again
+Stopped on purpose at 2026-12-23T13:58Z for a restart of the Mac. Recorded for the poverty
+calculator: 2,910 cleaned files, 399 with metadata, 0 deflated. The shared list
+and the run record can be read. Files saved after the last record are saved again.
+1. The World Bank network is connected and `/Volumes/pip` is mounted. No
+   `run-release.R` is running (`pgrep -fl run-release.R`).
+2. `cd /Users/acastanedaa/temp/pip-runs/working-version`, then
+   `nohup zsh world-save.sh >> world-save.log 2>&1 &`. It runs `process`
+   (goes on from the last record), `estimates` and `record`.
+3. `zsh watch.sh` in the background ends when the run ends, fails or stands still.
+   `state.R` (run from pipsystem) prints how far the lists are.
+4. After it: `compare-published.R` on the saved numbers, a second `process` that
+   finds everything current, `process BGD` with the ALL files, `run-release.R all`
+   for one small country, the results page, and one ClickUp comment.
 
 ## Gaps
 - Whole world saved, `estimates` and `record` for it, a second run that finds
