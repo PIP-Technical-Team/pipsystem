@@ -8,15 +8,15 @@ updated: 2026-12-23T21:55:00Z
 owner: coordinator (Opus), timer thread b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b, sessions of 20:29Z and 21:28Z
 repo: /Users/acastanedaa/Developer/pub-Rpackages/stamp
 branch: perf/batch-saves
-head: a71c152dcc611baa5e8d070ab662b189dadb7cc3
+head: b11121acf78f82e4b66c20e46336483164bcd54a
 plan: .cg-docs/plans/2026-12-23-repair-before-push.md, revision 3, steps 1 to 3
-next: coordinator, act on the verdict of "stamp push check 8": PUSH, push the task branch; HOLD, see Gaps
+next: coordinator, act on the verdict of "stamp push check 9": PUSH, push the task branch; HOLD, see Gaps
 ---
 
 # stamp repaired; last check before its push
 
 ## Summary
-S1 to S4 and T1 to T7 of the plan are made, with the findings of seven review rounds.
+S1 to S4 and T1 to T7 of the plan are made, with the findings of eight review rounds.
 One subject stays open on purpose: stamp chooses the newest version by the clock. A
 repair of that (`0cbca28`) treated the symptom and was taken out again (`e4fbf76`).
 
@@ -24,21 +24,23 @@ repair of that (`0cbca28`) treated the symptom and was taken out again (`e4fbf76
 - stamp, on this Mac only, after `748bec3`: `f31789d` S1 to S4; `09f5e93` T1 to T7;
   `5313041` and `1dd2695` findings of reviews 2 and 3; `0cbca28` and its revert
   `e4fbf76` (same files as `1dd2695`); `1aa69bb` findings of review 6: each note
-  has its number in the batch; `a71c152` findings of review 7: what is recorded is what
-  the drive holds.
+  has its number in the batch; `a71c152` findings of review 7;
+  `b11121a` the route "go on after a failed finish" is taken out.
 - Here: plan revision 3; `proofs/` (each reviewer's scripts; `timing.R`,
   `order-compare.R` and `saved-order.R` of this coordinator).
 
 ## Checks run
-- Full suite on `a71c152`: 495 blocks, 4,982 checks, 0 failed, 0 errors. The new tests
+- Full suite on `b11121a`: 496 blocks, 4,979 checks, 0 failed, 0 errors. The new tests
   of `1aa69bb` and `a71c152` fail on the commit before each.
 - Review 7 (Astra, high) on `1aa69bb`: HOLD, a drive that writes the list and loses its
-  answer. Its scripts (`proofs/astra7/`) give the right answer on `a71c152`.
+  answer. Review 8 on `a71c152`: HOLD, an old value after a withdrawal while one store is away;
+  PIP's use is not touched. On `b11121a` the scripts give the right value, or an error
+  where they give withdrawn notes back (by design).
 - Review 6 (Astra, high) on `e4fbf76`: HOLD, three faults that the batch caused, two of
   them with a normal clock. Seen again here, then repaired; its scripts
   (`proofs/astra6/`) give the right answer on `1aa69bb`.
 - `timing.R`, made-up files on kilo_temp, seconds per save in a batch on the files of
-  `a71c152`: new file 2.69, new version 2.01. Before the repairs 2.1 and 2.0 (figures of
+  `b11121a`: new file 2.67, new version 1.98. Before the repairs 2.1 and 2.0 (figures of
   the session of 20:29Z, from its thread).
 - `order-compare.R` on `63eb100` and `e4fbf76`: clock normal, equal times, clock back,
   whole seconds. `st_latest()` is the same
@@ -51,9 +53,9 @@ repair of that (`0cbca28`) treated the symptom and was taken out again (`e4fbf76
 - Search of the diff for addresses and credentials: none.
 
 ## Gaps
-- Stopping rule: PIP never goes on with a batch after a failed finish (pipdata
-  `R/parallel.R:47-68`). If check 8 finds one more blocker in that route, take the route
-  out instead of repairing it again.
+- Choice of this coordinator, for Andres to know: after a failed finish a batch can only
+  be finished again or closed; withdrawn notes cannot be recorded later. PIP never went on
+  with such a batch (pipdata `R/parallel.R:47-68`). `git revert b11121a` undoes it.
 - **Root left open: the order of versions.** `R/version_store.R:445` and
   `R/retention.R:194,403` sort by `created_at` as text. Row order cannot replace it:
   in `pip` the first 32,503 rows are not in the order of the saves. Why is UNKNOWN (the

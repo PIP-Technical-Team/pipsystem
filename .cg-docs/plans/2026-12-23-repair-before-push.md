@@ -100,3 +100,8 @@ is the symptom, and left cases open; `e4fbf76` takes it out. Root repair, with i
 plan: the catalog gives each version a sequence number under its lock; rows without one
 keep the time order. Rows alone do not show the order in some old catalogs
 (`proofs/saved-order.R`: 49 files of the store `pip`).
+
+**Also taken out: going on with a batch after a failed finish** (stamp `b11121a`).
+Reviews 6, 7 and 8 each found an old value there without an error. Root: the memory of
+the batch and the drive can disagree. PIP never uses the route. After a failed finish the
+stores are not read or changed; finishing again or closing the batch are the two ways out.

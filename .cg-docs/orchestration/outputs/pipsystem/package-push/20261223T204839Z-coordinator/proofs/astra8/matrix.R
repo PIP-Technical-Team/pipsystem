@@ -1,0 +1,51 @@
+source("common.R")
+st_init(file.path(root,"a"),alias="aa",verbose=FALSE)
+st_init(file.path(root,"a"),alias="aaa",verbose=FALSE)
+save <- function(v,f="x.rds",a="a",p=NULL) st_save(v,f,alias=a,parents=p,verbose=FALSE)
+p <- save(8L,"p.rds")
+pp <- list(list(path=p$path,version_id=p$version_id))
+invisible(save(0L,p=pp))
+before <- .st_catalog_read("a")
+st_batch_start(c("a","aa","aaa","b"))
+disk <- function() .st_catalog_read_disk(.st_catalog_path("a"))
+check <- function(){
+  b <- st_state_get("batch")
+  a <- as.character(.st_catalog_path("a"))
+  stopifnot(isTRUE(all.equal(b$start[[a]],disk())))
+  for(k in c("versions","artifacts","parents_index")) stopifnot(data.table::address(b$start[[a]][[k]])!=data.table::address(b$catalogs[[a]][[k]]))
+}
+check()
+invisible(save(1L,a="aaa",p=pp)); early <- st_batch_take()
+invisible(save(2L,a="aa",p=pp))
+invisible(save(3L,a="b"))
+check()
+bad <- function(n=list()){
+  write <- .st_catalog_write
+  testthat::with_mocked_bindings({
+    stopifnot(tryCatch(st_batch_finish(n),error=conditionMessage)=="offline")
+  },.st_catalog_write=function(cat,path){
+    if (path==.st_catalog_path("b")) stop("offline")
+    write(cat,path=path)
+  },.package="stamp")
+  check()
+}
+bad(); bad()
+old <- st_batch_take()
+invisible(save(4L,a="aaa",p=pp))
+check()
+bad(c(early,old,old))
+late <- st_batch_take()
+stopifnot(nrow(st_versions("x.rds","a"))==4)
+check()
+invisible(save(5L,a="aa",p=pp))
+bad(rev(late))
+good <- disk()
+.st_catalog_write(before,alias="a")
+msg <- tryCatch(st_batch_finish(),error=conditionMessage)
+stopifnot(grepl("lost its catalog",msg))
+.st_catalog_write(good,alias="a")
+stopifnot(st_batch_finish()==1L)
+cat("known versions check refused old catalog; restored and retried\n")
+art <- disk()$artifacts
+id <- art$latest_version_id[basename(art$path)=="x.rds"]
+cat("query",st_load_version("x.rds",id,alias="a",verbose=FALSE),"n_versions",art$n_versions[basename(art$path)=="x.rds"],"parents",nrow(st_children("p.rds",alias="a")),"\n")
