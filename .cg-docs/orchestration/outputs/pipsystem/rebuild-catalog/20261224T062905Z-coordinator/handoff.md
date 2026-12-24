@@ -29,7 +29,7 @@ gone out of date, now only calls it. No real store was rebuilt.
 - pipsystem: the plan, this folder, NEXT.md; rows in `experiments/m3/steps.md` (not committed, question 3).
 
 ## Checks run (on 73e7a6a, session of 08:29Z; the same on e8c4862 and 87e0e76)
-- `damage-sweep.R`: every file and folder of a made-up store damaged one at a time, 390 damages in three note formats.
+- `damage-sweep.R`: every file and folder of a made-up store damaged one at a time, 482 damages in three note formats.
   No cut, emptied or altered file gave a silent wrong list. Silent: only deletions that leave no trace (help).
 - Full suite in parallel: 46 files, 553 blocks, 5,385 checks, 0 failed, 0 errors, 0 skipped. Each new test failed on the commit before.
 - The same comparison with the 12 real stores, read-only: 0 differences in hash, code, size, time, notes and
