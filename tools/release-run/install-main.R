@@ -21,7 +21,6 @@ Sys.setenv(PIP_ROOT_DIR = dirname(read_pip_main(".")))
 # The versions main asks for are written in pipdata's own DESCRIPTION.
 pipdata_checkout <- path.expand("~/Developer/pip-backend-v2/pipdata")
 pipster_checkout <- path.expand("~/Developer/pip-backend-v2/pipster")
-stamp_checkout   <- path.expand("~/Developer/pub-Rpackages/stamp")
 system2("git", c("-C", shQuote(pipdata_checkout), "fetch", "--quiet", "origin"))
 description <- system2(
   "git",
@@ -58,19 +57,9 @@ overrides <- c(
   # pipeline folder when the package loads, and makes new_pip_release()
   # register the release only. pipdata main still pins an older commit.
   pipfun = "PIP-Technical-Team/pipfun@a5b8ca60d180921a373080f6a1da0299ebc2629f",
-  # stamp branch run/release-20261207-test: stamp's master (which now holds
-  # the two earlier fixes: saving on a network share mounted on macOS, and
-  # finding a file by its place inside its store) plus two fixes that each
-  # have their own branch. (1) Pull request 25: a save that stopped half way
-  # is saved again, so its version is recorded, and a failed save keeps its
-  # reason. (2) The move of the snapshot folder is tried for about 47
-  # seconds, not 2 (decision D8). M3 December 23, branch perf/batch-saves
-  # (local commit): stamp accepts its own records from any address, a save
-  # makes fewer trips to the network drive, and several processes can save at
-  # the same time (st_batch_start()).
-  stamp = paste0(
-    "local:", stamp_checkout, "@748bec3fb19c7352479061b2d395cb6c1ca41364"
-  ),
+  # perf/batch-saves includes portable records and checks that incomplete
+  # saves cannot be reused. Install before pipdata on the test release.
+  stamp = "randrescastaneda/stamp@71a137bc36d8a23080d334462b36ca66a916a7e7",
   # pipaux branch run/release-20261207-test: main plus three fixes that each
   # have their own branch: the duplicate-key check works when pipaux is run
   # from a script; PFW keeps its own region codes; GDM finds its inventory
