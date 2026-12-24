@@ -19,9 +19,8 @@ need to divide the work in to different sessions, apart from the main coordinato
 SESSION 1: 5 average, 7 yes, 8 yes." and "SESSION 2 [...] work on adding that
 functionality into `dlw`" (the `fileserver` option of the Stata package `datalibweb`).
 
-- **Session 1**, thread "PIP session 1: imputations, Table Maker, storage". Owns `pipdata`
-  and `pipster`. Question 5 in code; the way to the Windows run of question 7; for question
-  8 only a timing on made-up files.
+- **Session 1** awaits the final review. See questions 5, 7 and 8 and handoff
+  `session-1-answers/20261224T004103Z-coordinator`. No release files changed.
 - **Session 2** finished locally. Direct drive access works for all 16 surveys.
   See question 4 and handoff `session-2-dlw-fileserver/20261224T005540Z-coordinator`.
 
@@ -91,40 +90,38 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
    The 16 are BRA 2024, CAN 2022, CHE 2024, COM 2020 and 2024, CRI 2025,
    ECU 2025, IND 1987, ISR 2022, MDA 2024, MEX 2024, MLT 2024, UGA 2023,
    USA 2024, UZB 2025 and ZAF 2022.
-5. **Imputed welfare: average or pool?** Six surveys (NGA 2010, 2012 and 2015, SSD
-   2016, ZMB 2022, ZWE 2019). Root cause: the old pipeline calculates each number
-   once per imputation and averages (rules R136, R137, without a mark); the new
-   code puts all imputations together. The Gini moves by up to 0.23%.
-   Recommended: average, as public PIP does and as is usual for imputations.
-   Blocks the push of pipdata, because the review counts it as an open finding.
-   **Answered 2026-12-23: "5 average".** Session 1 makes the change.
+5. **Imputed welfare.** Andres answered "5 average" on 2026-12-23 in
+   "Portable Stamp Record Lookup" (`6ad4224`). The label survived cleaning and
+   price conversion but estimates ignored it. Now each draw counts once.
+   All 162 public comparisons passed at 0.01%, and the other 2,904 files
+   were unchanged. Local pipster `c0e404f` and pipdata `baccc33`. Questions
+   9 and 10 still hold publication. See the Session 1 handoff for R136 and R137.
 6. **India 1983 and 1977: which file?** 1983: the grouped file mixes rural and
    urban points without saying which is which, and gdm has a mean for each only, so
    there is no estimate. 1977: the mean agrees with public PIP, the Gini does not
    (0.322 against 0.297), and no use of this file gives 0.297. Blocks these two.
 
-7. **Run the files with all variables (Table Maker) for the whole world?** They
-   work for Bangladesh, 15 of 15 files. They are larger than the calculator's. Both
-   packages are repaired (stamp `71a137b`, pipdata `db06e93`), but the release library
-   still holds the old ones, which can record an incomplete file as good. Recommended:
-   yes, on the Windows computer, after an install of both in the release library; a
-   "yes" covers that install and this one run on the test release. The code changed, so the
-   next full `process` calculates every survey again once; the numbers should stay the
-   same. stamp keeps what was there. Blocks M3 task 16.
-   **Answered 2026-12-23: "7 yes"**, to the text of commit `6ad4224`: the run on the Windows
-   computer, on the test release. That text did not name the install in the release library.
-   Still open: may both repaired packages be installed there for this run?
-8. **Who decides when an estimate is calculated again?** The design says stamp
-   (Decided); the code of December 23 lets pipdata decide, with seven tables, one per
-   estimate. Root cause: two places decide, and pipdata's list of reasons was not
-   complete (it ignored a change of coverage). Blocks nothing: the repair is right
-   with both answers.
-   - A (recommended): stamp decides, as designed, with one saved result per survey and
-     estimate. About 20,000 small files, so first a timing on made-up files.
-   - B: keep the seven tables and let pipdata decide. This changes the design.
-   - Andres answered "8 yes" on 2026-12-23 to the older text of commit `6ad4224`: one table
-     per estimate, so that a change in one method repeats only that estimate. That aim is
-     settled and holds in A and in B. A or B is still open: do not read the yes as either.
+7. **May the Windows test release use the repaired packages?** Andres
+   answered "7 yes" on 2026-12-23 in "Portable Stamp Record Lookup" to
+   `6ad4224`. That covers one worldwide Table Maker run on Windows for
+   `20261207_TEST`. Installing packages was outside the question. The old
+   code can accept an incomplete save. This blocks M3 task 16.
+   - A (recommended) installs stamp, pipster and pipdata in the Windows
+     release library after publication and version checks. A wrong version
+     can affect later runs. Prior packages can be reinstalled.
+   - B leaves the library unchanged and defers the run. See the handoff
+     for the order of checks and the Windows commands.
+8. **Who decides when to repeat an estimate?** Andres answered "8 yes" on
+   2026-12-23 in "Portable Stamp Record Lookup" to `6ad4224`. A method change
+   repeats only that estimate. The storage choice remains open. Two places
+   currently decide when to repeat work and once missed a coverage change.
+   - A keeps stamp responsible as designed. At the Mac test rate, 20,000
+     separate results would take about 17 h 40 min to save and 1 h 36 min
+     to read. Recommended before committing to A, repeat the timing on Windows.
+   - B keeps seven tables and gives pipdata responsibility. This requires
+     changing the design. The same 60 made-up rows took 3.17 s to save
+     together and 0.36 s to read, against 63.62 s and 5.74 s in 20 files.
+   - Neither choice blocks the estimates repair. No design change was made.
 9. **Shares of each tenth of the population (deciles): keep the published method?**
    When people at the limit of a tenth have the same income, the share depends on the
    order of the rows. Root cause: wbpip gives a whole observation to one tenth instead
