@@ -219,7 +219,13 @@ Approval source: [remaining M0 decisions](.cg-docs/brainstorms/2026-10-07-m0-rem
 
 Approval source: Andres, in chat, 2026-12-24 ("8 B"), recorded in [the handoff of that day](.cg-docs/orchestration/outputs/pipsystem/answers-20261224/20261224T145500Z-coordinator/handoff.md). Code: `pd_estimate_invalid()` and `pd_estimate_method()` in pipdata, `R/pd_survey_estimates.R`.
 
-**Decided. Rebuild and failure policy.** Artifacts are eligible to rerun when an input or rule changes. In incremental mode, successful unchanged work is skipped. An unchanged deterministic failure waits for analyst review and an input or rule change. An external service failure is eligible on the next analyst-started execution. There are no automatic runs or retry loops.
+**Decided. Rebuild and failure policy.** Artifacts are eligible to rerun when an input or rule changes. In incremental mode, successful unchanged work is skipped. An unchanged deterministic failure waits for analyst review and an input or rule change. An external service failure is eligible on the next analyst-started execution. There are no automatic runs or retry loops, with one exception.
+
+**Decided. One second try on our own drive.** When something fails in a stage that reads and writes only our own drive (`validate`, `process`, `estimates`), or the drive is lost during it, the release runner starts that stage one second time, and the second result is final. Saved work is not done again. Stages that use GitHub or Datalibweb get no second try. Any other error stops the stage.
+
+- **Why:** the network drive can fail for a moment. One second try repairs that without hiding an error that is always there.
+
+Approval source: Andres, in chat, 2026-12-24 ("allow one second try on our drive"), recorded in [the handoff of that day](.cg-docs/orchestration/outputs/pipsystem/answers-20261224/20261224T145500Z-coordinator/handoff.md). Code: `run_one_stage()` in `tools/release-run/run-release.R`.
 
 **Decided. `stamp` stays domain agnostic.** It knows artifacts, hashes, parents, and versions. It never learns what a survey, a CPI series, or a release is. PIP-specific runtime concepts live in the PIP packages. Release orchestration lives in `pipdata`; `pipsystem` is the design and evidence workspace.
 
@@ -252,7 +258,7 @@ Approval source: [confirmed M1 decisions](.cg-docs/brainstorms/2026-10-07-m1-cod
 
 **Open.** Moving logging into a general package usable outside PIP.
 
-The section 6 rebuild and failure policy replaces the automatic transient-retry proposal. Failure records supply status; stamp selects work; logs record events. **Open.** Failure classification, generic persistent status integration, exact record schema, and interaction with Force mode. No Force override or retry loop is selected.
+The section 6 rebuild and failure policy, with its one second try on our own drive, replaces the automatic transient-retry proposal. Failure records supply status; stamp selects work; logs record events. **Open.** Failure classification, generic persistent status integration, exact record schema, and interaction with Force mode. No Force override or retry loop is selected.
 
 Approval sources: [first M0 decisions](.cg-docs/brainstorms/2026-10-07-m0-settle-the-design.md), lines 98-107,126,133-142; [remaining M0 decisions](.cg-docs/brainstorms/2026-10-07-m0-remaining-design-decisions.md), lines 232-239. Full analyst workflows and exact feedback columns remain Open.
 
@@ -387,7 +393,7 @@ Approval for registered-repository write access: direct user instruction to remo
 11. Whether `targets` is fully replaced.
 12. pipload's adapter boundary is Decided. fst/qs2 compatibility, separate metadata-artifact paths versus sidecars, and pinned metadata integration remain Open (section 10).
 13. Interface and platform.
-14. The revised failure policy is Decided, with no automatic runs or retry loops. Classification, Force interaction, persistent failure/status integration, and exact record schema remain Open (sections 6-7).
+14. The revised failure policy is Decided, with no automatic runs or retry loops except one second try on our own drive (section 6). Classification, Force interaction, persistent failure/status integration, and exact record schema remain Open (sections 6-7).
 15. Correction history is Decided: retain replaced versions and dated references. Atomic capture, historical reads, freeze enforcement, and release-aware retention mechanisms remain Open (section 8).
 16. The method of the decile shares, to decide before a release. When people at the limit of a tenth have the same income, the share depends on the order of the rows, because `wbpip` gives a whole observation to one tenth instead of dividing its weight. For now the published method stays (Andres, 2026-12-24, "9 A"). Against public PIP, 1,556 of 25,300 shares differ, by 0.002 percentage points in the middle case and 0.13 at most; the order of the rows may not explain all of them.
 

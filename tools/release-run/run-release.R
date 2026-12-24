@@ -69,16 +69,19 @@
 #   all       aux, download, validate, process, estimates and record
 #
 # Every stage starts a fresh R session, finds the pipeline drive by its
-# address, and points R at the release. If the drive is lost, the stage waits
-# and starts again; work already saved is not redone.
+# address, and points R at the release. `validate`, `process` and `estimates`
+# read and write only our own drive. When something fails in them, or the drive
+# is lost, they get one second try; work already saved is not done again. Every
+# other stage, and any other error, waits for the analyst, who gives the same
+# command again (SYSTEM_DESIGN.md, section 6).
 
 release  <- "20261207"
 identity <- "TEST"
 
-retry_wait_seconds <- 300
-most_tries         <- 4L
+drive_wait_seconds <- 300
 drive_lost_status  <- 75L
 some_failed_status <- 76L
+own_drive_stages   <- c("validate", "process", "estimates")
 
 stages    <- c(
   "check", "release", "aux", "download", "validate", "process", "estimates",
@@ -153,7 +156,7 @@ source("tools/release-run/main-library.R")
 source("experiments/one-survey/local-root.R")
 
 
-# ---- Supervisor: start the stage, and start it again if the drive is lost --
+# ---- Supervisor: start the stage, with one second try on our own drive -----
 
 run_one_stage <- function(stage) {
   script <- "tools/release-run/run-release.R"
@@ -177,47 +180,26 @@ run_one_stage <- function(stage) {
     "--worker"
   )
 
-  tries <- 0L
-  second_pass <- FALSE
-  repeat {
-    status <- system2(program, command)
-
-    # Some surveys failed. In `process`, a file on the network drive can fail
-    # for a moment, so they are tried once more; the ones already saved are
-    # not done again. No other stage is tried again: the design wants no
-    # automatic retries (SYSTEM_DESIGN.md, section 6), and `process` is an
-    # older exception that waits for Andres's decision (NEXT.md).
-    if (status == some_failed_status) {
-      if (second_pass || stage != "process") {
-        return(status)
-      }
-      second_pass <- TRUE
-      message(
-        format(Sys.time(), "%H:%M"),
-        " Some surveys failed. They are tried once more."
-      )
-      next
-    }
-    if (status == 0L) {
-      return(0L)
-    }
-
-    # The network drive can go away, or stop answering for a moment and then
-    # say that a folder does not exist. Every stage goes on from what is
-    # saved, so a stage that stopped is started again. A real error stops it
-    # every time, so there is a limit.
-    tries <- tries + 1L
-    if (status != drive_lost_status && tries > most_tries) {
-      return(status)
-    }
-    wait_seconds <- if (tries <= 2L) 30 else retry_wait_seconds
-    message(
-      format(Sys.time(), "%H:%M"), " The stage stopped. ",
-      if (status == drive_lost_status) "The pipeline drive was lost. ",
-      "Trying again in ", wait_seconds, " seconds."
-    )
-    Sys.sleep(wait_seconds)
+  status <- system2(program, command)
+  can_try_again <- stage %in% own_drive_stages &&
+    status %in% c(some_failed_status, drive_lost_status)
+  if (!can_try_again) {
+    return(status)
   }
+
+  # The second try does only what is not saved yet. Its result is final.
+  now <- format(Sys.time(), "%H:%M")
+  if (status == drive_lost_status) {
+    message(
+      now, " The pipeline drive was lost. One second try in ",
+      drive_wait_seconds, " seconds."
+    )
+    Sys.sleep(drive_wait_seconds)
+  } else {
+    message(now, " Some failed. They are tried once more.")
+  }
+
+  return(system2(program, command))
 }
 
 if (!is_worker) {
@@ -228,6 +210,11 @@ if (!is_worker) {
     if (status == some_failed_status) {
       with_failures <- c(with_failures, one)
     } else if (status != 0L) {
+      message(
+        format(Sys.time(), "%H:%M"), " Stage '", one, "' stopped",
+        if (status == drive_lost_status) ": the pipeline drive was lost",
+        ". What is saved is kept: give the same command again to go on."
+      )
       quit(save = "no", status = status)
     }
   }
@@ -640,8 +627,8 @@ write_stage_time(
 )
 
 if (inherits(result, "error")) {
-  # A stage that failed because the drive went away is tried again later.
-  # Any other error is a real one: show it and stop.
+  # Tell a lost drive from any other error: only the first can get a second
+  # try. The other is a real one: show it and stop.
   if (drive_was_lost) {
     message("Stage '", stage, "' stopped: ", conditionMessage(result))
     quit(save = "no", status = drive_lost_status)
@@ -775,7 +762,7 @@ if (identical(stage, "process") && is.list(result) &&
 
 # A run that stopped before its end is not a finished stage, although pipdata
 # returns its result like any other. What failed because the drive went away
-# is done again; what is already saved is not.
+# is told as a lost drive, not as a failed survey.
 failed      <- count_failed[[stage]](result)
 was_stopped <- inherits(result, "pipdata_pipeline_result") &&
   isTRUE(result$terminal)

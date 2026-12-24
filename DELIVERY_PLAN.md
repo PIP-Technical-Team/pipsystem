@@ -42,7 +42,8 @@ and saved examples for **07–08** independently.
    and [design](SYSTEM_DESIGN.md#6-dependencies-and-rebuild-rules). Ask
    Andres about methods, unresolved design, scope, publishing and each run
    that writes shared results or calls live DatalibWeb, the survey source.
-   No automatic runs or retries.
+   No automatic runs or retries, except one second try on our own drive
+   (design, section 6).
 4. At each checkpoint, compare results with the acceptance test, record the
    exact versions, update the matching ClickUp task and the verified
    [roadmap](roadmap.json) status. Keep dates here and in ClickUp together.

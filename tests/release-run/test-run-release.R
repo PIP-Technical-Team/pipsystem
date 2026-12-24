@@ -8,21 +8,38 @@
 
 suppressPackageStartupMessages(library(testthat))
 
+DRIVE_LOST <- 75L
 SOME_FAILED <- 76L
 CHAIN <- c("aux", "download", "validate", "process", "estimates", "record")
+# The stages that read and write only our own drive get one second try.
+OWN_DRIVE <- c("validate", "process", "estimates")
 
 
 # ---- Stand-in packages -----------------------------------------------------
 
 # Each stand-in returns what the real function returns, cut to the parts the
-# script reads. FAKE_FAILS names the stages that report failures. FAKE_CALLS
-# is a file that gets one line per call.
+# script reads. FAKE_CALLS is a file that gets one line per call. These name the
+# stages that go wrong: FAKE_FAILS (some surveys fail), FAKE_STOPS (an error)
+# and FAKE_LOSES_DRIVE (the drive goes away, then an error). With
+# FAKE_PASSES_LATER they go wrong only the first time.
 stand_ins <- list(
 
   pipfun = '
     called <- function(stage) {
       cat(stage, "\\n", sep = "", file = Sys.getenv("FAKE_CALLS"), append = TRUE)
-      stage %in% strsplit(Sys.getenv("FAKE_FAILS"), ",")[[1L]]
+      is_first <- sum(readLines(Sys.getenv("FAKE_CALLS")) == stage) == 1L
+      goes_wrong <- function(how) {
+        named <- stage %in% strsplit(Sys.getenv(how), ",")[[1L]]
+        named && (is_first || !nzchar(Sys.getenv("FAKE_PASSES_LATER")))
+      }
+      if (goes_wrong("FAKE_LOSES_DRIVE")) {
+        unlink(Sys.getenv("FAKE_ROOT"), recursive = TRUE)
+        stop("the folder does not exist")
+      }
+      if (goes_wrong("FAKE_STOPS")) {
+        stop("a real error")
+      }
+      goes_wrong("FAKE_FAILS")
     }
     setup_working_release <- function(...) invisible(NULL)
     get_pip_folders <- function(...) Sys.getenv("FAKE_ROOT")
@@ -71,11 +88,6 @@ stand_ins <- list(
     }
     pd_run_pipeline <- function(...) {
       failed <- pipfun::called("process")
-      calls <- readLines(Sys.getenv("FAKE_CALLS"))
-      if (nzchar(Sys.getenv("FAKE_PASSES_LATER")) &&
-          sum(calls == "process") > 1L) {
-        failed <- FALSE
-      }
       structure(
         list(terminal = FALSE, counts = list(failed = as.integer(failed))),
         class = "pipdata_pipeline_result"
@@ -125,10 +137,12 @@ library_folder <- file.path(work, "library")
 dir.create(library_folder, recursive = TRUE)
 dir.create(file.path(work, "tools/release-run"), recursive = TRUE)
 dir.create(file.path(work, "experiments/one-survey"), recursive = TRUE)
-invisible(file.copy(
-  "tools/release-run/run-release.R",
-  file.path(work, "tools/release-run")
-))
+# The one change in the copy: it does not wait before the second try.
+script <- readLines("tools/release-run/run-release.R")
+wait_line <- which(script == "drive_wait_seconds <- 300")
+stopifnot(length(wait_line) == 1L)
+script[wait_line] <- "drive_wait_seconds <- 0"
+writeLines(script, file.path(work, "tools/release-run/run-release.R"))
 writeLines(
   sprintf(
     "use_main_library <- function() .libPaths(c(\"%s\", .libPaths()))",
@@ -136,8 +150,12 @@ writeLines(
   ),
   file.path(work, "tools/release-run/main-library.R")
 )
+# Like the real one, it connects the drive again when it is not there.
 writeLines(
-  "read_pip_main <- function(...) Sys.getenv(\"FAKE_ROOT\")",
+  "read_pip_main <- function(...) {
+    dir.create(Sys.getenv(\"FAKE_ROOT\"), showWarnings = FALSE)
+    Sys.getenv(\"FAKE_ROOT\")
+  }",
   file.path(work, "experiments/one-survey/local-root.R")
 )
 sources <- mapply(
@@ -158,7 +176,8 @@ run_release <- function(stage, fails = "", ...) {
   file.create(calls)
   withr::local_dir(work)
   withr::local_envvar(
-    FAKE_ROOT = work, FAKE_CALLS = calls, FAKE_FAILS = fails,
+    FAKE_ROOT = file.path(work, "drive"), FAKE_CALLS = calls,
+    FAKE_FAILS = fails,
     GITHUB_PAT = "made-up", ...
   )
   output <- suppressWarnings(system2(
@@ -195,11 +214,11 @@ for (failing in setdiff(CHAIN, "record")) {
       run$output,
       paste0("Finished, with failures in: ", failing, "\\.")
     )
-    # Only `process` is tried once more. Validation is called once here,
-    # because both made-up countries are in one group.
+    # Validation has one call per try, because both made-up countries are in
+    # one group.
     expect_identical(
       sum(run$calls == failing),
-      if (failing == "process") 2L else 1L
+      if (failing %in% OWN_DRIVE) 2L else 1L
     )
   })
 }
@@ -224,11 +243,47 @@ test_that("the stages that failed are named together", {
   expect_match(run$output, "with failures in: download, estimates\\.")
 })
 
-test_that("surveys that pass the second time are not a failure", {
-  run <- run_release("process", fails = "process", FAKE_PASSES_LATER = "yes")
+for (own in OWN_DRIVE) {
+  test_that(paste("what passes the second time in", own, "is no failure"), {
+    run <- run_release(own, fails = own, FAKE_PASSES_LATER = "yes")
 
-  expect_identical(run$status, 0L)
-  expect_identical(run$calls, c("process", "process"))
+    expect_identical(run$status, 0L)
+    expect_identical(run$calls, c(own, own))
+  })
+
+  test_that(paste("a drive lost once in", own, "gets one second try"), {
+    run <- run_release(own, FAKE_LOSES_DRIVE = own, FAKE_PASSES_LATER = "yes")
+
+    expect_identical(run$status, 0L)
+    expect_identical(run$calls, c(own, own))
+  })
+
+  test_that(paste("a drive lost twice in", own, "ends the run"), {
+    run <- run_release(own, FAKE_LOSES_DRIVE = own)
+
+    expect_identical(run$status, DRIVE_LOST)
+    expect_identical(run$calls, c(own, own))
+    expect_match(run$output, "the pipeline drive was lost\\. What is saved")
+  })
+}
+
+test_that("a lost drive gives the other stages no second try", {
+  for (other in setdiff(CHAIN, OWN_DRIVE)) {
+    run <- run_release(other, FAKE_LOSES_DRIVE = other)
+
+    expect_identical(run$status, DRIVE_LOST)
+    expect_identical(run$calls, other)
+  }
+})
+
+test_that("a real error stops the chain at once", {
+  for (stopping in CHAIN) {
+    run <- run_release("all", FAKE_STOPS = stopping)
+
+    expect_false(run$status %in% c(0L, DRIVE_LOST, SOME_FAILED))
+    expect_identical(run$calls, CHAIN[seq_len(match(stopping, CHAIN))])
+    expect_match(run$output, "a real error")
+  }
 })
 
 test_that("a download whose list was not saved is a failure", {
