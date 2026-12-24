@@ -1,7 +1,7 @@
 # Plan: stamp records the order of the versions
 
-Revision 3. Two fresh Astra helpers checked revisions 1 and 2 ("agree with changes"); all
-changes asked of revision 2 are taken here. Base: stamp
+Revision 4 (revision 3 plus one limit, "Pruning can move the order"). Two fresh Astra
+helpers checked revisions 1 and 2 ("agree with changes"); all changes asked are taken. Base: stamp
 `perf/batch-saves` at `71a137bc36d8a23080d334462b36ca66a916a7e7`. "Coordinator" is the
 AI session. Evidence: handoff `version-order/20261224T002900Z-coordinator`, `proofs/`.
 
@@ -68,6 +68,17 @@ Andres.
   when they prune. The full repair needs the new stamp on both computers. Pruning keeps
   the last save for sure only when that save has a number and none without one follows it.
   PIP does not prune (`retain_versions = Inf`).
+- **Pruning can move the order** of what is left, without a save. When it deletes the last
+  row without a number, the numbers before it count again: saves 1 and 2 with numbers, 3
+  by an older stamp, the clock back each time, give `1 2 3`, and after "keep two" `2 1`.
+  That is the true order; today's stamp would keep 1. With pruning by both stamps, 8,000
+  random histories: newest version never worse than today, and never worse after such a
+  move (`simulate-prune.R`, handoff `version-order/20261224T052900Z-coordinator`).
+- **A deletion that stops halfway** can leave the pointer on a version whose folder is broken,
+  when pruning moves the order (above) at the same time. Today's stamp does not do this.
+  Not repaired: it needs mixed stamps, a clock that steps back, pruning and a failed deletion.
+- **Two processes that save one file in one batch** (the help forbids it) repeat numbers without
+  an error. No sign of it in the four stores pipdata saves in batches (`same-file.R`).
 - **One writer at a time.** On the Mac's network drive the lock can run without locking
   (`R/IO_core.R:1584-1629`). Two processes that write one catalog at once can give the same
   number, or lose a row, as today. A batch exists for that.
@@ -86,3 +97,10 @@ Andres.
 
 Rules: smallest change that works; no safeguard for what a rerun can repair; one check
 per step; no country exceptions.
+
+## Result (2026-12-24)
+
+Steps 1 to 5 are done, and the branch is on GitHub: stamp `615d88beed0025c971586cf08fec8d867c788627` on `fix/version-order`.
+Evidence: handoff `version-order/20261224T052900Z-coordinator`. The reviews added one rule:
+pruning works only on the versions that `st_versions()` lists. A catalog row without a time is not
+listed: it is neither counted nor deleted, and never becomes the newest because of a pruning.

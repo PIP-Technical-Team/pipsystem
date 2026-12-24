@@ -2,7 +2,7 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** PIP coordinator (timer), thread `b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b`, since 2026-12-24T05:29Z
+**Running now:** nobody
 
 **Last daily page:** 2026-12-23
 
@@ -11,10 +11,9 @@ The timer's sessions read this file first and update it last. Rules:
 `DELIVERY_PLAN.md`; this file only points to it. "Andres" is the user;
 "coordinator" is the AI session.
 
-## Taken: two sessions Andres asked for on December 23
+## Finished: two sessions Andres asked for on December 23
 
-The timer's sessions leave these alone, and do not edit `pipdata`, `pipster` or `dlw`
-while they run. Andres, 2026-12-23, thread "Portable Stamp Record Lookup": "I think we
+Both have finished, so `pipdata`, `pipster` and `dlw` are free again. Andres, 2026-12-23, thread "Portable Stamp Record Lookup": "I think we
 need to divide the work in to different sessions, apart from the main coordinator session:
 SESSION 1: 5 average, 7 yes, 8 yes." and "SESSION 2 [...] work on adding that
 functionality into `dlw`" (the `fileserver` option of the Stata package `datalibweb`).
@@ -28,28 +27,13 @@ functionality into `dlw`" (the `fileserver` option of the Stata package `datalib
 
 ## Ready, in this order
 
-1. **M3 task 11, step 6:** stamp's records between Windows and this Mac.
-   - Steps 1 to 5 are done: stamp `fix/portable-records` is on GitHub at
-     `63eb100d07edeb9754903b756d3f43f6e50f93fd`, not merged or installed.
-     Handoff `m3-continue/20261223T025500Z-coordinator`; its Gaps say how to run step 6.
-   - Andres's approval (2026-12-22, thread "Portable Stamp Record Lookup"):
-     "steps 1 to 6; both helpers (Astra at high writes, a fresh Opus at high
-     reviews); made-up files in kilo_temp; one push of the new stamp branch
-     fix/portable-records". The push is used. "Not approved: merge, pull request,
-     release, install in the release library, switching a stage, any real-data run."
-   - Done means: Andres has the Windows result. Then one ClickUp comment on
-     1gar0bknz55.
-2. **stamp numbers its saves.** Plan `.cg-docs/plans/2026-12-24-stamp-version-order.md`,
-   revision 3, steps 1 to 5, on a new branch `fix/version-order` from `71a137b`. Two fresh
-   Astra helpers checked the plan ("agree with changes", all taken), so it may start.
-   Root cause: stamp works out the newest version from the clock. Not urgent: never seen in
-   the test release. A prototype is in the handoff `version-order/20261224T002900Z-coordinator`.
-3. **Waits for the end of session 1, which owns `pipdata`: repair its
-   `data-raw/rebuild_stamp_catalog.R`,** which writes a store's list of
+1. **Repair pipdata's `data-raw/rebuild_stamp_catalog.R`,** which writes a store's list of
    files again when it is damaged. Do not run it before that. Root cause: it starts from an
    empty list, so it loses the store's ID, and it asks stamp for identifiers without
-   naming the store. Evidence: the same handoff, Gaps. Test on made-up damaged stores.
-4. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
+   naming the store. Evidence: handoff `version-order/20261224T002900Z-coordinator`, Gaps.
+   Test on made-up damaged stores, with stamp `615d88b`. It also loses the save numbers; the
+   order then goes by time until the next save, which that stamp allows.
+2. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
    December 18: read the latest handoffs and `experiments/m3/steps.md` first, and
    check that the task is still open and needs no real-data run.
 
@@ -107,7 +91,9 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
    there is no estimate. 1977: the mean agrees with public PIP, the Gini does not
    (0.322 against 0.297), and no use of this file gives 0.297. Blocks these two.
 
-7. **May the Windows test release use the repaired packages?** Andres
+7. (News of 2026-12-24: stamp `615d88b`, branch `fix/version-order`, holds the repaired stamp plus
+   the save numbers. Recommended as the stamp to install in A.)
+   **May the Windows test release use the repaired packages?** Andres
    answered "7 yes" on 2026-12-23 in "Portable Stamp Record Lookup" to
    `6ad4224`. That covers one worldwide Table Maker run on Windows for
    `20261207_TEST`. Installing packages was outside the question. The old
@@ -155,6 +141,16 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
       stopped with an error starts again only when the drive was lost.
     - B: follow the design as written: take out both, and Andres starts the stage again.
 
+12. **Run one test on Windows** (M3 task 11, step 6). stamp must accept its own records when a
+    store is opened from Windows and from this Mac. Root cause it tests: records used to name a
+    store by its address, which differs between the two. The half on this Mac passed on
+    2026-12-24. Made-up files only; it installs nothing and takes a few minutes. Andres
+    approved step 6 on 2026-12-22. In R on Windows, with the kilo_temp folder of
+    `.pip-storage-map.md` in place of `<kilo_temp>`:
+    `source("<kilo_temp>/m3-records/records-test.R"); records_test()`
+    Then reply with the RESULT line. After that a session runs it on this Mac again, deletes the
+    folder and writes one ClickUp comment on 1gar0bknz55. Blocks the end of task 11.
+
 ## Sessions started by the timer
 
 | Start (UTC) | Item | Result | Handoff |
@@ -166,4 +162,4 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 | 2026-12-23T22:29Z | Repair pipdata, steps 4 and 5 | done: `db06e93` on `feat/m3-working-version`, fresh review clean; push waits for questions 5, 9 and 10, and pipster | `package-push/20261223T223000Z-coordinator` |
 | 2026-12-23T23:29Z | The runner reports failed estimates | done: the fault was in four stages, not one; all tell their failures now (`64a0b0d`, local); question 11 is new | `runner-failed-estimates/20261223T232900Z-coordinator` |
 | 2026-12-24T00:29Z | Plan: the order of versions in stamp | done: plan checked twice and corrected; a prototype works on made-up files; no package changed | `version-order/20261224T002900Z-coordinator` |
-| 2026-12-24T05:29Z | M3 task 11, step 6 (the part on this Mac), then stamp numbers its saves | running | |
+| 2026-12-24T05:29Z | M3 task 11, step 6 (the part on this Mac), then stamp numbers its saves | done: the Mac half passed, question 12 is new; stamp `615d88b` pushed to `fix/version-order` after two clean reviews | `version-order/20261224T052900Z-coordinator` |
