@@ -156,14 +156,14 @@ if (length(missing_packages)) {
   )
 }
 
-install_one <- function(reference) {
+from_github <- function(reference, quiet) {
   remotes::install_github(
     reference,
     lib          = main_library,
     dependencies = FALSE,
     upgrade      = "never",
     force        = TRUE,
-    quiet        = TRUE
+    quiet        = quiet
   )
 }
 
@@ -171,7 +171,7 @@ install_one <- function(reference) {
 # public repositories (worldbank does, for dlw). The sign-in is optional, so
 # a refused one is left out. remotes looks for one again when it gets
 # auth_token = NULL; the word FAIL tells it that this computer has none.
-install_without_sign_in <- function(reference) {
+from_github_without_sign_in <- function(reference, quiet) {
   sign_ins <- c("GITHUB_PAT", "GITHUB_TOKEN", "GITHUB_PAT_GITHUB_COM")
   before   <- Sys.getenv(sign_ins, unset = NA, names = TRUE)
   before   <- before[!is.na(before)]
@@ -184,21 +184,44 @@ install_without_sign_in <- function(reference) {
   Sys.unsetenv(sign_ins)
   Sys.setenv(GITHUB_PAT_GITHUB_COM = "FAIL")
 
-  install_one(reference)
+  from_github(reference, quiet)
 }
 
-for (reference in references) {
-  message("Installing ", reference)
+install_one <- function(reference, quiet = TRUE) {
   tryCatch(
-    install_one(reference),
+    from_github(reference, quiet),
     error = function(e) {
       if (!grepl("HTTP error 40[13]", conditionMessage(e))) {
         stop(e)
       }
       message("  GitHub refused this computer's sign-in. Trying without it.")
-      install_without_sign_in(reference)
+      from_github_without_sign_in(reference, quiet)
     }
   )
+}
+
+is_installed <- function(package, reference) {
+  library_folder <- file.path(main_library, package)
+  dir.exists(library_folder) && identical(
+    utils::packageDescription(package, lib.loc = main_library)$RemoteRef,
+    sub("^.*@", "", reference)
+  )
+}
+
+# When a package cannot be built, remotes only warns, and quiet hides why. So
+# look after each one, show the reason, and stop: the next ones need it.
+for (package in names(references)) {
+  reference <- references[[package]]
+  message("Installing ", reference)
+  install_one(reference)
+
+  if (!is_installed(package, reference)) {
+    message("  It was not installed. Once more, to show the reason:")
+    install_one(reference, quiet = FALSE)
+  }
+  if (!is_installed(package, reference)) {
+    stop(package, " was not installed. The reason is above.", call. = FALSE)
+  }
 }
 
 # Receipt: what is installed, and from which commit.
