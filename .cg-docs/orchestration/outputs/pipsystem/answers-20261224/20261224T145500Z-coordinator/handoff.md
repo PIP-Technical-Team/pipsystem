@@ -8,7 +8,7 @@ updated: 2026-12-24T15:12:00Z
 owner: main coordinator (Opus), thread "Portable Stamp Record Lookup"
 repo: /Users/acastanedaa/Developer/pip-backend-v2/pipsystem
 branch: plan/m3-widen-to-all-surveys
-head: the commit that adds this file
+head: c1040c73adb958dc27bfa93ed5fdeb35f6fb372c pushed; the commit that adds these last lines follows it
 plan: NONE
 next: Andres answers question 13 and starts the Windows steps below (NEXT.md, questions 12 and 7)
 ---
@@ -76,5 +76,7 @@ Rscript --no-init-file tools/release-run/run-release.R process --modules=ALL --b
 - The approval and the plan of 2026-12-14 (superseded) no longer match their recorded code, because an address was taken out.
 - Astra's pipdata tests and this run are local; the packages have no automatic check on GitHub for these branches (UNKNOWN).
 - Untracked `m3-continue/20261223T013443Z-coordinator/records-test.R` holds an address. Do not commit it as it is.
-- ClickUp sync: see the last line of this file.
-- Scratch that can be deleted: `~/temp/pip-runs/install-trial`, `~/temp/pip-runs/q10a`.
+- ClickUp sync: 2026-12-24T15:08Z, verified by read-back: comment 1700670000066420 on 1gar0bknz25, key
+  `[host-op:pipsystem-m3-answers-20261224-v1]`; it covers the notes that were pending since December 23. 4 calls. Pending:
+  1gar0bknz55 when M3 task 11 ends (question 12).
+- Scratch that can be deleted: `~/temp/pip-runs/q10a`. The install trial is already deleted.
