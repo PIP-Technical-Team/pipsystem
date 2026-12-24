@@ -109,10 +109,9 @@ overrides <- c(
   pipdata = paste0(
     "local:", pipdata_checkout, "@593173cf01951d984c787d4863ada558f7a97154"
   ),
-  # dlw branch fix/inventory-filename-case: master plus one fix. A file is
-  # found by its name whatever its case; without it pipdata's download call,
-  # which names the exact file, finds nothing.
-  dlw = "worldbank/dlw@5315636f9a09d823af03f8a9a81f24d684071598"
+  # Direct GMD reads are optional. This revision also keeps the fix for
+  # mixed-case filenames. The private drive setting belongs to the caller.
+  dlw = "worldbank/dlw@602de5b76638b475d9adeb79e13adde191e0d758"
 )
 references[names(overrides)] <- overrides
 

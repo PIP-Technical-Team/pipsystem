@@ -21,8 +21,10 @@ functionality into `dlw`" (the `fileserver` option of the Stata package `datalib
 
 - **Session 1** finished locally with a clean review. See questions 5, 7 and 8 and handoff
   `session-1-answers/20261224T004103Z-coordinator`. No release files changed.
-- **Session 2** finished locally. Direct drive access works for all 16 surveys.
-  See question 4 and handoff `session-2-dlw-fileserver/20261224T005540Z-coordinator`.
+- **Session 2** is running question 4 A. Leave the release and dlw to this session.
+  See question 4 and handoff `session-2-dlw-fileserver/20261224T010006Z-coordinator`.
+  The main coordinator reports that a separate dlw test run removed the Mac's
+  saved Datalibweb token, so isolate future tests with `R_KEYRING_BACKEND=env`.
 
 ## Ready, in this order
 
@@ -75,8 +77,9 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
    current branch, and pushes nothing. Blocks nothing, but a loss could not be
    repaired.
 
-4. **Approve one drive run for the 16 missing surveys?** The online service
-   refused these downloads (674, “Not subscribed”). The Mac opened all 28
+4. **Drive run for the 16 missing surveys.** Andres answered “4 A. Please go ahead.”
+   on 2026-12-23 in “PIP session 2: files from the drive in dlw”. One run only.
+   The online service refused these downloads (674, “Not subscribed”). The Mac opened all 28
    exact files on the drive, reading one row each. Eight complete files from
    five other surveys matched PIP. Only the 16 surveys are blocked.
    - A (recommended) lets the coordinator push only `dlw` branch
