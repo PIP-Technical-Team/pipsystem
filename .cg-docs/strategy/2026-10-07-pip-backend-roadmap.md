@@ -7,6 +7,11 @@ outcome: "roadmap-updated"
 
 # Strategy Session: PIP Backend Pipeline Roadmap
 
+> **Historical strategy.** The [delivery plan](../../DELIVERY_PLAN.md)
+> supersedes the original calendar and lists the current ClickUp tasks.
+> The project target is February 28, 2027. The October estimates below
+> describe the original discussion.
+
 ## Context at Session Start
 
 The roadmap had no milestones or features. The charter objective is an incremental build system for the PIP Technical Team across more than 2,000 survey databases (`compound-gpid.md:10-12`). Current Focus was Phase 1 discovery, with auxiliary consumption granularity as the first question (`compound-gpid.md:35-37` before this update; preserved in `.cg-docs/archive/charter-history.md`).

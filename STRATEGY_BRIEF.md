@@ -1,5 +1,9 @@
 # STRATEGY_BRIEF.md
 
+> **Historical brief.** Use the [delivery plan](DELIVERY_PLAN.md) for
+> current dates and task order. The project target is February 28, 2027.
+> The October dates and initial status below are preserved for context.
+
 Input for `/cg-strategy` in `pipsystem`. Written 2026-10-07.
 
 It answers every question the session asks and holds the full roadmap to create.

@@ -49,17 +49,19 @@ The [original M2 plan](2026-10-10-m2-walking-skeleton.md#L342-L378) remains the 
 
 Dependency order: reference discovery and input identification can start together. Accepted inputs -> clean pair -> deflated survey -> verified mean -> versioned release -> mutation checks. The independent reference also gates mean acceptance.
 
-## Phase 1: Establish the reference and the inputs
-
-### 1. Identify the official comparator and release inputs
+### Records-only preflight: identify the comparator and release inputs
 - **Requirements**: R1, R2
 - **Tests**: Compare archived estimate metadata and precision with the required survey identity and price basis.
 - **Owner:** `pipdata` release owner with the PIP estimate custodian; `pipaux` for inputs. Start with existing records only.
 - **Files:** archived official PIP estimate and release metadata (exact identifier UNKNOWN); `pipaux/R/aux_{cpi,ppp,pfw}.R`; `pipfun/R/working_release.R`.
 - **Test scenarios and acceptance:** record master/harmonization, income definition, population and exclusions, weights, daily units, CPI/PPP vintage and precision. For a value rounded to nearest at `d` decimals, use its documented rounding rule, at most `0.5 * 10^-d` in the same units. Do not apply that allowance to an unrounded result. Produce a cited match or name the first unmatched field. In parallel, identify exact required April inputs; distinguish the six normal metadata inputs from the four used for bounded deflation. No May defaults or substitutions.
 
-### 2. Connect acquisition, validation and the clean pair
-- **Requirements**: R2
+For each of CPI, PPP, PFW, population, GDP and PCE, cite the release owner's source record linking release, input role and exact version. Identify the four deflation inputs separately. A readable file or fresh producer run cannot establish historical membership. A mismatch or absent link is NOT VERIFIED, not a successful preflight. Record it and stop dependent work. No survey processing in preflight.
+
+## Phase 1: Establish the clean survey and metadata
+
+### 1. Connect acquisition, validation and the clean pair
+- **Requirements**: R1, R2
 - **Tests**: Exact clean and metadata readback; invalid input creates no clean version.
 - **Owner:** `pipaux`, then `pipdata`. **Prerequisite:** admitted inputs, isolated TEST store and separate real-run approval.
 - **Files:** `pipdata/R/pipdata_dlw_process.R`, `R/pipdata_get_gmd.R`, `R/pd_process_data.R`, `R/pd_dlw_clean.R`; `pipload/R/pip_read-write.R`.
@@ -67,14 +69,14 @@ Dependency order: reference discovery and input identification can start togethe
 
 ## Phase 2: Verify the mean and save the release
 
-### 3. Connect public processing to the independently saved mean
+### 2. Connect public processing to the independently saved mean
 - **Requirements**: R1, R3
 - **Tests**: Compare the independently saved estimate to the archived reference under V2.
 - **Owner:** `pipdata` orders the work; `pipster` calculates without file access. **Prerequisite:** clean pair, settings, prices and final weights.
 - **Files:** `pipdata/R/pd_run_pipeline.R`, `R/pd_deflation.R`; `pipster/R/` and its package tests. No new external dependency proposed.
-- **Tests and acceptance:** select the welfare column from the result's price metadata; do not assume `welfare_2021` and `welfare_ppp_2021_01_02` are interchangeable. Save the mean with its input and calculation versions. Compare to the independent value under the rule from step 1. A mismatch fails; absent reference is NOT VERIFIED.
+- **Tests and acceptance:** select the welfare column from the result's price metadata; do not assume `welfare_2021` and `welfare_ppp_2021_01_02` are interchangeable. Save the mean with its input and calculation versions. Compare to the independent value under the preflight rule. A mismatch fails; absent reference is NOT VERIFIED.
 
-### 4. Register and reopen the exact release
+### 3. Register and reopen the exact release
 - **Requirements**: R4
 - **Tests**: Fresh-process release retrieval; missing member must fail.
 - **Owner:** `pipdata` assembles; `stamp` versions; `pipload` reads. **Prerequisite:** accepted mean.
@@ -83,16 +85,17 @@ Dependency order: reference discovery and input identification can start togethe
 
 ## Phase 3: Prove selective reruns and simplify the account
 
-### 5. Exercise one change at a time
+### 4. Exercise one change at a time
 - **Requirements**: R5
 - **Tests**: V3-V6 from one baseline; inspect actual run counts and member versions.
 - **Owner:** `pipdata` declares parents; `stamp` alone decides. **Prerequisite:** registered baseline and separate TEST copies.
+- Before either mutation, cite the baseline dependency record and show the key of one CPI row consumed by this survey and one it did not consume. If only the table version is recorded, stop the mutation checks; return the evidence and bounded design choice to Andres. Do not implement an Open policy or count a skipped check as passed.
 - **Files:** `pipdata/R/dependency_execution.R`, `stamp/R/rebuild.R`, owning package tests and execution receipts. **Tests and acceptance:** V3-V6 below. Compare actual numerical calls as well as versions. An unchanged output after needless calculation fails. A whole-table change does not identify the consumed CPI rows; do not silently select a general algorithm.
 
-### 6. Keep one public workflow narrative
+### 5. Verify notebook-independent execution
 - **Requirements**: R6
 - **Tests**: Run the public package workflow without notebook files; compare its receipt with the narrative.
-- **Owner:** `pipsystem`. **Prerequisite:** working public calls and separate approval for standing instruction changes.
+- **Owner:** `pipsystem`. **Prerequisite:** working public calls. Keep the existing development-evidence rules in force. No instruction edit is needed for this check; the wording below is a proposal outside execution scope.
 - **Files:** `experiments/pip-pipeline.qmd`; historical `experiments/m2/`; proposed edits below. **Tests and acceptance:** the package run succeeds without a QMD present. One short account shows the public calls, selected inputs, mean comparison and exact reopen. Historical errors and fixture checks remain identifiable and linked.
 
 ## Testing Strategy
@@ -117,7 +120,7 @@ Read-only review: roadmap lines 43-56 record six of nine features done; the char
 | [Contracts](https://app.clickup.com/t/1gar0bknz1n), [stamp mechanisms](https://app.clickup.com/t/1gar0bknz1p), [engine](https://app.clickup.com/t/1gar0bknz1q) | Keep settled contracts, generic tests and engine receipts. |
 | [Auxiliary inputs](https://app.clickup.com/t/1gar0bknz1t), [acquisition](https://app.clickup.com/t/1gar0bknz1u), [format/validate](https://app.clickup.com/t/1gar0bknz1v) | Rewrite acceptance in place: April admission -> exact raw -> consumed clean pair. Preserve recovery outcomes, checksum, 38/1/0 and no-output tests. Keep In review. |
 | [Deflation](https://app.clickup.com/t/1gar0bknz20) | Keep Done at its actual scope; retain all three distinct result IDs above. Verify parent continuity in the connected work. |
-| [Mean](https://app.clickup.com/t/1gar0bknz21), [release](https://app.clickup.com/t/1gar0bknz23), [incremental checks](https://app.clickup.com/t/1gar0bknz24) | Rewrite and reorder as steps 1, 3-5. Start reference search early. Preserve separately saved estimate, exact release and mutation prerequisites. |
+| [Mean](https://app.clickup.com/t/1gar0bknz21), [release](https://app.clickup.com/t/1gar0bknz23), [incremental checks](https://app.clickup.com/t/1gar0bknz24) | Rewrite and reorder as preflight and steps 2-4. Preserve separately saved estimate, exact release and mutation prerequisites. |
 | [Fixture path](https://app.clickup.com/t/1gar0bknz5z), [save decision](https://app.clickup.com/t/1gar0bknz60) | Merge remaining work into Step 06 package tests; archive duplicates only after linking assertions, evidence and open failures. |
 | [Windows reconstruction](https://app.clickup.com/t/1gar0bknz61), [candidate comparison](https://app.clickup.com/t/1gar0bknz62) | Archive after linking Step 07 closure, Windows release correction and unresolved producer-version link. Do not delete history. |
 | [Row-change decision](https://app.clickup.com/t/1gar0bknz3f) | Keep Open. Reorder before incremental acceptance if existing parents cannot distinguish consumed rows. Seek a bounded decision before general implementation. |
@@ -145,6 +148,8 @@ A fresh R process opens the exact `20260401_TEST` release and returns the indepe
 
 | ID | Evidence Required | Command/Artifact | Required | Phase |
 |----|-------------------|------------------|----------|-------|
+| V7 | Matched reference and precision rule; six admitted April inputs; exact clean and metadata pair. | Cited preflight records plus fresh-process readback of both versions and parents. Missing item blocks Phase 1. Starting a phase does not authorize a real run or retry. | yes | 1 |
+| V8 | Baseline release can be opened by name, and cannot silently recover a missing member. | Fresh process given only `20260401_TEST`: verify all exact members. In a separate TEST copy make one member unavailable; require failure, no recalculation and no latest fallback. Preserve baseline. | yes | 2 |
 | V1 | Each consumer identifies its real producer, version and selection. | Connected release record; no hand-created parent or V04/V01 substitution. | yes | 2 |
 | V2 | Independent value, matching definitions, precision, candidate and difference. | Cited archived source and prespecified comparison; mismatch fails. | yes | 2 |
 | V3 | Unchanged rerun makes zero numerical calls and reuses the estimate version. | Actual call counts and receipts, not a preview. | yes | 3 |

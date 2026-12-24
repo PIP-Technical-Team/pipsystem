@@ -2,7 +2,7 @@
 project-name: "pipsystem"
 team: "PIP-Technical-Team"
 created: "2026-08-21"
-last-reviewed: "2026-12-16"
+last-reviewed: "2026-12-18"
 ---
 
 # pipsystem
@@ -40,19 +40,24 @@ M3 Widen to all surveys is in progress (`roadmap.json`; intent
 M0 and M2 are done. M1 stays open until row-level change detection (R1) is
 decided with M3's rerun evidence and `SYSTEM_DESIGN.md` holds the M1 findings.
 
-- Done in M3: each validated survey module of COL, JPN, BGD and CHN is saved
-  by purpose (`pip_pc` for the calculator, `pip_tm` for Table Maker) or has a
-  recorded reason; GROUP files become synthetic data. Four GROUP fits miss the
-  mean check (COL 1980 and 1989, CHN 1990 and 1993 rural).
-- Next, in the order Andres set on 2026-12-16: PFW `use_groupdata` decides
-  whether a GROUP file is used, and the CHN/IDN/IND exception in `pipaux`
-  goes; the GROUP mean gap is measured and explained, and a wbpip fix is
-  decided with Andres; a methods harvest of the old pipeline, then the bottom
-  floor by PPP round.
-- Then the first piece of the intent resumes: a mean in 2021 PPP for every
-  survey, compared with public PIP. Deflation must first read both stores and
-  handle synthetic files. The all-country run goes to the Windows server, with
-  downloads from the Mac.
-- Open: Colombia's 6 FAIL years; 3 GROUP files with no type anywhere.
+- The [delivery plan](DELIVERY_PLAN.md) links the working dates and checks
+  to the [PIP coordinator](https://app.clickup.com/t/1gar0bknz10).
+  The project target remains February 28, 2027. It is at risk.
+- [December checks](experiments/m3/steps.md) record 103 files saved by
+  purpose across COL, JPN, BGD and CHN. The grouped-data mean check passed
+  for 53 areas. PFW now controls use of grouped files and the named exception
+  in pipaux was removed from the test code. All 30 [grouped selections](notes/m3-survey-coverage.md) match PFW
+  by survey. Cleaning alone does not verify estimates.
+- The [old methods table](notes/old-pipeline-methods.md) lists 245 rules.
+  Andres kept [R032–R037](notes/m3-welfare-floor.md) on December 18.
+  Apply the minimum in local currency before conversion for each round.
+  Check kept rules once against old aggregates.
+- Resume the 2021 PPP mean comparison with public PIP. Verify exact versions
+  in both storage locations, missing prices and synthetic surveys. Start
+  with test countries, then all countries on Windows with Mac downloads.
+  Count each eligible survey once. Show failures and omissions with reasons.
+- The [floor check](notes/m3-welfare-floor.md) explains all six earlier
+  Colombia gaps with historical prices. Confirm against public PIP. Three
+  GROUP files still have no type anywhere.
 - Way of working since 2026-12-16: Claude Code from the `pipsystem` hub, the
   Syndesmos map to read code, and the rules in `AGENTS.md`.
