@@ -19,7 +19,7 @@ need to divide the work in to different sessions, apart from the main coordinato
 SESSION 1: 5 average, 7 yes, 8 yes." and "SESSION 2 [...] work on adding that
 functionality into `dlw`" (the `fileserver` option of the Stata package `datalibweb`).
 
-- **Session 1** awaits the final review. See questions 5, 7 and 8 and handoff
+- **Session 1** finished locally with a clean review. See questions 5, 7 and 8 and handoff
   `session-1-answers/20261224T004103Z-coordinator`. No release files changed.
 - **Session 2** finished locally. Direct drive access works for all 16 surveys.
   See question 4 and handoff `session-2-dlw-fileserver/20261224T005540Z-coordinator`.
