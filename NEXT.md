@@ -2,7 +2,7 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** timer thread `b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b`, since 2026-12-24T08:29Z
+**Running now:** timer thread `b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b`, since 2026-12-24T09:30Z
 
 **Last daily page:** 2026-12-23
 
@@ -175,3 +175,4 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 | 2026-12-24T06:29Z | Repair pipdata's `rebuild_stamp_catalog.R` | built, reviewed and repaired; two last checks were running when the next session began | `rebuild-catalog/20261224T062905Z-coordinator` |
 | 2026-12-24T07:29Z | The same, going on | Astra said HOLD with 4 real faults; all repaired (`d011c19`, local), suite and 12 real stores clean; the last check could not be started from that session | `rebuild-catalog/20261224T062905Z-coordinator` |
 | 2026-12-24T08:29Z | Last check of the catalog rebuild, then its push | seven checks said HOLD, each with real faults, all repaired (`cba8dbc`, local); ninth check running | `rebuild-catalog/20261224T062905Z-coordinator` |
+| 2026-12-24T09:30Z | Ninth check of the catalog rebuild; meanwhile, read-only, the 17 files of `pip_deflated` | running | `rebuild-catalog/20261224T062905Z-coordinator` |
