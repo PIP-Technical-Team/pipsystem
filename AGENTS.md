@@ -47,6 +47,39 @@ home; other files point to it.
   user `55375537`), with tentative dates before the project target,
   2027-02-28. Flag a date at risk; do not move the target.
 
+### ClickUp budget (added 2026-12-19, after the daily limit ran out in under two hours)
+
+Follow the `clickup-usage` skill. These rules make it concrete here. They
+cut calls, never required checks.
+
+- **Pattern: milestones.** Contact ClickUp at session start (once), at a
+  milestone, decision or blocker, and at handoff. Never poll, and never
+  call ClickUp to report what a read-back already showed.
+- **One caller.** Only the coordinator calls ClickUp. Helpers and
+  subagents never do; the coordinator gives them the task IDs and facts
+  they need and does every write and read-back itself.
+- **IDs, not searches.** Task IDs are in `DELIVERY_PLAN.md`. Use them
+  directly; search ClickUp only for a task not listed there, and add its
+  ID to `DELIVERY_PLAN.md` once found.
+- **Read in bulk.** At session start, make one bulk read of the tasks the
+  session will touch (`task.get_many`, or `cql.query` for status, dates and
+  comment counts across the list), not one `get_task` per task. Read
+  comments only on tasks whose comment count changed since the last sync.
+- **Write in bulk.** Collect all updates for the session in a pending list
+  in the handoff. Send them together at a milestone or handoff: status,
+  dates and fields for several tasks in one `task.update_many`; one combined
+  comment per task. Read back with one bulk read.
+- **Sync record.** Every handoff records a `ClickUp sync` line: UTC time of
+  the last verified sync, tasks read or written, and pending or uncertain
+  updates with their keys. The next session starts from it.
+- **Budget.** Estimate before more than 20 calls. Aim for at most about 40
+  calls per session; warn Andres when a session passes 60. Keep a running
+  tally and report it in the handoff.
+- **Limit reached.** On a daily-limit refusal, stop every ClickUp call,
+  record the retry time as given, keep the pending list, and continue
+  local work. Never retry in a loop or switch app or account: Claude, Codex
+  and other apps share one allowance.
+
 ## Rules
 
 * **Authorized PIP development** can read and write the repositories registered in `tools/pipsys/packages.csv` (`path` on Windows, `mac_path` on macOS) from `pipsystem`, directly or through an internal subagent. Authorization comes from Andres's request or a Plan he asked to execute. A parent's prompt passes it to a subagent for its stated scope only and clears no Autonomy gate. Confirm the checkout, branch and full SHA, read the repository's own instructions, stop on conflicting uncommitted work, and keep edits and tests in that repository.
@@ -112,7 +145,9 @@ even when Git could undo them:
   merge, pull request, tag or release, a commit to a shared branch (Git
   scope), and deleting files that are not generated;
 - real data: each run that writes to a shared store or a release target
-  (not the `kilo_temp` scratch folder), or calls live DLW. This approval
+  (not the `kilo_temp` scratch folder), or calls live DLW. Approving a
+  plan approves the real-data runs it names, within its scope and stop
+  conditions (rule added by Andres, 2026-12-21). Otherwise an approval
   does not carry over to the next run, except a rerun of the same approved
   run after a plain fix; a new scope needs a new approval. Reads that
   print or save only aggregates (counts, totals, means) need no approval.
@@ -126,6 +161,42 @@ tool denial, a checkout, branch or SHA mismatch, conflicting uncommitted
 work, or a failure you cannot fix within the task's scope, stop the work
 that depends on it, report it, and continue the rest. Stop everything when
 Andres stops you.
+
+### Working without Andres
+
+Approved by Andres on 2026-12-22, so that reversible work does not wait for
+him. A T3 Code timer starts a coordinator session every hour, each with an
+empty memory. `NEXT.md` says what comes next and what waits for Andres;
+`DELIVERY_PLAN.md` stays the task list. This section replaces the gates above
+only where it says so.
+
+- **Alone:** start the next session; take the next unblocked task; choose
+  helpers within Andres's Model preferences, showing the plan without waiting
+  for an answer; test on made-up data; commit on task branches.
+- **After an independent check:** start a plan whose every effect can be
+  undone; push a package's task branch. The check is a fresh Astra helper that
+  reads the plan or the diff, not the coordinator's conclusion, and answers
+  two questions: is the root cause shown by evidence, and does the logic hold
+  downstream? Where the dispatch skill asks for a fresh reviewer (R = 2), that
+  review must also end with no open finding. Before a push, read the diff for
+  private addresses and credentials. If Astra disagrees and evidence does not
+  settle it, or Astra cannot run, the item waits for Andres.
+- **Never without Andres:** a merge, pull request, tag or release; an install
+  in the release library; a real-data run; switching a stage; a method that
+  changes numbers; a Decided item; scope; these rules; deleting files that are
+  not generated; a push of `pipsystem`. Every other gate above stays.
+- **When something needs Andres,** write it in `NEXT.md` as one question with
+  its root cause, the options, a recommendation and what it blocks. Then take
+  other unblocked work. Never treat silence as a yes.
+- **An approval in `NEXT.md`** is Andres's own words, with date and thread.
+  Only Andres's reply adds one.
+- **Limits.** One coordinator at a time. At most six working sessions per New
+  York day. An item without progress in two sessions moves to the questions.
+  When an allowance runs out, save and end; the timer tries again.
+- **Daily page.** The first session that starts after 06:00 New York ends its
+  reply with one page for Andres, also when no work was done: what was decided,
+  the root cause and logic behind it, how to undo it, and the numbered
+  questions, which Andres can answer as "1 yes, 2 B".
 
 ## Records
 
@@ -158,6 +229,12 @@ Andres stops you.
   Small, and effort). A required slash command stays on line 1 of the
   block. The card grants no authority. The block's contents:
   `ORCHESTRATOR.md`, "Prompts for other sessions".
+- **Short sessions.** One task per coordinator session. When its task ends,
+  or as soon as the conversation has been compacted (shortened by the tool),
+  save the handoff and update `NEXT.md`, with the approvals Andres already
+  gave. Do not begin another task in the old session. The timer starts the
+  next one ("Working without Andres"); when it is off, give Andres a prompt
+  that does (rule by Andres, 2026-12-22).
 - **Unfinished goals.** Do not call a goal done while a blocker or
   unfinished work remains; name the next action, its owner and what resumes
   it.
