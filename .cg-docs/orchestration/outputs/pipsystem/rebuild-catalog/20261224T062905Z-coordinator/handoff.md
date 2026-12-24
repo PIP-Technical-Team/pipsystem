@@ -4,13 +4,13 @@ project: pipsystem
 task: rebuild-catalog
 run: 20261224T062905Z-coordinator
 status: partial
-updated: 2026-12-24T09:46:38Z
+updated: 2026-12-24T11:35:00Z
 owner: coordinator (Opus), timer thread b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b (sessions of 06:29Z to 10:29Z)
 repo: /Users/acastanedaa/Developer/pub-Rpackages/stamp
 branch: feat/rebuild-catalog (local, not pushed)
 head: 1be54124c0de00447bb716de898168c3c12f9832
 plan: .cg-docs/plans/2026-12-24-stamp-rebuild-catalog.md, revision 3
-next: repair the common cause of the tenth check ("Open: the tenth check" below) on 6262855, run all checks, then a fresh Astra with a new brief; push the stamp branch only on PUSH
+next: push stamp feat/rebuild-catalog at 1be54124c0de00447bb716de898168c3c12f9832 (check 17 said PUSH), after confirming the head is still that commit; then close this handoff
 ---
 
 # stamp rebuilds its own damaged catalog
@@ -136,7 +136,10 @@ gone out of date, now only calls it. No real store was rebuilt.
   changes of the size to another possible one (both in the help).
 - The 12 real stores, read-only (30 files sampled in each of the five large ones): 0 differences in hash, code, size, time,
   notes and newest version; 0 names in `parents_differ`; the same 3 interrupted saves only in the rebuilt list.
-- ASTRA_17
+- **Seventeenth fresh Astra (high), on `1be5412` (`astra-brief-17.md`): PUSH,** no blocking finding. It read all 19 commits; the 306
+  checks in 63 catalog tests passed; it did not rerun the full suite or use Windows. It found no private address or
+  credential. Four small points: Gaps, "From check 17". Result received at 11:29Z, after the sixth session of the New York day,
+  so the branch was not pushed.
 
 ## Gaps
 - stamp, apart from this change (`copied-folder.R`): when a file's folder is copied by hand to another place in the
@@ -151,6 +154,15 @@ gone out of date, now only calls it. No real store was rebuilt.
 - **Separate task: the address of a parent in stamp.** One address has many spellings (`~`, `//`, relative, a store inside another), and
   each reader compares them in its own way: the catalog counts a relative one from the working folder, `st_is_stale()` from the
   store. Wanted: one function that turns an address into store and place, used by save and readers. Plan first.
+- **From check 17**, none blocking, not repaired and not reproduced by the coordinator:
+  - Help, `R/rebuild_catalog.R:106-112`: it says a parent outside stays outside. In a copy registered with `~`, a full address in
+    the original gave a local link (with a warning). Say that an uncertain address can favor the local version.
+  - Help, `R/rebuild_catalog.R:118-121`: add "without requests". With `parents.json` missing, `st_is_stale()` gave FALSE, but a
+    request raised an error.
+  - `R/batch.R:252`: `~` and its full address count as two stores, so a repair through the second name wrote during an open
+    batch. An older fault; it belongs to the separate task on addresses above.
+- `pipfun::get_file_from_gh()` sometimes gets an empty answer from GitHub when nine runs start together; the `pip` store then
+  failed in setup, twice, and passed when run again alone. Cause of the empty answer: UNKNOWN.
 - `tests-round-10.patch` is replaced by the tests in stamp.
 - Later: `st_save()` accepts a file inside the store's own state folder; it should refuse. The rebuild names such files.
 - To repair `pip_master` for real, first register the old test store (`st_init()` with root `old_files/stamp_tst`)

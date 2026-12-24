@@ -2,9 +2,9 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** timer thread `b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b`, since 2026-12-24T10:29Z
+**Running now:** nobody
 
-**Last daily page:** 2026-12-23
+**Last daily page:** 2026-12-24
 
 The timer's sessions read this file first and update it last. Rules:
 `AGENTS.md`, "Working without Andres". The full task list is
@@ -27,18 +27,19 @@ functionality into `dlw`" (the `fileserver` option of the Stata package `datalib
 
 ## Ready, in this order
 
-1. **Finish the repair of a store's damaged list of files.** Stamp `6262855`, branch `feat/rebuild-catalog`,
-   and pipdata `965511c`, both only on this Mac. The tenth fresh Astra said HOLD on `6262855`: 2 blocking faults, both
-   reproduced, not repaired; the coordinator found a third with the same cause. A parent link that nothing confirms can be
-   wrong without a report. Start with "Open: the tenth check" in handoff `rebuild-catalog/20261224T062905Z-coordinator`:
-   it has the cause, the scripts, draft tests and a proposed design. Repair the common cause, not the three cases. Then
-   run the suite, `damage-sweep.R` and the comparison with the real stores, and ask a fresh Astra (`astra-brief-10.md` is
-   the model). Push the stamp branch only when it says PUSH. Do not run the repair on a real store: that needs Andres.
+1. **Push the repair of a store's damaged list of files.** Stamp `1be5412`, branch `feat/rebuild-catalog`, only on this Mac.
+   The seventeenth fresh Astra said PUSH on 2026-12-24 at 11:29Z, after the sixth session of the day, so it was not
+   pushed. Confirm that the head is still `1be5412`, read the diff for private addresses, push that branch and nothing else, and
+   close handoff `rebuild-catalog/20261224T062905Z-coordinator`. Its two small corrections of the help go in a later commit.
+   pipdata `965511c` stays local (questions 5, 9 and 10). Do not run the repair on a real store: that needs Andres.
 2. **stamp takes a hand-copied folder for the original.** When somebody copies `sub/x.rds` to `x.rds` inside a store
    and saves `x.rds`, the save joins the versions of `sub/x.rds`. Cause: `.st_artifact_id_legacy()`. Low priority: checked
    on 2026-12-24, no registered store has a file in a subfolder, so it did not happen and cannot today. Repair in stamp
    after the push of item 1. Evidence: `unrecorded-files/20261224T093049Z-coordinator`.
-3. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
+3. **Plan: one rule for addresses in stamp.** One folder can be written in many ways (`~`, `//`, a short name), and each part of
+   stamp compares them in its own way. Several of the checks 12 to 17 of item 1 met this cause. Plan first, then code. PIP
+   records no parent links today, so this is not urgent. Evidence: Gaps of the handoff of item 1.
+4. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
    December 18: read the latest handoffs and `experiments/m3/steps.md` first, and
    check that the task is still open and needs no real-data run.
 
@@ -172,4 +173,4 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 | 2026-12-24T07:29Z | The same, going on | Astra said HOLD with 4 real faults; all repaired (`d011c19`, local), suite and 12 real stores clean; the last check could not be started from that session | `rebuild-catalog/20261224T062905Z-coordinator` |
 | 2026-12-24T08:29Z | Last check of the catalog rebuild, then its push | eight checks (2 to 9) said HOLD, each with real faults, all repaired (`6262855`, local) | `rebuild-catalog/20261224T062905Z-coordinator` |
 | 2026-12-24T09:30Z | Tenth check of the catalog rebuild; meanwhile, read-only, the 17 files of `pip_deflated` | tenth check said HOLD: 2 faults, reproduced, a third found, not repaired yet; the 17 files come from a trial run stopped halfway, nothing to repair | `rebuild-catalog/20261224T062905Z-coordinator`, `unrecorded-files/20261224T093049Z-coordinator` |
-| 2026-12-24T10:29Z | Repair after the tenth check of the catalog rebuild | running | `rebuild-catalog/20261224T062905Z-coordinator` |
+| 2026-12-24T10:29Z | Repair after the tenth check of the catalog rebuild | done, not pushed: checks 10 to 16 said HOLD, all repaired (`1be5412`, local); check 17 said PUSH after the session | `rebuild-catalog/20261224T062905Z-coordinator` |
