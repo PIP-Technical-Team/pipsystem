@@ -9,6 +9,10 @@ pipfun::setup_working_release(release = "20261207", identity = "TEST", main_dir 
 pipdata:::.pd_register_pipeline_stores(only_missing = TRUE)
 suppressMessages(library(data.table))
 place <- function(p, root) sub(paste0(".*/", tolower(basename(root)), "/"), "", tolower(gsub("\\\\", "/", p)))
+# pip_master has an old test store inside it. st_init() would write to the share, so register it only
+# in memory, with its own root.
+test_store <- file.path(.st_alias_get("pip_master")$root, "old_files", "stamp_tst")
+.st_alias_register("old_test_store", test_store, ".stamp", file.path(test_store, ".stamp"))
 for (a in arguments[-1L]) {
   root <- .st_alias_get(a)$root
   real <- .st_catalog_read(alias = a)
@@ -26,10 +30,12 @@ for (a in arguments[-1L]) {
   newest <- function(x) { v <- x$versions[.st_newest_first(x$versions)]; v <- v[!duplicated(artifact_id)]
     setNames(v$version_id, place(x$artifacts$path, root)[match(v$artifact_id, x$artifacts$artifact_id)]) }
   nr <- newest(real); nn <- newest(new); shared <- intersect(names(nr), names(nn))
-  cat(sprintf("STORE %-12s files %d/%d versions %d/%d only_real=%d only_built=%d hash=%d code=%d size=%d time=%d notes=%d newest_differs=%d pointer_differs=%d numbered=%d seconds=%.0f\n",
+  cat(sprintf("STORE %-12s files %d/%d versions %d/%d only_real=%d only_built=%d hash=%d code=%d size=%d time=%d notes=%d newest_differs=%d pointer_differs=%d numbered=%d two_notes_differ=%d both_copies=%d seconds=%.0f\n",
     a, nrow(real$artifacts), nrow(new$artifacts), nrow(real$versions), nrow(new$versions),
     sum(is.na(m$created_at.n)), sum(is.na(m$created_at.r)), differs("content_hash"), differs("code_hash"),
     differs("size_bytes"), differs("created_at"), differs("sidecar_format"), sum(nr[shared] != nn[shared]),
     sum(real$artifacts$latest_version_id[match(shared, place(real$artifacts$path, root))] != nn[shared]),
-    sum(!is.na(new$versions$save_number)), seconds))
+    sum(!is.na(new$versions$save_number)),
+    nrow(built$notes_differ), sum(new$versions$sidecar_format == "both"), seconds))
+  if (nrow(built$left_out)) print(built$left_out[, .N, by = .(reason)])
 }

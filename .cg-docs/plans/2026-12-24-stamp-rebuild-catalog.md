@@ -101,3 +101,10 @@ Repaired once more after Astra's check before the push (`d011c19`). A list that 
 stops the rebuild and asks to register that store: its state folder can have any name and depth, so its
 root cannot be deduced, and taking its files in would let a pruning delete them. A store with its own
 name for the state folder, not registered and without a list, cannot be recognized: a limit, in the help.
+
+Repaired a third time after Astra's second check (session of 08:29Z). The root cause of that finding was in
+this plan, "Which files": it left aside "a folder with its own state folder", which guesses the root of that
+store. Changed rule: only registered stores are left aside; any other state folder or list stops the rebuild.
+On the real stores this stops `pip_master`, which has an old test store inside (`old_files/stamp_tst`); with
+that store registered, the rebuilt list equals the real one (586 versions). "Note formats" got a rule too:
+when a version has both copies of its note they are compared, and `notes_differ` names what differs.
