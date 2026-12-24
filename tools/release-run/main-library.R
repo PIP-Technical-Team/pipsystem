@@ -27,6 +27,19 @@ use_main_library <- function() {
 
   .libPaths(unique(c(main_library, other_libraries)))
 
+  # The same libraries for every session that this one starts: R opens several
+  # to install a package. They would read the user's startup files (.Rprofile
+  # and .Renviron), which can put a library with an older stamp first. So they
+  # get these libraries and an empty file in place of the two. The settings of
+  # .Renviron are not lost: this session has read them and passes them on.
+  empty_file <- tempfile("no-startup-file-")
+  file.create(empty_file)
+  Sys.setenv(
+    R_LIBS         = paste(.libPaths(), collapse = .Platform$path.sep),
+    R_PROFILE_USER = empty_file,
+    R_ENVIRON_USER = empty_file
+  )
+
   invisible(.libPaths())
 }
 
