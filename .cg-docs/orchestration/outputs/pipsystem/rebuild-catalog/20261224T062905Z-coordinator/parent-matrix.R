@@ -8,7 +8,7 @@ box <- as.character(fs::path_real(tempdir()))
 homes <- file.path(box, c("one", "two")); fs::dir_create(homes)
 home <- function(i) Sys.setenv(HOME = homes[i], R_FS_HOME = homes[i])
 cases <- CJ(root = c("~", "full"), typed = c("~/s/sub/a.rds", "F/s/sub/a.rds", "F/s//sub/a.rds", "F/s/x/../sub/a.rds",
-    "sub/a.rds", "a.rds", "~/far/z.rds", "F/far/z.rds"),
+    "sub/a.rds", "a.rds", "~/far/z.rds", "F/far/z.rds", "B/s/z.rds"),
   move = c("none", "inside home", "other home", "place of the other store"), pruned = c(FALSE, TRUE),
   damage = c("none", "garbage", "present address", "no parents.json"), live = c("kept", "gone"),
   again = c("none", "~", "full"), siblings = c(FALSE, TRUE), sorted = FALSE)
@@ -20,10 +20,12 @@ for (i in seq_len(nrow(cases))) {
   start <- if (k$root == "~") "~" else homes[1L]
   st_init(file.path(start, s), alias = s, verbose = FALSE); st_init(file.path(homes[1L], f), alias = f, verbose = FALSE)
   save <- function(x, file, alias, ...) st_save(x, file, alias = alias, verbose = FALSE, ...)$version_id
-  inside <- !grepl("far", k$typed)
-  id <- if (inside) save(1L, "sub/a.rds", s) else save(1L, "z.rds", f)
+  inside <- !grepl("z.rds", k$typed, fixed = TRUE)
+  # A store in the other home folder, at the same place in it.
+  b <- paste0("b", i); if (startsWith(k$typed, "B")) st_init(file.path(homes[2L], s), alias = b, verbose = FALSE)
+  id <- if (inside) save(1L, "sub/a.rds", s) else save(1L, "z.rds", if (startsWith(k$typed, "B")) b else f)
   save(1L, "a.rds", s)
-  typed <- sub("/far/", paste0("/", f, "/"), sub("/s/", paste0("/", s, "/"), sub("^F", homes[1L], k$typed), fixed = TRUE), fixed = TRUE)
+  typed <- sub("/far/", paste0("/", f, "/"), sub("/s/", paste0("/", s, "/"), sub("^B", homes[2L], sub("^F", homes[1L], k$typed)), fixed = TRUE), fixed = TRUE)
   now <- fs::path_expand(file.path(start, s))
   # `a.rds` is typed from the folder sub, so it means sub/a.rds.
   child <- withr::with_dir(file.path(now, if (k$typed == "a.rds") "sub" else ""),
@@ -36,6 +38,7 @@ for (i in seq_len(nrow(cases))) {
     # The other store was at this address when the child was saved. Both have a z.rds.
     save(9L, "z.rds", s); fs::file_move(there, paste0(there, "-archived"))
   }
+  if (dir.exists(there) && there != now) { save(9L, "z.rds", s); fs::file_move(there, paste0(there, "-archived")) }
   if (there != now) fs::file_move(now, there)
   if (k$move == "other home") home(2L)
   use <- if (k$move == "none" && k$again == "none") s else paste0(s, "-again")
@@ -50,7 +53,8 @@ for (i in seq_len(nrow(cases))) {
   r <- .st_catalog_from_folders(use)
   got <- r$catalog$parents_index$parent_artifact_id
   # A parent of the other store has the same identifier as the file that now has its address: only a report tells.
-  truth <- if (!inside && k$move == "place of the other store") "none" else secretbase::siphash13(if (inside) "sub/a.rds" else .st_norm_path(typed))
+  truth <- if ((grepl("far", k$typed) && k$move == "place of the other store") ||
+    (startsWith(k$typed, "B") && k$move == "other home")) "none" else secretbase::siphash13(if (inside) "sub/a.rds" else .st_norm_path(typed))
   told <- "c.rds" %in% r$parents_differ$file
   if (told) named <- named + 1L else if (identical(got, truth)) right <- right + 1L else {
     wrong <- wrong + 1L; cat("SILENT", toString(unlist(k)), "\n") }

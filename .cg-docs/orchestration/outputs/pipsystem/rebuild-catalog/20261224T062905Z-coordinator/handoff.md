@@ -8,7 +8,7 @@ updated: 2026-12-24T09:46:38Z
 owner: coordinator (Opus), timer thread b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b (sessions of 06:29Z to 10:29Z)
 repo: /Users/acastanedaa/Developer/pub-Rpackages/stamp
 branch: feat/rebuild-catalog (local, not pushed)
-head: 8f8943162db13bb6fc2bf2d61be0144a147b1698
+head: 2d398c6765cfbe3a99d536580825cb7d862222a7
 plan: .cg-docs/plans/2026-12-24-stamp-rebuild-catalog.md, revision 3
 next: repair the common cause of the tenth check ("Open: the tenth check" below) on 6262855, run all checks, then a fresh Astra with a new brief; push the stamp branch only on PUSH
 ---
@@ -24,7 +24,7 @@ gone out of date, now only calls it. No real store was rebuilt.
 - stamp `feat/rebuild-catalog`, on `615d88beed0025c971586cf08fec8d867c788627`: `780b6bc`
   (`st_rebuild_catalog()`), `5d88123` (repairs after the first review), `d011c19`
   (repairs after the check before the push), `e8c4862` (after the second check), `87e0e76` (after the third), `73e7a6a` (after the fourth), `610a2ce` (after the fifth), `f185cdf` (after the sixth), `a0aa9fe` (after the seventh), `cba8dbc` (after the eighth), `6262855` (after the ninth), `1dc4fe2` and `2d69189` (after the tenth), `14aa55d` (after the eleventh), `a142a6b` (after the twelfth), `a462ab1` (after the thirteenth; it takes
-  the change of `st_save()` out again), `8f89431` (after the fourteenth).
+  the change of `st_save()` out again), `8f89431` (after the fourteenth), `2d398c6` (after the fifteenth).
 - pipdata `feat/m3-working-version`: `965511cb1bcc245353348bec1d403b7816eeaba2` (the script calls stamp),
   local. The installed stamp lacks the function, so the script stops with a message until stamp is installed.
 - pipsystem: the plan, this folder, NEXT.md; rows in `experiments/m3/steps.md` (not committed, question 3).
@@ -118,17 +118,20 @@ gone out of date, now only calls it. No real store was rebuilt.
   of the current one took that store's file as a parent, for the present address counted as proof. Repaired in `8f89431`. The
   matrix lacked that move; it has it now.
 
-## Checks run (on 8f89431, session of 10:29Z)
+- **Fifteenth fresh Astra (high), on `8f89431` (`astra-brief-15.md`): HOLD,** 1 blocking finding: with `~`, the present address could
+  still count as proof. Repaired in `2d398c6` by taking that exception out: only the root in the same note proves an address.
+
+## Checks run (on 2d398c6, session of 10:29Z)
 - Full suite: 46 files, 571 blocks, 5,498 checks, 0 failed, 0 errors, 0 skipped.
-- `parent-matrix.R` (new): the ways to write a parent's address x form of the root x moves x damages x pruning. 6,144 cases:
-  1,490 right, 4,630 named, 24 silent, no undamaged store named. The 24 need three accidents at once (in the help). The code of
+- `parent-matrix.R` (new): the ways to write a parent's address x form of the root x moves x damages x pruning. 6,912 cases:
+  1,930 right, 4,934 named, 48 silent, no undamaged store named. The 48 need three accidents at once (in the help). The code of
   `6262855` stops with an error in this test, so it gives no total to compare.
 - `damage-sweep.R`, now also with a moved store where only the child's notes record the old address, with odd spellings, and with
-  notes that name the present address: 5,690 damages, 1,449 same, 4,075 reported, 113 stopped, 53 silent: 42 deletions and 11
+  notes that name the present address: 5,690 damages, 1,384 same, 4,140 reported, 113 stopped, 53 silent: 42 deletions and 11
   changes of the size to another possible one (both in the help).
 - The 12 real stores, read-only (30 files sampled in each of the five large ones): 0 differences in hash, code, size, time,
   notes and newest version; 0 names in `parents_differ`; the same 3 interrupted saves only in the rebuilt list.
-- ASTRA_15
+- ASTRA_16
 
 ## Gaps
 - stamp, apart from this change (`copied-folder.R`): when a file's folder is copied by hand to another place in the
