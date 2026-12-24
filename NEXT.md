@@ -11,6 +11,20 @@ The timer's sessions read this file first and update it last. Rules:
 `DELIVERY_PLAN.md`; this file only points to it. "Andres" is the user;
 "coordinator" is the AI session.
 
+## Taken: two sessions Andres asked for on December 23
+
+The timer's sessions leave these alone, and do not edit `pipdata`, `pipster` or `dlw`
+while they run. Andres, 2026-12-23, thread "Portable Stamp Record Lookup": "I think we
+need to divide the work in to different sessions, apart from the main coordinator session:
+SESSION 1: 5 average, 7 yes, 8 yes." and "SESSION 2 [...] work on adding that
+functionality into `dlw`" (the `fileserver` option of the Stata package `datalibweb`).
+
+- **Session 1**, thread "PIP session 1: imputations, Table Maker, storage". Owns `pipdata`
+  and `pipster`. Question 5 in code; the way to the Windows run of question 7; for question
+  8 only a timing on made-up files.
+- **Session 2**, thread "PIP session 2: files from the drive in dlw". Owns `dlw`. Read files
+  from the network drive, if this account still can. It may solve question 4.
+
 ## Ready, in this order
 
 1. **Plan: the order of versions in stamp.** Only the plan and its independent check.
@@ -71,6 +85,7 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
    code puts all imputations together. The Gini moves by up to 0.23%.
    Recommended: average, as public PIP does and as is usual for imputations.
    Blocks the push of pipdata, because the review counts it as an open finding.
+   **Answered 2026-12-23: "5 average".** Session 1 makes the change.
 6. **India 1983 and 1977: which file?** 1983: the grouped file mixes rural and
    urban points without saying which is which, and gdm has a mean for each only, so
    there is no estimate. 1977: the mean agrees with public PIP, the Gini does not
@@ -84,6 +99,9 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
    "yes" covers that install and this one run on the test release. The code changed, so the
    next full `process` calculates every survey again once; the numbers should stay the
    same. stamp keeps what was there. Blocks M3 task 16.
+   **Answered 2026-12-23: "7 yes"**, to the text of commit `6ad4224`: the run on the Windows
+   computer, on the test release. That text did not name the install in the release library.
+   Still open: may both repaired packages be installed there for this run?
 8. **Who decides when an estimate is calculated again?** The design says stamp
    (Decided); the code of December 23 lets pipdata decide, with seven tables, one per
    estimate. Root cause: two places decide, and pipdata's list of reasons was not
@@ -92,6 +110,9 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
    - A (recommended): stamp decides, as designed, with one saved result per survey and
      estimate. About 20,000 small files, so first a timing on made-up files.
    - B: keep the seven tables and let pipdata decide. This changes the design.
+   - Andres answered "8 yes" on 2026-12-23 to the older text of commit `6ad4224`: one table
+     per estimate, so that a change in one method repeats only that estimate. That aim is
+     settled and holds in A and in B. A or B is still open: do not read the yes as either.
 9. **Shares of each tenth of the population (deciles): keep the published method?**
    When people at the limit of a tenth have the same income, the share depends on the
    order of the rows. Root cause: wbpip gives a whole observation to one tenth instead
