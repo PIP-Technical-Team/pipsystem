@@ -2,7 +2,7 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** thread `b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b` (the timer's), since 2026-12-24T00:29Z
+**Running now:** nobody
 
 **Last daily page:** 2026-12-23
 
@@ -27,13 +27,7 @@ functionality into `dlw`" (the `fileserver` option of the Stata package `datalib
 
 ## Ready, in this order
 
-1. **Plan: the order of versions in stamp.** Only the plan and its independent check.
-   Root cause: stamp chooses the newest version of a file by the clock, on GitHub too.
-   Idea: a sequence number in the catalog, given under its lock, and time order for older
-   rows. It changes a file format that the Windows computer also reads. Evidence: handoff
-   `package-push/20261223T204839Z-coordinator`, Gaps.
-2. **On hold: M3 task 11, step 6:** stamp's records between Windows and this Mac.
-   Its wait for the pipdata repair is over: do it after item 1.
+1. **M3 task 11, step 6:** stamp's records between Windows and this Mac.
    - Steps 1 to 5 are done: stamp `fix/portable-records` is on GitHub at
      `63eb100d07edeb9754903b756d3f43f6e50f93fd`, not merged or installed.
      Handoff `m3-continue/20261223T025500Z-coordinator`; its Gaps say how to run step 6.
@@ -44,7 +38,17 @@ functionality into `dlw`" (the `fileserver` option of the Stata package `datalib
      release, install in the release library, switching a stage, any real-data run."
    - Done means: Andres has the Windows result. Then one ClickUp comment on
      1gar0bknz55.
-3. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
+2. **stamp numbers its saves.** Plan `.cg-docs/plans/2026-12-24-stamp-version-order.md`,
+   revision 3, steps 1 to 5, on a new branch `fix/version-order` from `71a137b`. Two fresh
+   Astra helpers checked the plan ("agree with changes", all taken), so it may start.
+   Root cause: stamp works out the newest version from the clock. Not urgent: never seen in
+   the test release. A prototype is in the handoff `version-order/20261224T002900Z-coordinator`.
+3. **Waits for the end of session 1, which owns `pipdata`: repair its
+   `data-raw/rebuild_stamp_catalog.R`,** which writes a store's list of
+   files again when it is damaged. Do not run it before that. Root cause: it starts from an
+   empty list, so it loses the store's ID, and it asks stamp for identifiers without
+   naming the store. Evidence: the same handoff, Gaps. Test on made-up damaged stores.
+4. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
    December 18: read the latest handoffs and `experiments/m3/steps.md` first, and
    check that the task is still open and needs no real-data run.
 
@@ -150,4 +154,4 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 | 2026-12-23T21:28Z | Repair stamp, going on | done: reviews 5 to 9 found more, all repaired; review 10 clean; stamp `71a137b` pushed to `perf/batch-saves` | `package-push/20261223T204839Z-coordinator` |
 | 2026-12-23T22:29Z | Repair pipdata, steps 4 and 5 | done: `db06e93` on `feat/m3-working-version`, fresh review clean; push waits for questions 5, 9 and 10, and pipster | `package-push/20261223T223000Z-coordinator` |
 | 2026-12-23T23:29Z | The runner reports failed estimates | done: the fault was in four stages, not one; all tell their failures now (`64a0b0d`, local); question 11 is new | `runner-failed-estimates/20261223T232900Z-coordinator` |
-| 2026-12-24T00:29Z | Plan: the order of versions in stamp | running | (being written) |
+| 2026-12-24T00:29Z | Plan: the order of versions in stamp | done: plan checked twice and corrected; a prototype works on made-up files; no package changed | `version-order/20261224T002900Z-coordinator` |
