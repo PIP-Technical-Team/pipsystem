@@ -2,7 +2,7 @@
 
 Reviewed 2026-12-17 at `38d066e42b5b913b520c7d533d10ff63006030b6`. This is the decision table for the [old pipeline rule](../AGENTS.md#rules). It follows the old pipeline’s own calculations from survey selection through estimates for common years (lineups) and countries with missing data. The code was read only. No data or results were checked.
 
-Each row cites the first relevant line. Other line numbers in the last column refer to the same file unless a different file is named. Owners are proposals. Named exceptions start at **drop**. Other marks are open. Package methods are listed separately for later review.
+Each row cites the first relevant line. Other line numbers in the last column refer to the same file unless a different file is named. Owners are proposals. Named exceptions start at **drop**. On December 18, 2026, Andres marked R032–R037 **keep** for survey price adjustment. Apply the minimum in local currency before conversion. Blank marks remain open. Package methods are listed separately for later review.
 
 | id | stage | rule (plain words) | kind | where | code | applies to | proposed owner | mark | note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -37,12 +37,12 @@ Each row cites the first relevant line. Other line numbers in the last column re
 | R029 | deflate | Match PPP by country and PPP level without dropping unmatched observations. | adjustment | R/process_svy_data_to_cache.R:139 | `df <- joyn::joyn(df, ppp_table,` | all | pipdata |  | 140–146 |
 | R030 | deflate | Round the survey year to two decimal places before matching CPI. | adjustment | R/process_svy_data_to_cache.R:151 | `df[, survey_year := round(survey_year, 2)]` | all | pipdata |  |  |
 | R031 | deflate | Match CPI by country, rounded year, acronym and CPI level without dropping unmatched observations. | adjustment | R/process_svy_data_to_cache.R:154 | `df <- joyn::joyn(df, cpi_table,` | all | pipdata |  | 155–164 |
-| R032 | deflate | Set minimum daily welfare to 0.28 in 2021 PPP. | floor | R/process_svy_data_to_cache.R:173 | `if (py == 2021) {` | 2021 PPP | pipdata |  | 174, R/from_gd_2_synth.R:264–265, R/cmd_estimate_dist.R:146 and R/lineup_estimate.R:142 |
-| R033 | deflate | Set minimum daily welfare to 0.25 in 2017 PPP. | floor | R/process_svy_data_to_cache.R:175 | `} else if (py == 2017) {` | 2017 PPP | pipdata |  | 176, R/from_gd_2_synth.R:266–267, R/cmd_estimate_dist.R:147 and R/lineup_estimate.R:143 |
-| R034 | deflate | Set minimum daily welfare to 0.22 in 2011 PPP. | floor | R/process_svy_data_to_cache.R:177 | `} else if (py == 2011) {` | 2011 PPP | pipdata |  | 178, R/from_gd_2_synth.R:268–269, R/cmd_estimate_dist.R:148 and R/lineup_estimate.R:144. Outside the two project options |
-| R035 | deflate | Use zero as the minimum for other numeric PPP years. | floor | R/process_svy_data_to_cache.R:180 | `bc <- 0` | Other PPP rounds | pipdata |  | R/from_gd_2_synth.R:271, R/cmd_estimate_dist.R:149 and R/lineup_estimate.R:145 |
-| R036 | deflate | Convert the minimum to local currency by multiplying by PPP and CPI. | adjustment | R/process_svy_data_to_cache.R:186 | `bc_lcu := get("bc")*ppp*cpi` | all | pipdata |  | Also R/from_gd_2_synth.R:292 |
-| R037 | deflate | Replace welfare at or below the local minimum before converting to PPP. | floor | R/process_svy_data_to_cache.R:188 | `][welfare <= bc_lcu,` | all | pipdata |  | 189–200 and R/from_gd_2_synth.R:294–303 |
+| R032 | deflate | Set minimum daily welfare to 0.28 in 2021 PPP. | floor | R/process_svy_data_to_cache.R:173 | `if (py == 2021) {` | 2021 PPP | pipdata | keep | 174, R/from_gd_2_synth.R:264–265, R/cmd_estimate_dist.R:146 and R/lineup_estimate.R:142 |
+| R033 | deflate | Set minimum daily welfare to 0.25 in 2017 PPP. | floor | R/process_svy_data_to_cache.R:175 | `} else if (py == 2017) {` | 2017 PPP | pipdata | keep | 176, R/from_gd_2_synth.R:266–267, R/cmd_estimate_dist.R:147 and R/lineup_estimate.R:143 |
+| R034 | deflate | Set minimum daily welfare to 0.22 in 2011 PPP. | floor | R/process_svy_data_to_cache.R:177 | `} else if (py == 2011) {` | 2011 PPP | pipdata | keep | 178, R/from_gd_2_synth.R:268–269, R/cmd_estimate_dist.R:148 and R/lineup_estimate.R:144. Outside the two project options |
+| R035 | deflate | Use zero as the minimum for other numeric PPP years. | floor | R/process_svy_data_to_cache.R:180 | `bc <- 0` | Other PPP rounds | pipdata | keep | R/from_gd_2_synth.R:271, R/cmd_estimate_dist.R:149 and R/lineup_estimate.R:145 |
+| R036 | deflate | Convert the minimum to local currency by multiplying by PPP and CPI. | adjustment | R/process_svy_data_to_cache.R:186 | `bc_lcu := get("bc")*ppp*cpi` | all | pipdata | keep | Also R/from_gd_2_synth.R:292 |
+| R037 | deflate | Replace welfare at or below the local minimum before converting to PPP. | floor | R/process_svy_data_to_cache.R:188 | `][welfare <= bc_lcu,` | all | pipdata | keep | 189–200 and R/from_gd_2_synth.R:294–303 |
 | R038 | deflate | Leave survey weights unchanged by the population adjustment. | adjustment | R/process_svy_data_to_cache.R:210 | `if ( FALSE)  {` | all | pipdata |  | The condition disables lines 211–217 |
 | R039 | deflate | Return no cleaned survey when preparation raises an error or warning. | filter | R/process_svy_data_to_cache.R:233 | `error = function(e) {` | all | pipdata |  | 234–248 |
 | R040 | grouped data | Evaluate the PFW domain fields as a sequence and pass its last result to the maximum calculation. | adjustment | R/from_gd_2_synth.R:36 | `domain_vars <- grep("domain$", names(pfw), value = TRUE)` | all | pipdata |  | 37–41 and 95–104. The ordinary route at R/db_filter_inventory.R:49 compares five fields |
@@ -254,7 +254,7 @@ Each row cites the first relevant line. Other line numbers in the last column re
 
 ## Gaps
 
-- Which records were affected and how much the results changed are UNKNOWN. No data were read. Each retained method still needs comparison with old outputs.
+- The [December 18 check](m3-welfare-floor.md) covers R032–R033 and R036–R037 in two rounds. R034–R035 have examples only. Effects for other rules are UNKNOWN until checked against saved outputs.
 - The actual fields copied over the synthetic survey fields at `R/from_gd_2_synth.R:317`–322 are UNKNOWN. This could replace values from the PFW match at lines 279–290. The display changes at `R/db_create_lcu_table.R:98`–103 use another PFW field.
 - A function definition does not establish use. For example, the grouped mean helper at `R/db_create_gd_svy_mean_table.R:44` names CHN, IDN and IND but has no active caller in the reviewed files. The live grouped route starts at `_targets.R:160`. The coverage default at `R/db_create_coverage_table.R:28` is replaced by the shorter list at `_targets.R:304`.
 - The exact effects of package defaults are UNKNOWN. The growth calculation called at `R/utils.R:371` is part of the old pipeline itself. Its own source lines are in the table.
