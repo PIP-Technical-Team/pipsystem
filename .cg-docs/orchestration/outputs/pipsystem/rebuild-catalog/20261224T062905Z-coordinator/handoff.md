@@ -3,14 +3,14 @@ schema: pip-handoff-v2
 project: pipsystem
 task: rebuild-catalog
 run: 20261224T062905Z-coordinator
-status: partial
-updated: 2026-12-24T11:35:00Z
+status: completed
+updated: 2026-12-24T15:05:00Z
 owner: coordinator (Opus), timer thread b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b (sessions of 06:29Z to 10:29Z)
 repo: /Users/acastanedaa/Developer/pub-Rpackages/stamp
-branch: feat/rebuild-catalog (local, not pushed)
+branch: feat/rebuild-catalog (pushed 2026-12-24T14:58Z by the main coordinator)
 head: 1be54124c0de00447bb716de898168c3c12f9832
 plan: .cg-docs/plans/2026-12-24-stamp-rebuild-catalog.md, revision 3
-next: push stamp feat/rebuild-catalog at 1be54124c0de00447bb716de898168c3c12f9832 (check 17 said PUSH), after confirming the head is still that commit; then close this handoff
+next: two small corrections of the help (NEXT.md, Ready, item 1); running the repair on a real store needs Andres
 ---
 
 # stamp rebuilds its own damaged catalog

@@ -2,7 +2,7 @@
 # PIP packages that main asks for, into a library of their own.
 #
 # From the pipsystem root:
-#   Rscript --vanilla tools/release-run/install-main.R
+#   Rscript --no-init-file tools/release-run/install-main.R
 #
 # Why a separate library: the registered checkouts sit on development
 # branches. This library holds what a teammate gets from GitHub today, and
