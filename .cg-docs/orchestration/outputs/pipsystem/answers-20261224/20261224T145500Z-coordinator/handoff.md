@@ -4,7 +4,7 @@ project: pipsystem
 task: answers-20261224
 run: 20261224T145500Z-coordinator
 status: completed
-updated: 2026-12-24T15:50:00Z
+updated: 2026-12-24T17:00:00Z
 owner: main coordinator (Opus), thread "Portable Stamp Record Lookup"
 repo: /Users/acastanedaa/Developer/pip-backend-v2/pipsystem
 branch: plan/m3-widen-to-all-surveys
@@ -79,7 +79,32 @@ To undo: install the old versions, and make these earlier versions the current o
 | poverty | 604aa3e95a032d77 | 66974a19fb3a0a0e |
 | release record | 3424722d3de81116 | 67d23f16b0435d61 |
 
+## Questions 2, 3, 4, 6 and 11
+Andres, 2026-12-24T16:20Z: "2 and 3, do as you think is best. 4, wait. i still need to check. 6, I don't understand what I
+need to do. 11, is not in NEXT.md."
+
+- **2.** GitHub rules `30437454` (pipdata `PROD`) and `30437457` (pipsystem `main`): a pull request is required, no approval
+  by a second person, no deletion, no forced push, no exception for administrators. Read back after saving. Both branches
+  already got their changes only through pull requests, and no workflow writes to them. 19 people can push to each.
+- **3.** Six commits, `e6c3c9f` to `f825c04`: 65 files, all read before. One address taken out (`records-test.R`). The
+  three files of `tests/release-run` pass. `get-published.R` was used by committed scripts but was not in Git.
+- **6 and 4.** `india-group-files.R` (read only). The file from Datalibweb against our originals in `PIP-Data_QA`:
+
+| Year | Points | Label in the Datalibweb file | V01, Gini | V02, Gini | Public PIP |
+|---|---|---|---|---|---|
+| 1977 | 29 | yes | 0.3430 | 0.2940 | 0.2970 |
+| 1983 | 26 | no | 0.3055 | 0.2692 | 0.2722 |
+| 1987 | 24 | no | 0.3132 | 0.2734 | 0.2754 |
+
+  The Ginis are lower bounds (everybody in a group has the mean of the group), with the urban share that public PIP's mean
+  implies. The means of V02 by area equal our table of group means (gdm) exactly; those of V01 do not. The 1977 file has
+  the same numbers as V01; those of 1983 and 1987 have the same weights as V01.
+- **11.** The question was in the file. Markdown viewers count a list again, so its number changed. Now headings.
+
 ## On Windows
+`Rscript` there started R 4.5.2, whose folder is incomplete ("unable to open the base package"). R 4.5.1 is complete. In each
+new PowerShell window, until the Path of Windows is corrected: `$env:Path = "C:\Program Files\R\R-4.5.1\bin;$env:Path"`.
+
 In a terminal (PowerShell or Git Bash). A new folder, because the old checkout there is on `main` from November and has a
 saved stash; whether it has uncommitted work could not be read from the Mac.
 
@@ -116,5 +141,6 @@ Rscript --no-init-file tools/release-run/run-release.R process --modules=ALL --b
 - ClickUp sync: 2026-12-24T15:55Z, verified by read-back. 1gar0bknz25: comments 1700670000066420 (key
   `[host-op:pipsystem-m3-answers-20261224-v1]`) and 1700670000066445 (`[host-op:pipsystem-m3-20261224-25-release-current]`,
   corrected twice in place). 1gar0bknz55: comment 1700670000066435 (`[host-op:pipsystem-m3-20261224-55-records-both]`).
-  10 calls today. Nothing pending.
+  10 calls today. Pending for the next milestone: the cause of the three India
+  surveys, on 1gar0bknz25.
 - Scratch that can be deleted: `~/temp/pip-runs/q10a`. The install trial is already deleted.

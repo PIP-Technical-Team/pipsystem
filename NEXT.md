@@ -28,7 +28,7 @@ Done the same day, see handoff `answers-20261224/20261224T145500Z-coordinator`:
 - **10 A:** the estimates use only the file PFW asks for. pipdata `cf5f574` pushed to `feat/m3-working-version`.
 - The token is saved again and Datalibweb accepts it. The `dlw` tests no longer touch it (`46a7121`, local).
 
-Questions 2, 3, 6 and 11 were not named and stay open.
+Questions 2, 3, 6 and 11 were not named then.
 
 Andres, 2026-12-24T15:30Z, same thread: "13 A." It covers the install of the versions of `install-main.R` in the
 Mac's release library, and one run of `estimates` and `record` for all countries of `20261207_TEST`, with the 15
@@ -40,6 +40,14 @@ Done the same day, 15:32Z to 15:43Z, same handoff:
   The 385 extra files, which made surveys count twice, are gone. The worldwide record `67d23f16b0435d61` holds 2,943
   processed files, with the 15 surveys of question 4. The approval is used up.
 - **12:** the records test passed on both computers. Its folder is deleted. M3 task 11, step 6 is done.
+
+Andres, 2026-12-24T16:20Z, same thread: "Regarding the questions in NEXT.md: 2 and 3, do as you think is best. 4, wait. i
+still need to check. 6, I don't understand what I need to do. 11, is not in NEXT.md." Done the same day, same handoff:
+
+- **2:** pipdata `PROD` and pipsystem `main` now change only through a pull request, for everybody. No approval by a
+  second person is asked. To undo: delete the rule in the repository's settings, under Rules.
+- **3:** the old uncommitted files are committed in six parts (`e6c3c9f` to `f825c04`), local.
+- **6 and 4** have one cause, found the same day: see question 6. **11** was here, but a viewer showed it as 7.
 
 ## Ready, in this order
 
@@ -59,40 +67,46 @@ Done the same day, 15:32Z to 15:43Z, same handoff:
 
 Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 
-2. **Lock the main branches on GitHub?** stamp's `master` is protected; pipdata's
-   `PROD` and pipsystem's `main` are not. Root cause: the rule "no merge without
-   Andres" is only text. Recommended: yes, allow changes there only through a pull
-   request. It can be undone in the settings. Blocks nothing.
-3. **The uncommitted pipsystem files of December 18 to 22** (AGENTS.md with its
-   new rules, roadmap.json, experiments/m3/steps.md and others). Root cause: each
-   session left the edits of others alone, so nobody commits them. Recommended:
-   one session reads the full difference, commits it in logical parts on the
-   current branch, and pushes nothing. Blocks nothing, but a loss could not be
-   repaired.
+Each question is a heading with its number. Never write them as a numbered list: a viewer counts a list again from its first
+number, so Andres saw 2, 3, 4, 5, 6, 7 for 2, 3, 4, 6, 7, 11.
 
-4. **India 1987: area labels.** Its file has 24 points with no area labels, and separate urban and rural means, so there
-   is no estimate. Root cause: the file does not say which points are urban and which are rural. Andres's step: find the
-   original labels. The other 15 surveys of this question are in the record. Blocks this survey only.
-6. **India 1983 and 1977: which file?** 1983: the grouped file mixes rural and
-   urban points without saying which is which, and gdm has a mean for each only, so
-   there is no estimate. 1977: the mean agrees with public PIP, the Gini does not
-   (0.322 against 0.297), and no use of this file gives 0.297. Blocks these two.
+### Question 6 (with question 4): India 1977, 1983 and 1987
 
-7. **Andres's step: the Table Maker run on Windows** (M3 task 16). Approved ("7 yes" on 2026-12-23, "7 A" on
-   2026-12-24): one worldwide run for `20261207_TEST` and the install on Windows. The Mac has finished, so it can start.
-   Only Andres can start it: no computer with Windows is linked to T3 Code. The commands are in the handoff of December
-   24, "On Windows". Until Andres says that it ended, no session saves to the release from the Mac. Afterwards the
-   worldwide `record` must be saved again, so that the Table Maker files enter it: a new run, which needs a new approval.
-11. **May the release runner try again by itself?** `run-release.R` tries failed surveys of
-    `process` once more, and starts a stage that stopped with an error up to four more
-    times. Root cause: the network drive can fail for a moment, but the design (section 6,
-    Decided) says "no automatic runs or retry loops", and nobody settled which one rules.
-    Blocks nothing. The other stages now only tell their failures.
-    - A (recommended): allow it in the design for one case, work that reads and writes our
-      own drive: one second try of what failed in `validate`, `process` and `estimates`.
-      Saved work is not done again, and Datalibweb is not asked twice. A stage that
-      stopped with an error starts again only when the drive was lost.
-    - B: follow the design as written: take out both, and Andres starts the stage again.
+**Root cause:** Datalibweb gives an old version (V01) of these three grouped files. Our originals in `PIP-Data_QA` also have a
+newer one (V02), which has the rural or urban label on every point and the means of our table of group means. Public PIP
+fits V02: with V01 the Gini of 1977 is 0.343, with V02 0.294 (both a little low by construction), and public PIP has 0.297.
+In the files from Datalibweb for 1983 and 1987 the label is missing altogether, so there is no estimate.
+Of 175 grouped surveys, only these three and Morocco 1990 and 1998 are older in Datalibweb than our original; no published
+grouped result uses the two of Morocco.
+
+- **A (recommended):** Andres asks the person who loads the grouped files into Datalibweb to load V02 of the three. This
+  repairs the source for everybody. Then one normal download and run for India, which needs a new approval.
+- **B:** leave it for now: 1977 keeps a different Gini, 1983 and 1987 have no result.
+- Not proposed: reading these three from our own drive. It would be an exception by survey, which the design forbids.
+
+Blocks only these three surveys. Andres said about question 4: "wait. i still need to check".
+
+### Question 7: Andres's step, the Table Maker run on Windows
+
+M3 task 16. Approved ("7 yes" on 2026-12-23, "7 A" on
+2026-12-24): one worldwide run for `20261207_TEST` and the install on Windows. The Mac has finished, so it can start.
+Only Andres can start it: no computer with Windows is linked to T3 Code. The commands are in the handoff of December
+24, "On Windows". Until Andres says that it ended, no session saves to the release from the Mac. Afterwards the
+worldwide `record` must be saved again, so that the Table Maker files enter it: a new run, which needs a new approval.
+On 2026-12-24 `Rscript` on that computer started an incomplete R 4.5.2; the handoff has the lines that use R 4.5.1.
+
+### Question 11: may the release runner try again by itself?
+
+`run-release.R` tries failed surveys of
+`process` once more, and starts a stage that stopped with an error up to four more
+times. Root cause: the network drive can fail for a moment, but the design (section 6,
+Decided) says "no automatic runs or retry loops", and nobody settled which one rules.
+Blocks nothing. The other stages now only tell their failures.
+- A (recommended): allow it in the design for one case, work that reads and writes our
+  own drive: one second try of what failed in `validate`, `process` and `estimates`.
+  Saved work is not done again, and Datalibweb is not asked twice. A stage that
+  stopped with an error starts again only when the drive was lost.
+- B: follow the design as written: take out both, and Andres starts the stage again.
 
 ## Sessions started by the timer
 
