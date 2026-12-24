@@ -2,7 +2,7 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** thread `b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b` (the timer's thread), since 2026-12-24T07:29Z
+**Running now:** nobody
 
 **Last daily page:** 2026-12-23
 
@@ -27,13 +27,16 @@ functionality into `dlw`" (the `fileserver` option of the Stata package `datalib
 
 ## Ready, in this order
 
-1. **Repair pipdata's `data-raw/rebuild_stamp_catalog.R`,** which writes a store's list of
-   files again when it is damaged. Do not run it before that. Root cause: it starts from an
-   empty list, so it loses the store's ID, and it asks stamp for identifiers without
-   naming the store. Evidence: handoff `version-order/20261224T002900Z-coordinator`, Gaps.
-   Test on made-up damaged stores, with stamp `615d88b`. It also loses the save numbers; the
-   order then goes by time until the next save, which that stamp allows.
-2. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
+1. **Finish the repair of a store's damaged list of files.** It is built: stamp `d011c19`, branch
+   `feat/rebuild-catalog`, and pipdata `965511c`, both only on this Mac. Left: start a fresh Astra
+   (high) with the brief `astra-brief-2.md` in handoff `rebuild-catalog/20261224T062905Z-coordinator`. If it says
+   PUSH, push the stamp branch and close the handoff. If HOLD, reproduce each finding before repairing it.
+   Do not run the repair on a real store: that needs Andres.
+2. **Find out why 17 of the 2,964 current files of `pip_deflated` have no recorded version** (all saved
+   on 2026-12-23 in the hour 04 UTC; they hold other data than the recorded version; 0 in `pip_pc` and
+   `pip_meta`). First question: does anything downstream read them? Read-only. Script:
+   `live-unrecorded.R` in the same handoff folder.
+3. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
    December 18: read the latest handoffs and `experiments/m3/steps.md` first, and
    check that the task is still open and needs no real-data run.
 
@@ -164,4 +167,4 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 | 2026-12-24T00:29Z | Plan: the order of versions in stamp | done: plan checked twice and corrected; a prototype works on made-up files; no package changed | `version-order/20261224T002900Z-coordinator` |
 | 2026-12-24T05:29Z | M3 task 11, step 6 (the part on this Mac), then stamp numbers its saves | done: the Mac half passed, question 12 is new; stamp `615d88b` pushed to `fix/version-order` after two clean reviews | `version-order/20261224T052900Z-coordinator` |
 | 2026-12-24T06:29Z | Repair pipdata's `rebuild_stamp_catalog.R` | built, reviewed and repaired; two last checks were running when the next session began | `rebuild-catalog/20261224T062905Z-coordinator` |
-| 2026-12-24T07:29Z | The same, going on | running | |
+| 2026-12-24T07:29Z | The same, going on | Astra said HOLD with 4 real faults; all repaired (`d011c19`, local), suite and 12 real stores clean; the last check could not be started from that session | `rebuild-catalog/20261224T062905Z-coordinator` |
