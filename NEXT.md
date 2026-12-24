@@ -34,15 +34,11 @@ functionality into `dlw`" (the `fileserver` option of the Stata package `datalib
    `rebuild-catalog/20261224T062905Z-coordinator`. If HOLD, reproduce each finding, look for its common cause,
    repair it, run `damage-sweep.R`, the suite and the comparison with the real stores, and ask a fresh Astra again
    (`astra-brief-9.md` is the model). Do not run the repair on a real store: that needs Andres.
-2. **Find out why 17 of the 2,964 current files of `pip_deflated` have no recorded version** (all saved
-   on 2026-12-23 in the hour 04 UTC; they hold other data than the recorded version; 0 in `pip_pc` and
-   `pip_meta`). First question: does anything downstream read them? Read-only. Script:
-   `live-unrecorded.R` in the same handoff folder.
-3. **A save at a copied folder goes to the wrong file in stamp.** When somebody copies `sub/x.rds` to `x.rds` inside
-   a store and saves `x.rds`, stamp adds the save to the versions of `sub/x.rds`, also with an undamaged list. Cause:
-   `.st_artifact_id_legacy()` takes the copy for the original. Script with made-up files: `copied-folder.R` in the
-   same handoff folder. First question, read-only: did it happen in a real store?
-4. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
+2. **stamp takes a hand-copied folder for the original.** When somebody copies `sub/x.rds` to `x.rds` inside a store
+   and saves `x.rds`, the save joins the versions of `sub/x.rds`. Cause: `.st_artifact_id_legacy()`. Low priority: checked
+   on 2026-12-24, no registered store has a file in a subfolder, so it did not happen and cannot today. Repair in stamp
+   after the push of item 1. Evidence: `unrecorded-files/20261224T093049Z-coordinator`.
+3. **Next unblocked task** in `DELIVERY_PLAN.md`. Its checkpoint text is of
    December 18: read the latest handoffs and `experiments/m3/steps.md` first, and
    check that the task is still open and needs no real-data run.
 
