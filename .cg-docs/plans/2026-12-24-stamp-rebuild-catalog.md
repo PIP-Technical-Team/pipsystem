@@ -42,7 +42,7 @@ Rules of the rebuild:
   `verbose = FALSE`). Leaving it out would make an older version the newest without a word. The help says so.
 - **Note formats:** the mode the note itself records (modern notes), else the files present.
 - **Identifiers:** `.st_artifact_id()` with the store named and an empty catalog, so all are portable.
-- **Parents:** `parents.json`, else the parents in the note; when both exist and differ, `parents.json`, and
+- **Parents** (the last sentence was replaced after the tenth check, see Result)**:** `parents.json`, else the parents in the note; when both exist and differ, `parents.json`, and
   the result names the version. Through `.st_execution_parents()`, which moves addresses recorded on another computer.
 - **Store ID:** execution records hold it (`artifact$store`, schema 2). Read every committed
   record and check its checksum; folders without the `COMMITTED` mark are ignored. All agree: that
@@ -116,3 +116,7 @@ time or content make the newest version uncertain.
 After the seventh check (`a0aa9fe`) the rebuild uses the version ID as evidence: it is the hash of file, content, code
 and time, and every version in the 12 real lists fits it. This replaces the limit "a folder copied by hand counts as a
 real file": such copies are now left out as copies. A field that is lost or cannot be right is named too.
+
+After the tenth to thirteenth checks (`a462ab1`): one rule for parents. Evidence confirms who a parent is (the address below
+a root that the same note records, or the version ID), or `parents_differ` names the version. A missing `parents.json` is
+named too. A change of `st_save()` that wrote full addresses was tried and taken out: it needs its own plan.

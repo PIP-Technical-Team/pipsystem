@@ -5,10 +5,10 @@ task: rebuild-catalog
 run: 20261224T062905Z-coordinator
 status: partial
 updated: 2026-12-24T09:46:38Z
-owner: coordinator (Opus), timer thread b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b (sessions of 06:29Z to 09:30Z)
+owner: coordinator (Opus), timer thread b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b (sessions of 06:29Z to 10:29Z)
 repo: /Users/acastanedaa/Developer/pub-Rpackages/stamp
 branch: feat/rebuild-catalog (local, not pushed)
-head: 62628550db1cc70bcc991709fc9d941eaa7f909d
+head: 8f8943162db13bb6fc2bf2d61be0144a147b1698
 plan: .cg-docs/plans/2026-12-24-stamp-rebuild-catalog.md, revision 3
 next: repair the common cause of the tenth check ("Open: the tenth check" below) on 6262855, run all checks, then a fresh Astra with a new brief; push the stamp branch only on PUSH
 ---
@@ -23,7 +23,8 @@ gone out of date, now only calls it. No real store was rebuilt.
 ## Changes
 - stamp `feat/rebuild-catalog`, on `615d88beed0025c971586cf08fec8d867c788627`: `780b6bc`
   (`st_rebuild_catalog()`), `5d88123` (repairs after the first review), `d011c19`
-  (repairs after the check before the push), `e8c4862` (after the second check), `87e0e76` (after the third), `73e7a6a` (after the fourth), `610a2ce` (after the fifth), `f185cdf` (after the sixth), `a0aa9fe` (after the seventh), `cba8dbc` (after the eighth), `6262855` (after the ninth).
+  (repairs after the check before the push), `e8c4862` (after the second check), `87e0e76` (after the third), `73e7a6a` (after the fourth), `610a2ce` (after the fifth), `f185cdf` (after the sixth), `a0aa9fe` (after the seventh), `cba8dbc` (after the eighth), `6262855` (after the ninth), `1dc4fe2` and `2d69189` (after the tenth), `14aa55d` (after the eleventh), `a142a6b` (after the twelfth), `a462ab1` (after the thirteenth; it takes
+  the change of `st_save()` out again), `8f89431` (after the fourteenth).
 - pipdata `feat/m3-working-version`: `965511cb1bcc245353348bec1d403b7816eeaba2` (the script calls stamp),
   local. The installed stamp lacks the function, so the script stops with a message until stamp is installed.
 - pipsystem: the plan, this folder, NEXT.md; rows in `experiments/m3/steps.md` (not committed, question 3).
@@ -86,40 +87,63 @@ gone out of date, now only calls it. No real store was rebuilt.
   version was pruned) and 1 small one, both reproduced. Repaired in `6262855`: only an address that other notes confirm
   places a parent.
 - Tenth fresh Astra (high), on `6262855` (`astra-brief-10.md`): HOLD, 2 blocking findings, both reproduced by the
-  coordinator. NOT repaired: the conversation had been compacted, so the session stopped here.
+  coordinator, repaired in the rebuild (next section).
 
-## Open: the tenth check
-Common cause: the rebuild works out a parent's file from an address, and stays silent when nothing confirms that address.
-Rule for the repair: a parent link is confirmed by evidence, or it is named in `parents_differ`.
-All three are in `R/rebuild_catalog.R`, about lines 600 and 658 to 676.
-1. Undamaged store. A parent saved with a short name (`a.rds`) is looked up from R's working folder. A rebuild from
-   `sub/` linked the child to `sub/a.rds`, no report (`round-10-wrong-parent.R`).
-2. Moved store, one damaged address, the parent's version pruned, and too few notes to confirm the old address: the link
-   is lost, no report (`round-10-move-prune.R`, cases `onechild` and `newchild`).
-3. Found by the coordinator while repeating 2. The same script with the Mac's default temporary folder (`/var` is a
-   shortcut to `/private/var`) stops at the case `clean`: undamaged, moved, the parent's version pruned, and the rebuild
-   gives another parent, no report. Probably the old address is written in two ways; not studied further.
+## The tenth check: cause and repair (session of 10:29Z)
+- **Root cause.** stamp cleaned the address of a saved file, but wrote the address of a parent as the caller typed it. A
+  short name then depended on R's working folder (fault 1), although `file`, requests and `st_is_stale()` count it from
+  the root of the store. The rebuild added the second half: it trusted an address in silence (fault 2).
+- **Correction.** The guess recorded here for fault 3 (`/var` is a shortcut) was wrong. The Mac's temporary folder ends in
+  `/`, so the typed address had `//` and did not match the root (`~/temp/pip-runs/rebuild-catalog/r11/third.R`).
+- **Weight.** The 13 real stores hold 0 parent links in about 58,650 versions (`r11/real-parents.R`, read-only, totals).
+  Checks 8, 9 and 10 were about a part that PIP does not use yet. So the repair is one simple rule, not more guesses.
+- **Repair of the rebuild:** `.st_place_parents()` alone decides who a parent is. Evidence confirms it, or `parents_differ`
+  names the version. The help has a section on parents.
+- **The save, tried and taken out:** `1dc4fe2` made `st_save()` write the full address of a parent. That is the root of these
+  spellings, but checks 12 and 13 each found that it broke links (stores registered with `~`; a store inside another). It
+  needs a plan of its own, and the rebuild does not need it. The patch: `git diff 62628550 a142a6b -- R/version_store.R R/IO_core.R`.
+- **Eleventh fresh Astra (high), on `2d69189` (`astra-brief-11.md`): HOLD,** 2 blocking findings, taken and repaired in `14aa55d`.
+  A list of parents with names was not written in full. A note damaged into the present address made a parent look external in
+  silence: the one place where the new rule still trusted without evidence. It agreed with the root cause. Its third point is in Gaps.
 
-Run the scripts from pipsystem with `STAMP=<stamp folder>` and `R_KEYRING_BACKEND=env`. For 1 and 2, `TMPDIR` must be a
-folder without a shortcut in its path; for 3 leave the default.
+- **Twelfth fresh Astra (high), on `14aa55d` (`astra-brief-12.md`): HOLD,** 1 blocking finding, a fault that `1dc4fe2` brought in: in a
+  store registered with `~` the saved address of a parent lost the `~`, and the child was no longer found. Repaired in `a142a6b`,
+  with a test that crosses the ways to write an address. The coordinator found the same fault for a parent in another
+  store before the next check, and repaired it there too.
 
-`tests-round-10.patch` (draft tests, not in stamp; `git apply` it there). "the working folder does not decide who a
-parent is" fails on `6262855`, 3 checks, as it should. "a parent that nothing can place is named" PASSES on `6262855`,
-so it does not show finding 2: rewrite it after `round-10-move-prune.R`, and add a test for 3.
+- **Thirteenth fresh Astra (high), on `a142a6b` (`astra-brief-13.md`): HOLD,** 3 blocking findings: a nested store (by the
+  save change, taken out); `~` of another home folder; a lost `parents.json` that was not named. All answered in `a462ab1`.
 
-Design proposed, not tried:
-- Check a parent when the child's address is not confirmed, the two lists differ, or the parent's name is relative.
-- First evidence: the parent's version in the store. Next: an address that other notes confirm, or the one in the
-  child's own current note.
-- A relative name whose version is gone counts from the store's folder, and is named.
-- Still nothing: keep the link and name the child in `parents_differ`. Correct the help (`man/st_rebuild_catalog.Rd`).
-- An undamaged real store must still give 0 names in `parents_differ`.
+- **Fourteenth fresh Astra (high), on `a462ab1` (`astra-brief-14.md`): HOLD,** 1 blocking finding: a test store moved into the place
+  of the current one took that store's file as a parent, for the present address counted as proof. Repaired in `8f89431`. The
+  matrix lacked that move; it has it now.
+
+## Checks run (on 8f89431, session of 10:29Z)
+- Full suite: 46 files, 571 blocks, 5,498 checks, 0 failed, 0 errors, 0 skipped.
+- `parent-matrix.R` (new): the ways to write a parent's address x form of the root x moves x damages x pruning. 6,144 cases:
+  1,490 right, 4,630 named, 24 silent, no undamaged store named. The 24 need three accidents at once (in the help). The code of
+  `6262855` stops with an error in this test, so it gives no total to compare.
+- `damage-sweep.R`, now also with a moved store where only the child's notes record the old address, with odd spellings, and with
+  notes that name the present address: 5,690 damages, 1,449 same, 4,075 reported, 113 stopped, 53 silent: 42 deletions and 11
+  changes of the size to another possible one (both in the help).
+- The 12 real stores, read-only (30 files sampled in each of the five large ones): 0 differences in hash, code, size, time,
+  notes and newest version; 0 names in `parents_differ`; the same 3 interrupted saves only in the rebuilt list.
+- ASTRA_15
 
 ## Gaps
 - stamp, apart from this change (`copied-folder.R`): when a file's folder is copied by hand to another place in the
   store, a save at the copy is added to the versions of the original, also with an undamaged list. Cause:
   `.st_artifact_id_legacy()` takes the copy for the original. Whether it happened in a real store: no registered store has a file in a subfolder, so it did not
   happen (`unrecorded-files/20261224T093049Z-coordinator`). NEXT.md, ready list.
+- Also apart from this change: `st_prune_versions(path = )` compares recorded addresses (`R/retention.R:166`), so in a store
+  opened at another address a file name can match nothing. It says "nothing to prune" and deletes nothing. PIP does not prune.
+- Also apart: in a store that moved, `st_is_stale()` and plans without requests read the old addresses in the notes
+  (`R/version_store.R`, `R/rebuild.R:703`), so a changed parent is not seen (Astra, check 11). The help says so. Plans with
+  requests, which pipdata uses, are not affected as far as read.
+- **Separate task: the address of a parent in stamp.** One address has many spellings (`~`, `//`, relative, a store inside another), and
+  each reader compares them in its own way: the catalog counts a relative one from the working folder, `st_is_stale()` from the
+  store. Wanted: one function that turns an address into store and place, used by save and readers. Plan first.
+- `tests-round-10.patch` is replaced by the tests in stamp.
 - Later: `st_save()` accepts a file inside the store's own state folder; it should refuse. The rebuild names such files.
 - To repair `pip_master` for real, first register the old test store (`st_init()` with root `old_files/stamp_tst`)
   or move that folder out. Moving it needs Andres.

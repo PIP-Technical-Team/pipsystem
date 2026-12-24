@@ -31,20 +31,43 @@ make <- function(mode) {
   }
   root
 }
+# A store that moved after two of its children were saved. Only the notes of each child record the old address, the
+# version of each parent was pruned, and the addresses are typed as a user may (`//`, and a short name).
+make_lonely <- function() {
+  root <- as.character(fs::path_real(fs::dir_create(file.path(tempdir(), "sweep-lonely"))))
+  st_init(root, alias = "lonely", state_dir = "meta", verbose = FALSE)
+  st_opts(meta_format = "json", versioning = "content", retain_versions = Inf, store_file_hash = TRUE)
+  save <- function(x, file, ...) st_save(x, file, alias = "lonely", verbose = FALSE, ...)[c("path", "version_id")]
+  p <- save(1L, "p.rds"); s <- save(2L, "sub/s.rds"); save(3L, "p.rds"); save(4L, "sub/s.rds")
+  for (file in c("p.rds", "sub/s.rds")) suppressMessages(st_prune_versions(file, 1L, dry_run = FALSE, alias = "lonely"))
+  p$path <- sub("/p.rds", "//p.rds", p$path); s$path <- "sub/s.rds"
+  withr::with_dir(root, { save(5L, "q.rds", parents = list(p)); save(6L, "r.rds", parents = list(s)) })
+  # The files that stay record the old address too: take them away and save them again after the move.
+  fs::dir_delete(file.path(root, c("p.rds", "sub")))
+  root
+}
 facts <- function(r) list(v = r$catalog$versions[order(artifact_id, version_id), !"save_number"],
   p = r$catalog$parents_index[order(child_artifact_id, child_version_id, parent_artifact_id)],
   a = r$catalog$artifacts[order(artifact_id)], s = r$catalog$store_id)
 reports <- function(r) lapply(r[c("left_out", "uncertain", "parents_differ", "notes_differ")], function(x) x[])
 field <- '"[A-Za-z_]+" *:'
 total <- c(same = 0L, reported = 0L, stopped = 0L, SILENT = 0L)
-for (mode in c("json", "qs2", "both", "moved")) {
-  root <- make(mode)
-  if (mode == "moved") {
+for (mode in c("json", "qs2", "both", "moved", "lonely")) {
+  root <- if (mode == "lonely") make_lonely() else make(mode)
+  if (mode %in% c("moved", "lonely")) {
+    lonely <- mode == "lonely"
     # The same store at another address: the notes still record the old one.
     there <- paste0(root, "-there"); fs::file_move(root, there); root <- there
-    st_init(root, alias = "there", state_dir = "meta", verbose = FALSE); mode <- "there"
+    mode <- if (lonely) "alone" else "there"
+    st_init(root, alias = mode, state_dir = "meta", verbose = FALSE)
+    if (lonely) for (file in c("p.rds", "sub/s.rds")) st_save(7L, file, alias = mode, verbose = FALSE)
   }
   before <- .st_catalog_from_folders(mode)
+  if (arguments[1L] == 1L) {
+    real <- .st_catalog_read(mode)$parents_index
+    cat("LINKS", mode, nrow(real), "as in the undamaged list:", setequal(do.call(paste, real), do.call(paste, before$catalog$parents_index)),
+      "named:", toString(before$parents_differ$file), "\n")
+  }
   paths <- as.character(fs::dir_ls(root, all = TRUE, recurse = TRUE))
   # Every part makes its own store, with other version IDs. Name each version by its place in time,
   # so that all parts see the same list of damages and share it without gaps.
@@ -65,13 +88,22 @@ for (mode in c("json", "qs2", "both", "moved")) {
   }))
   jobs <- rbind(jobs, keys)
   # And one bit at every place of the JSON note of an old version, and of the note and parent list of a child.
-  if (mode %in% c("json", "there")) {
+  if (mode %in% c("json", "there", "alone")) {
     old <- paths[grepl("/a.rds/versions/v1/sidecar.json", label(paths), fixed = TRUE)]
     list <- paths[grepl("/child.rds/versions/.*parents.json$", paths)][1L]
     child <- paths[grepl("/child.rds/versions/.*sidecar.json$", paths)][1L]
+    if (mode == "alone") {
+      old <- NULL; list <- NULL
+      child <- paths[grepl("/[qr].rds/versions/.*(sidecar|parents).json$", paths)]
+    }
     if (mode == "there") child <- c(child, paths[grepl("/q.rds/versions/.*sidecar.json$", paths)][1L])
     jobs <- rbind(jobs, rbindlist(lapply(c(old, list, child), function(path)
       data.table(path = path, how = paste("bit", seq_len(file.size(path)))))))
+  }
+  # In a moved store: a note that names the present address of the store instead of the old one.
+  if (mode %in% c("there", "alone")) {
+    notes <- grep("(sidecar|stmeta)[.]json$", paths, value = TRUE)
+    jobs <- rbind(jobs, data.table(path = notes, how = "swap"))
   }
   if (arguments[1L] == 1L) cat("JOBS", mode, nrow(jobs), "\n")
   jobs <- jobs[seq_len(.N) %% arguments[2L] == arguments[1L] - 1L]
@@ -80,6 +112,11 @@ for (mode in c("json", "qs2", "both", "moved")) {
     path <- jobs$path[i]; how <- jobs$how[i]
     if (how == "delete") {
       if (dir.exists(path)) fs::dir_delete(path) else fs::file_delete(path)
+    } else if (how == "swap") {
+      text <- readLines(path); at <- grep('^  "path"', text)[1L]
+      if (is.na(at)) next
+      text[at] <- sub(sub("-there$", "", root), root, text[at], fixed = TRUE)
+      writeLines(text, path)
     } else if (startsWith(how, "key")) {
       text <- paste(readLines(path, warn = FALSE), collapse = "\n")
       at <- gregexpr(field, text)[[1L]][as.integer(sub("key ", "", how))]
@@ -104,10 +141,21 @@ for (mode in c("json", "qs2", "both", "moved")) {
     r <- tryCatch(.st_catalog_from_folders(mode), error = function(e) NULL)
     kind <- if (is.null(r)) "stopped" else if (!isTRUE(all.equal(reports(r), reports(before)))) "reported" else
       if (isTRUE(all.equal(facts(r), facts(before)))) "same" else "SILENT"
+    if (kind == "SILENT") {
+      # A version that was already named before the damage gives the same report: its links may differ.
+      now <- facts(r); was <- facts(before)
+      links <- function(x) do.call(paste, x$p[, .(child_version_id, parent_artifact_id, parent_version_id)])
+      changed <- sub(" .*", "", c(setdiff(links(now), links(was)), setdiff(links(was), links(now))))
+      now$p <- was$p <- NULL
+      if (length(changed) && all(changed %in% r$parents_differ$version_id) && isTRUE(all.equal(now, was))) kind <- "reported"
+    }
     total[kind] <- total[kind] + 1L
     if (kind == "SILENT") cat("SILENT", mode, how, label(path), "|",
       toString(names(which(!mapply(function(x, y) isTRUE(all.equal(x, y)), facts(r), facts(before))))), "\n")
-    fs::dir_delete(root); fs::dir_copy(copy, root)
+    # The rebuild only reads, so put back the damaged path alone.
+    good <- sub(root, copy, path, fixed = TRUE)
+    if (dir.exists(good)) fs::dir_copy(good, path) else fs::file_copy(good, path, overwrite = TRUE)
   }
 }
+stopifnot(isTRUE(all.equal(facts(.st_catalog_from_folders(mode)), facts(before))))
 cat("TOTAL", paste(names(total), total), "\n")

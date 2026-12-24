@@ -1,0 +1,59 @@
+# Every way to write a parent's address x moves x damages x pruning: the rebuilt parent is right, or named.
+# Usage, from pipsystem: STAMP=<stamp folder> Rscript --no-init-file parent-matrix.R <part> <parts>
+arguments <- as.integer(commandArgs(TRUE))
+source("tools/release-run/main-library.R"); use_main_library()
+pkgload::load_all(Sys.getenv("STAMP"), quiet = TRUE); suppressMessages(library(data.table))
+suppressMessages(st_opts(meta_format = "json", versioning = "content", retain_versions = Inf))
+box <- as.character(fs::path_real(tempdir()))
+homes <- file.path(box, c("one", "two")); fs::dir_create(homes)
+home <- function(i) Sys.setenv(HOME = homes[i], R_FS_HOME = homes[i])
+cases <- CJ(root = c("~", "full"), typed = c("~/s/sub/a.rds", "F/s/sub/a.rds", "F/s//sub/a.rds", "F/s/x/../sub/a.rds",
+    "sub/a.rds", "a.rds", "~/far/z.rds", "F/far/z.rds"),
+  move = c("none", "inside home", "other home", "place of the other store"), pruned = c(FALSE, TRUE),
+  damage = c("none", "garbage", "present address", "no parents.json"), live = c("kept", "gone"),
+  again = c("none", "~", "full"), siblings = c(FALSE, TRUE), sorted = FALSE)
+cases <- cases[seq_len(.N) %% arguments[2L] == arguments[1L] - 1L]
+wrong <- 0L; named <- 0L; right <- 0L; over <- 0L
+for (i in seq_len(nrow(cases))) {
+  rlang::env_unbind(.stamp_aliases, rlang::env_names(.stamp_aliases))
+  k <- cases[i]; home(1L); s <- paste0("s", i); f <- paste0("far", i)
+  start <- if (k$root == "~") "~" else homes[1L]
+  st_init(file.path(start, s), alias = s, verbose = FALSE); st_init(file.path(homes[1L], f), alias = f, verbose = FALSE)
+  save <- function(x, file, alias, ...) st_save(x, file, alias = alias, verbose = FALSE, ...)$version_id
+  inside <- !grepl("far", k$typed)
+  id <- if (inside) save(1L, "sub/a.rds", s) else save(1L, "z.rds", f)
+  save(1L, "a.rds", s)
+  typed <- sub("/far/", paste0("/", f, "/"), sub("/s/", paste0("/", s, "/"), sub("^F", homes[1L], k$typed), fixed = TRUE), fixed = TRUE)
+  now <- fs::path_expand(file.path(start, s))
+  # `a.rds` is typed from the folder sub, so it means sub/a.rds.
+  child <- withr::with_dir(file.path(now, if (k$typed == "a.rds") "sub" else ""),
+    save(3L, "c.rds", s, parents = list(list(path = typed, version_id = id))))
+  if (k$siblings) save(4L, "d.rds", s)
+  if (k$pruned && inside) fs::dir_delete(file.path(now, "sub/a.rds/versions", id))
+  there <- switch(k$move, none = now, "inside home" = file.path(homes[1L], paste0(s, "-new")), "other home" = file.path(homes[2L], s),
+    "place of the other store" = file.path(homes[1L], f))
+  if (there == file.path(homes[1L], f)) {
+    # The other store was at this address when the child was saved. Both have a z.rds.
+    save(9L, "z.rds", s); fs::file_move(there, paste0(there, "-archived"))
+  }
+  if (there != now) fs::file_move(now, there)
+  if (k$move == "other home") home(2L)
+  use <- if (k$move == "none" && k$again == "none") s else paste0(s, "-again")
+  if (use != s) st_init(if (k$again == "~") sub(homes[if (k$move == "other home") 2L else 1L], "~", there, fixed = TRUE) else there, alias = use, verbose = FALSE)
+  if (k$live == "gone") fs::file_delete(file.path(there, "c.rds/stmeta/c.rds.stmeta.json"))
+  note <- file.path(there, "c.rds/versions", child, "sidecar.json")
+  if (k$damage %in% c("garbage", "present address")) {
+    text <- readLines(note); at <- grep('^  "path"', text)[1L]
+    text[at] <- sprintf('  "path": "%s",', if (k$damage == "garbage") paste0("/~", now, "/c.rds") else file.path(there, "c.rds"))
+    writeLines(text, note)
+  } else if (k$damage == "no parents.json") fs::file_delete(file.path(dirname(note), "parents.json"))
+  r <- .st_catalog_from_folders(use)
+  got <- r$catalog$parents_index$parent_artifact_id
+  # A parent of the other store has the same identifier as the file that now has its address: only a report tells.
+  truth <- if (!inside && k$move == "place of the other store") "none" else secretbase::siphash13(if (inside) "sub/a.rds" else .st_norm_path(typed))
+  told <- "c.rds" %in% r$parents_differ$file
+  if (told) named <- named + 1L else if (identical(got, truth)) right <- right + 1L else {
+    wrong <- wrong + 1L; cat("SILENT", toString(unlist(k)), "\n") }
+  if (told && k$damage == "none" && k$move == "none" && inside && !k$pruned) { over <- over + 1L; cat("NAMED UNDAMAGED", toString(unlist(k)), "\n") }
+}
+cat("TOTAL right", right, "named", named, "SILENT", wrong, "named without damage", over, "\n")
