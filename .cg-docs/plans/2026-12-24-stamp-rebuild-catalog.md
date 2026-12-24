@@ -108,3 +108,7 @@ store. Changed rule: only registered stores are left aside; any other state fold
 On the real stores this stops `pip_master`, which has an old test store inside (`old_files/stamp_tst`); with
 that store registered, the rebuilt list equals the real one (586 versions). "Note formats" got a rule too:
 when a version has both copies of its note they are compared, and `notes_differ` names what differs.
+
+After the third check (`87e0e76`) two rules were added: every version folder on the drive ends in the list or in
+`left_out`; and a catalog's lock file marks another store as the catalog does. Two current notes that disagree on
+time or content make the newest version uncertain.

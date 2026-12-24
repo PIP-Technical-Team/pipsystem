@@ -42,4 +42,5 @@ for (a in arguments[-1L]) {
     sum(real$artifacts$latest_version_id[match(shared, place(real$artifacts$path, root))] != nn[shared]),
     sum(!is.na(new$versions$save_number)),
     nrow(built$notes_differ), sum(new$versions$sidecar_format == "both"), seconds))
+  if (nrow(built$left_out)) print(built$left_out[, .N, by = .(reason)])
 }

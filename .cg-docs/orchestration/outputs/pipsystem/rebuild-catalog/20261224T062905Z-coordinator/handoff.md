@@ -8,9 +8,9 @@ updated: 2026-12-24T08:42:00Z
 owner: coordinator (Opus), timer thread b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b (sessions of 06:29Z, 07:29Z and 08:29Z)
 repo: /Users/acastanedaa/Developer/pub-Rpackages/stamp
 branch: feat/rebuild-catalog (local, not pushed)
-head: e8c4862faa291a5ac6bb71d3ff49cc2303dcf792
+head: 87e0e7610dcb114b0984c8a25731a0cab60fe72b
 plan: .cg-docs/plans/2026-12-24-stamp-rebuild-catalog.md, revision 3
-next: third fresh Astra (codex, gpt-6.3-astra, high) with astra-brief-3.md on e8c4862 (started 08:40Z); if PUSH, push the stamp branch
+next: fourth fresh Astra (codex, gpt-6.3-astra, high) with astra-brief-4.md on 87e0e76; if PUSH, push the stamp branch
 ---
 
 # stamp rebuilds its own damaged catalog
@@ -23,13 +23,13 @@ gone out of date, now only calls it. No real store was rebuilt.
 ## Changes
 - stamp `feat/rebuild-catalog`, on `615d88beed0025c971586cf08fec8d867c788627`: `780b6bc`
   (`st_rebuild_catalog()`), `5d88123` (repairs after the first review), `d011c19`
-  (repairs after the check before the push), `e8c4862` (repairs after the second check).
+  (repairs after the check before the push), `e8c4862` (after the second check), `87e0e76` (after the third).
 - pipdata `feat/m3-working-version`: `965511cb1bcc245353348bec1d403b7816eeaba2` (the script calls stamp),
   local. The installed stamp lacks the function, so the script stops with a message until stamp is installed.
 - pipsystem: the plan, this folder, NEXT.md; rows in `experiments/m3/steps.md` (not committed, question 3).
 
-## Checks run (on e8c4862, session of 08:29Z)
-- Full suite in parallel: 46 files, 546 blocks, 5,365 checks, 0 failed, 0 errors, 0 skipped. The three new tests failed on `d011c19`.
+## Checks run (on 87e0e76, session of 08:29Z; the same on e8c4862)
+- Full suite in parallel: 46 files, 550 blocks, 5,378 checks, 0 failed, 0 errors, 0 skipped. Each new test failed on the commit before.
 - The same comparison with the 12 real stores, read-only: 0 differences in hash, code, size, time, notes and
   newest version; the same 3 interrupted saves only in the rebuilt list. No real version has two copies of its note.
 - `pip_master` now stops first: an old test store lies inside it (`old_files/stamp_tst`, with its own list).
@@ -60,9 +60,13 @@ gone out of date, now only calls it. No real store was rebuilt.
   in `e8c4862`: a store with a deeper state folder entered the list (the plan guessed its root); a damaged JSON note
   silently overrode its intact qs2 copy. Writing the tests showed a third fault of the same guess: an ordinary folder
   with the name of the state folder lost its versions.
-- Third fresh Astra (high), on `e8c4862` (`astra-brief-3.md`): started 2026-12-24T08:40Z, no answer yet.
+- Third fresh Astra (high), on `e8c4862` (`astra-brief-3.md`): HOLD, 3 blocking findings and 3 small ones, all reproduced
+  and repaired in `87e0e76`. Two common causes: a version could be dropped without a report (now each version folder
+  ends in the list or in `left_out`), and clues were used only in part (lock file, both current notes).
+- Fourth fresh Astra (high), on `87e0e76` (`astra-brief-4.md`): started, no answer yet.
 
 ## Gaps
+- Later: `st_save()` accepts a file inside the store's own state folder; it should refuse. The rebuild names such files.
 - To repair `pip_master` for real, first register the old test store (`st_init()` with root `old_files/stamp_tst`)
   or move that folder out. Moving it needs Andres.
 - `pip_deflated`: 17 of 2,964 current files, all saved on 2026-12-23 in the hour 04 UTC, have no recorded
