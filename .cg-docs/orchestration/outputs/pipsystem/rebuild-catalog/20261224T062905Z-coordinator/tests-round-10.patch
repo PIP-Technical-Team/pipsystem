@@ -1,0 +1,57 @@
+diff --git a/tests/testthat/test-rebuild-catalog.R b/tests/testthat/test-rebuild-catalog.R
+index 0382d84..dc02101 100644
+--- a/tests/testthat/test-rebuild-catalog.R
++++ b/tests/testthat/test-rebuild-catalog.R
+@@ -1056,3 +1056,52 @@ test_that("an address that no other note records does not place a parent", {
+   expect_equal(result$catalog$parents_index, before$catalog$parents_index)
+   expect_identical(result$parents_differ$file, "c.rds")
+ })
++
++test_that("the working folder does not decide who a parent is", {
++  root <- local_repair_store()
++  withr::local_dir(root)
++  old <- st_save(1L, "a.rds", verbose = FALSE)$version_id
++  st_save(2L, "sub/a.rds", verbose = FALSE)
++  child <- st_save(3L, "c.rds", verbose = FALSE,
++    parents = list(list(path = "a.rds", version_id = old)))$version_id
++  before <- .st_catalog_read()$parents_index
++  withr::local_dir(file.path(root, "sub"))
++  result <- .st_catalog_from_folders("default")
++  expect_equal(result$catalog$parents_index, before)
++  expect_identical(nrow(result$parents_differ), 0L)
++  # When that version is gone, the name counts from the store, and is named.
++  st_save(4L, "a.rds", alias = "default", verbose = FALSE)
++  fs::dir_delete(file.path(root, "a.rds", "versions", old))
++  result <- .st_catalog_from_folders("default")
++  expect_equal(result$catalog$parents_index, before)
++  expect_identical(result$parents_differ$version_id, child)
++})
++
++test_that("a parent that nothing can place is named", {
++  root <- local_repair_store("start")
++  old <- st_save(1L, "a.rds", alias = "start", verbose = FALSE)
++  child <- st_save(2L, "c.rds", alias = "start", verbose = FALSE,
++    parents = list(old[c("path", "version_id")]))$version_id
++  copy <- withr::local_tempdir()
++  fs::dir_copy(root, copy, overwrite = TRUE)
++  st_init(copy, alias = "end", verbose = FALSE)
++  st_save(3L, "a.rds", alias = "end", verbose = FALSE)
++  suppressMessages(st_prune_versions("a.rds", 1L, dry_run = FALSE,
++    alias = "end"))
++  before <- .st_catalog_from_folders("end")
++  expect_identical(nrow(before$parents_differ), 0L)
++  note <- file.path(copy, "c.rds/versions", child, "sidecar.json")
++  meta <- jsonlite::read_json(note)
++  text <- readLines(note)
++  at <- grep('^  "path"', text)[1L]
++  text[at] <- sub(meta$path, sub("^/.", "/~", meta$path), text[at], fixed = TRUE)
++  writeLines(text, note)
++  # The current note of the child still has the right address.
++  result <- .st_catalog_from_folders("end")
++  expect_equal(result$catalog$parents_index, before$catalog$parents_index)
++  expect_identical(result$parents_differ$version_id, child)
++  # Without it nothing has.
++  fs::file_delete(file.path(copy, "c.rds/stmeta/c.rds.stmeta.json"))
++  result <- .st_catalog_from_folders("end")
++  expect_identical(result$parents_differ$version_id, child)
++})
