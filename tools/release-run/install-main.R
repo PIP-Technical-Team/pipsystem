@@ -156,8 +156,7 @@ if (length(missing_packages)) {
   )
 }
 
-for (reference in references) {
-  message("Installing ", reference)
+install_one <- function(reference) {
   remotes::install_github(
     reference,
     lib          = main_library,
@@ -165,6 +164,40 @@ for (reference in references) {
     upgrade      = "never",
     force        = TRUE,
     quiet        = TRUE
+  )
+}
+
+# An organization can refuse a sign-in that it did not approve, also for its
+# public repositories (worldbank does, for dlw). The sign-in is optional, so
+# a refused one is left out. remotes looks for one again when it gets
+# auth_token = NULL; the word FAIL tells it that this computer has none.
+install_without_sign_in <- function(reference) {
+  sign_ins <- c("GITHUB_PAT", "GITHUB_TOKEN", "GITHUB_PAT_GITHUB_COM")
+  before   <- Sys.getenv(sign_ins, unset = NA, names = TRUE)
+  before   <- before[!is.na(before)]
+  on.exit({
+    Sys.unsetenv(sign_ins)
+    if (length(before)) {
+      do.call(Sys.setenv, as.list(before))
+    }
+  })
+  Sys.unsetenv(sign_ins)
+  Sys.setenv(GITHUB_PAT_GITHUB_COM = "FAIL")
+
+  install_one(reference)
+}
+
+for (reference in references) {
+  message("Installing ", reference)
+  tryCatch(
+    install_one(reference),
+    error = function(e) {
+      if (!grepl("HTTP error 40[13]", conditionMessage(e))) {
+        stop(e)
+      }
+      message("  GitHub refused this computer's sign-in. Trying without it.")
+      install_without_sign_in(reference)
+    }
   )
 }
 

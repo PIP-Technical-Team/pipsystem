@@ -144,9 +144,9 @@ stopifnot(length(wait_line) == 1L)
 script[wait_line] <- "drive_wait_seconds <- 0"
 writeLines(script, file.path(work, "tools/release-run/run-release.R"))
 writeLines(
-  sprintf(
-    "use_main_library <- function() .libPaths(c(\"%s\", .libPaths()))",
-    library_folder
+  c(
+    sprintf("main_library <- \"%s\"", library_folder),
+    "use_main_library <- function() .libPaths(c(main_library, .libPaths()))"
   ),
   file.path(work, "tools/release-run/main-library.R")
 )
@@ -263,7 +263,7 @@ for (own in OWN_DRIVE) {
 
     expect_identical(run$status, DRIVE_LOST)
     expect_identical(run$calls, c(own, own))
-    expect_match(run$output, "the pipeline drive was lost\\. What is saved")
+    expect_match(run$output, "drive was lost\\. Give the same command again")
   })
 }
 
@@ -283,7 +283,15 @@ test_that("a real error stops the chain at once", {
     expect_false(run$status %in% c(0L, DRIVE_LOST, SOME_FAILED))
     expect_identical(run$calls, CHAIN[seq_len(match(stopping, CHAIN))])
     expect_match(run$output, "a real error")
+    expect_no_match(run$output, "Give the same command again")
   }
+})
+
+test_that("check names the packages that are not installed", {
+  run <- run_release("check")
+
+  expect_false(run$status == 0L)
+  expect_match(run$output, "Not installed: stamp, dlw, pipster\\.")
 })
 
 test_that("a download whose list was not saved is a failure", {

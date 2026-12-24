@@ -212,8 +212,12 @@ if (!is_worker) {
     } else if (status != 0L) {
       message(
         format(Sys.time(), "%H:%M"), " Stage '", one, "' stopped",
-        if (status == drive_lost_status) ": the pipeline drive was lost",
-        ". What is saved is kept: give the same command again to go on."
+        if (status == drive_lost_status) {
+          ": the pipeline drive was lost. Give the same command again to go on."
+        } else {
+          ". The error is above."
+        },
+        " What is saved is kept."
       )
       quit(save = "no", status = status)
     }
@@ -324,6 +328,15 @@ run_stage <- list(
     packages <- c(
       "pipfun", "pipaux", "pipload", "stamp", "dlw", "pipster", "pipdata"
     )
+    installed_here <- rownames(utils::installed.packages(main_library))
+    not_installed  <- setdiff(packages, installed_here)
+    if (length(not_installed) > 0L) {
+      stop(
+        "Not installed: ", paste(not_installed, collapse = ", "),
+        ". Run tools/release-run/install-main.R first.",
+        call. = FALSE
+      )
+    }
     for (package in packages) {
       installed <- utils::packageDescription(package, lib.loc = main_library)
       message(sprintf(
