@@ -4,11 +4,11 @@ project: pipsystem
 task: answers-20261224
 run: 20261224T145500Z-coordinator
 status: completed
-updated: 2026-12-24T17:00:00Z
+updated: 2026-12-24T16:32:13Z
 owner: main coordinator (Opus), thread "Portable Stamp Record Lookup"
 repo: /Users/acastanedaa/Developer/pip-backend-v2/pipsystem
 branch: plan/m3-widen-to-all-surveys
-head: efec26fe; the commit that adds these last lines follows it, pushed
+head: 68283269a22994259b521bbe811ce35486111bf0; the commits of question 11 follow it, pushed
 plan: NONE
 next: Andres starts the Windows steps below (NEXT.md, question 7)
 ---
@@ -100,6 +100,23 @@ need to do. 11, is not in NEXT.md."
   implies. The means of V02 by area equal our table of group means (gdm) exactly; those of V01 do not. The 1977 file has
   the same numbers as V01; those of 1983 and 1987 have the same weights as V01.
 - **11.** The question was in the file. Markdown viewers count a list again, so its number changed. Now headings.
+
+## The push, and one second try on our own drive (question 11 A)
+Andres, 2026-12-24T16:28Z: "push pipsystem, and allow one second try on our drive".
+
+- **Push:** `68283269a22994259b521bbe811ce35486111bf0`, read back from GitHub; seven commits, no address, email or secret.
+- **Change:** `run_one_stage()` in `tools/release-run/run-release.R`. `validate`, `process` and `estimates` get one second
+  try: at once when something failed, after 5 minutes when the drive was lost. The second result is final. Before, `process`
+  got a second try, any stage that stopped was started again up to 4 more times, and without a limit when the drive was lost.
+- **Design:** `SYSTEM_DESIGN.md` section 6 (Decided, with his words), and the two places that repeat it.
+- **Why a second try repeats only what failed:** read in pipdata `cf5f574`. Only `valid` and `invalid` surveys enter the list
+  of validated files (`R/pipdata_validate_gmd.R`), and only estimates that are not `current` are calculated
+  (`R/pd_survey_estimates.R:203-223`).
+- **Checks:** the three files of `tests/release-run` pass. New cases: each of the three stages passes the second time; a
+  drive lost once and lost twice; the other stages are called once; a real error in each of the six stages stops the chain
+  at once. Made-up packages and folders on the Mac; not run on the real drive or on Windows.
+- **What is lost:** when the drive goes away twice in one stage, or answers with an error while it stays attached, the
+  stage ends and Andres gives the same command again.
 
 ## On Windows
 `Rscript` there started R 4.5.2, whose folder is incomplete ("unable to open the base package"). R 4.5.1 is complete. In each

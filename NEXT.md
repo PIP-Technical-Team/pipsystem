@@ -46,8 +46,15 @@ still need to check. 6, I don't understand what I need to do. 11, is not in NEXT
 
 - **2:** pipdata `PROD` and pipsystem `main` now change only through a pull request, for everybody. No approval by a
   second person is asked. To undo: delete the rule in the repository's settings, under Rules.
-- **3:** the old uncommitted files are committed in six parts (`e6c3c9f` to `f825c04`), local.
+- **3:** the old uncommitted files are committed in six parts (`e6c3c9f` to `f825c04`), pushed.
 - **6 and 4** have one cause, found the same day: see question 6. **11** was here, but a viewer showed it as 7.
+
+Andres, 2026-12-24T16:28Z, same thread: "push pipsystem, and allow one second try on our drive". Done the same day, same
+handoff. The approval of the push covers these commits only.
+
+- **11 A:** `validate`, `process` and `estimates` get one second try, also when the drive was lost. No other stage does, and
+  nothing repeats without a limit. Written in `SYSTEM_DESIGN.md`, section 6; code in `run-release.R`.
+- **pipsystem** is pushed.
 
 ## Ready, in this order
 
@@ -94,19 +101,6 @@ Only Andres can start it: no computer with Windows is linked to T3 Code. The com
 24, "On Windows". Until Andres says that it ended, no session saves to the release from the Mac. Afterwards the
 worldwide `record` must be saved again, so that the Table Maker files enter it: a new run, which needs a new approval.
 On 2026-12-24 `Rscript` on that computer started an incomplete R 4.5.2; the handoff has the lines that use R 4.5.1.
-
-### Question 11: may the release runner try again by itself?
-
-`run-release.R` tries failed surveys of
-`process` once more, and starts a stage that stopped with an error up to four more
-times. Root cause: the network drive can fail for a moment, but the design (section 6,
-Decided) says "no automatic runs or retry loops", and nobody settled which one rules.
-Blocks nothing. The other stages now only tell their failures.
-- A (recommended): allow it in the design for one case, work that reads and writes our
-  own drive: one second try of what failed in `validate`, `process` and `estimates`.
-  Saved work is not done again, and Datalibweb is not asked twice. A stage that
-  stopped with an error starts again only when the drive was lost.
-- B: follow the design as written: take out both, and Andres starts the stage again.
 
 ## Sessions started by the timer
 
