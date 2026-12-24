@@ -406,4 +406,208 @@ test_that("the summary gives the FAIL share and counts by reason", {
   expect_equal(summary[metric == "reason: no published mean", value], 3)
 })
 
+test_that("six eligible surveys are counted once across ten module files", {
+  detail <- means_lines()
+  surveys <- survey_results(make_scope(), detail)
+  expect_equal(nrow(detail), 10L)
+  expect_equal(nrow(surveys), 6L)
+  expect_equal(uniqueN(surveys, by = LINE_KEYS), 6L)
+  expect_equal(surveys[status == "PASS", .N], 3L)
+  expect_equal(surveys[status == "FAIL", .N], 2L)
+  expect_equal(surveys[status == "NOT RUN", .N], 1L)
+  expect_identical(surveys[country_code == "DDD", module], "GPWG")
+  expect_match(surveys[country_code == "BBB", reason], "ambiguous")
+  expect_false(any(surveys$module %in% "ALL"))
+  expect_equal(
+    status_summary(surveys)[metric == "FAIL share", value], 0.3333
+  )
+  expect_length(status_problems(make_scope(), surveys, TRUE), 0L)
+  summary <- status_summary(surveys, surveys = TRUE)
+  expect_equal(summary[metric == "PASS share", value], 0.5)
+  expect_equal(summary[metric == "FAIL share", value], 0.3333)
+  expect_equal(summary[metric == "NOT RUN share", value], 0.1667)
+})
+
+test_that("empty calculator coverage leaves all survey identities visible", {
+  lines <- means_lines()[module == "ALL"]
+  results <- survey_results(make_scope(), lines)
+  summary <- status_summary(results, surveys = TRUE)
+  expect_equal(nrow(results), 6L)
+  expect_equal(summary[metric == "status: PASS", value], 0)
+  expect_equal(summary[metric == "status: FAIL", value], 0)
+  expect_equal(summary[metric == "NOT RUN share", value], 1)
+  expect_length(status_problems(make_scope(), results, TRUE), 0L)
+})
+
+test_that("missing calculator files and duplicate choices never become PASS", {
+  lines <- means_lines()
+  lines <- lines[!(country_code == "AAA" & module == "GPWG")]
+  lines <- rbindlist(list(lines, lines[country_code == "CCC"]))
+  results <- survey_results(make_scope(), lines)
+  expect_equal(results[country_code == "AAA" & status == "NOT RUN", .N], 3L)
+  expect_match(results[country_code == "CCC", reason], "ambiguous")
+  expect_equal(nrow(results), 6L)
+  expect_true(all(!is.na(results[status == "NOT RUN", reason])))
+})
+
+test_that("an unselected grouped file cannot substitute for microdata", {
+  scope <- make_scope()
+  scope[country_code == "CCC", is_group := FALSE]
+  results <- survey_results(scope, means_lines())
+  expect_identical(results[country_code == "CCC", status], "NOT RUN")
+  expect_match(results[country_code == "CCC", reason], "eligible")
+})
+
+test_that("conflicting PFW settings and duplicate mean versions are visible", {
+  scope <- make_scope()
+  conflict <- rbindlist(list(scope, copy(scope[1L])[, reporting_year := 2011]))
+  expect_error(survey_results(conflict, means_lines()), "conflicting PFW")
+  versions <- rbindlist(list(make_record_means(), make_record_means()[1L]))
+  expect_error(
+    status_means_lines(processing_lines(), versions, make_means(),
+                       make_published()),
+    "multiple recorded means"
+  )
+})
+
+test_that("no current file inherits a mean from a different clean version", {
+  record <- make_record_means()
+  record[, clean_version := "v1"]
+  record[1L, clean_version := "earlier"]
+  result <- status_means_lines(
+    processing_lines(), record, make_means(), make_published()
+  )
+  id <- record$pip_id[1L]
+  expect_identical(result[pip_id == id, status], "NOT RUN")
+  expect_match(result[pip_id == id, reason], "clean version")
+  expect_true(is.na(result[pip_id == id, mean]))
+})
+
+test_that("an unusable published mean stays in the survey count", {
+  for (value in c(NA_real_, NaN, Inf, 0)) {
+    published <- make_published()
+    published[reporting_year == 2013, mean := value]
+    surveys <- survey_results(make_scope(), means_lines(published))
+    affected <- surveys[reporting_year == 2013]
+    expect_identical(affected$status, "FAIL")
+    expect_match(affected$reason, "published mean")
+    expect_true(is.na(affected$relative_gap))
+    expect_length(status_problems(make_scope(), surveys, TRUE), 0L)
+    summary <- status_summary(surveys, surveys = TRUE)
+    expect_equal(sum(summary[startsWith(metric, "status: "), value]), 6)
+  }
+})
+
+test_that("a nonfinite computed mean cannot be compared", {
+  values <- make_means()
+  values[pip_id == "AAA_2012_HS_INC_GPWG" & version_id == "v1" &
+           ppp_column == PPP_COLUMN, mean := Inf]
+  lines <- status_means_lines(
+    processing_lines(), make_record_means(), values, make_published()
+  )
+  affected <- lines[reporting_year == 2013]
+  expect_identical(affected$status, "NOT RUN")
+  expect_match(affected$reason, "nonfinite")
+  expect_true(is.na(affected$relative_gap))
+  expect_length(status_problems(make_scope(), lines, TRUE), 0L)
+})
+
+test_that("a required failure, optional warning and good survey stay distinct", {
+  scope <- make_scope()[country_code == "AAA"]
+  saved <- make_saved()[pip_id != "AAA_2012_HS_INC_GPWG"]
+  conditions <- data.table(
+    country_code = "AAA", surveyid_year = c(2012L, 2010L),
+    survey_acronym = "HS", welfare_type = "income", module = "GPWG",
+    severity = c("error", "warning"),
+    message = c("required welfare missing", "optional field absent")
+  )
+  files <- status_processing_lines(scope, make_valid(), saved, conditions)
+  compared <- status_means_lines(
+    files, make_record_means(), make_means(), make_published()
+  )
+  surveys <- survey_results(scope, compared)
+  expect_identical(surveys[status == "NOT RUN", reason],
+                   "required welfare missing")
+  expect_identical(surveys[status == "PASS" & welfare_type == "income", note],
+                   "optional field absent")
+  expect_equal(surveys[status == "PASS" & is.na(note), .N], 1L)
+  expect_length(status_problems(scope, surveys, TRUE), 0L)
+})
+
+test_that("two saved versions of a module cannot be silently reduced to one", {
+  scope <- make_scope()[reporting_year == 2013]
+  saved <- make_saved()[pip_id == "AAA_2012_HS_INC_GPWG"]
+  versions <- rbindlist(list(saved, copy(saved)[, version_id := "v2"]))
+  for (order in list(1:2, 2:1)) {
+    files <- status_processing_lines(
+      scope, make_valid(), versions[order], no_conditions()
+    )
+    expect_setequal(files$version_id, c("v1", "v2"))
+    record <- make_record_means()
+    record[, clean_version := "v1"]
+    compared <- status_means_lines(files, record, make_means(), make_published())
+    result <- survey_results(scope, compared)
+    expect_identical(result$status, "NOT RUN")
+    expect_match(result$reason, "ambiguous")
+    expect_true(is.na(result$mean))
+    expect_length(status_problems(scope, result, TRUE), 0L)
+  }
+})
+
+test_that("a published survey year must match even when reporting years match", {
+  published <- make_published()
+  published[, surveyid_year := c(2010L, 2010L, 2011L, 2015L)]
+  wrong <- means_lines(published)[surveyid_year == 2012L]
+  expect_identical(wrong$status, "FAIL")
+  expect_identical(wrong$reason, "no published mean")
+
+  published[reporting_year == 2013, surveyid_year := 2012L]
+  correct <- means_lines(published)[surveyid_year == 2012L]
+  expect_identical(correct$status, "PASS")
+})
+
+test_that("one reference without a survey year cannot serve two surveys", {
+  files <- processing_lines()
+  earlier <- copy(files[surveyid_year == 2012L])
+  earlier[, `:=`(surveyid_year = 2011L, pip_id = "AAA_2011_HS_INC_GPWG")]
+  lines <- status_means_lines(
+    rbindlist(list(files, earlier)), make_record_means(), make_means(),
+    make_published()
+  )
+  affected <- lines[reporting_year == 2013]
+  expect_false(any(affected$status == "PASS"))
+  expect_true(all(is.na(affected$published)))
+  expect_match(affected[has_file & is.finite(mean), reason], "ambiguous")
+  expect_match(lines[!is.finite(mean), reason], "no mean")
+})
+
+test_that("duplicate references never supply a value or hide an outcome", {
+  published <- rbindlist(list(make_published(), make_published()[3L]))
+  published[.N, mean := 999]
+  for (rows in list(published, published[.N:1])) {
+    lines <- means_lines(rows)
+    survey <- survey_results(make_scope(), lines)[surveyid_year == 2012L]
+    expect_identical(survey$status, "FAIL")
+    expect_match(survey$reason, "ambiguous")
+    expect_true(is.na(survey$published))
+    expect_true(is.na(survey$relative_gap))
+    expect_match(status_problems(make_scope(), lines, TRUE),
+                 "more than one published row", all = FALSE)
+  }
+})
+
+test_that("the dated public reference stays with the release and PFW", {
+  published <- make_published()
+  original <- reference_summary("record", "pfw", published)
+  expect_identical(original$value, c("record", "pfw"))
+
+  published[, `:=`(public_version = "example", read_date = "2026-12-18")]
+  dated <- reference_summary("record", "pfw", published)
+  expect_identical(dated$value, c("record", "pfw", "example", "2026-12-18"))
+  published[1L, public_version := "other"]
+  expect_error(reference_summary("record", "pfw", published), "one dated")
+  expect_error(main(c("--countries-file", "example", "--out", "status.csv",
+                      "--published", "means.csv", "--public-pip")), "Choose")
+})
+
 cat("All survey-status tests passed.\n")
