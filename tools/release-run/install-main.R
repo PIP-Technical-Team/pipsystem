@@ -18,17 +18,14 @@ use_main_library()
 source("experiments/one-survey/local-root.R")
 Sys.setenv(PIP_ROOT_DIR = dirname(read_pip_main(".")))
 
-# The versions main asks for are written in pipdata's own DESCRIPTION.
-pipdata_checkout <- path.expand("~/Developer/pip-backend-v2/pipdata")
-pipster_checkout <- path.expand("~/Developer/pip-backend-v2/pipster")
-system2("git", c("-C", shQuote(pipdata_checkout), "fetch", "--quiet", "origin"))
-description <- system2(
-  "git",
-  c("-C", shQuote(pipdata_checkout), "show", "origin/PROD:DESCRIPTION"),
-  stdout = TRUE
-)
+# The versions main asks for are written in pipdata's own DESCRIPTION. It is
+# read from GitHub, so the computer needs no local copy of any package.
 description_file <- tempfile()
-writeLines(description, description_file)
+utils::download.file(
+  "https://raw.githubusercontent.com/PIP-Technical-Team/pipdata/PROD/DESCRIPTION",
+  description_file,
+  quiet = TRUE
+)
 
 remotes_field <- read.dcf(description_file, fields = "Remotes")[1L, 1L]
 references    <- trimws(strsplit(remotes_field, ",")[[1L]])
@@ -43,10 +40,9 @@ references <- c(
   # pipster calculates the survey estimates that pipdata saves (stage
   # `estimates`): mean, median, Gini, mean log deviation, polarization,
   # decile shares and poverty. pipdata main does not ask for it yet. Branch
-  # feat/m3-survey-estimates (local commit).
-  pipster = paste0(
-    "local:", pipster_checkout, "@dfd83876025bff0bc140f147e59361e301e4ce0f"
-  ),
+  # feat/m3-survey-estimates: averages each statistic over the imputations of
+  # an imputed survey.
+  pipster = "PIP-Technical-Team/pipster@c0e404ffef9290de597081a371bf9868dfaafa2a",
   pipdata = "PIP-Technical-Team/pipdata@PROD"
 )
 
@@ -57,9 +53,13 @@ overrides <- c(
   # pipeline folder when the package loads, and makes new_pip_release()
   # register the release only. pipdata main still pins an older commit.
   pipfun = "PIP-Technical-Team/pipfun@a5b8ca60d180921a373080f6a1da0299ebc2629f",
-  # perf/batch-saves includes portable records and checks that incomplete
-  # saves cannot be reused. Install before pipdata on the test release.
-  stamp = "randrescastaneda/stamp@71a137bc36d8a23080d334462b36ca66a916a7e7",
+  # fix/version-order: portable records, checks that incomplete saves cannot
+  # be reused, and numbered saves, so the newest version is the last one
+  # saved. Install before pipdata on the test release.
+  stamp = "randrescastaneda/stamp@615d88beed0025c971586cf08fec8d867c788627",
+  # wbpip branch DEV_v2 on 2026-12-24, by its commit, so that every computer
+  # gets the version that the saved numbers were made with.
+  wbpip = "PIP-Technical-Team/wbpip@a9be74974f41510372dfda2d20f61b5210df0bf5",
   # pipaux branch run/release-20261207-test: main plus three fixes that each
   # have their own branch: the duplicate-key check works when pipaux is run
   # from a script; PFW keeps its own region codes; GDM finds its inventory
@@ -101,21 +101,25 @@ overrides <- c(
   # branch fix/m3-partial-run-code-record: each file is judged by its own
   # code record, so a run for some countries no longer hides that the files
   # of the others were built with older code. M3 December 23, branch
-  # feat/m3-working-version (local commit): one survey's failure never stops
+  # feat/m3-working-version: one survey's failure never stops
   # the run, GDP and private consumption are optional, the full check runs
   # once per checkpoint instead of at each save, grouped files by area get
   # the weight of their population, one stage saves every survey estimate,
-  # and the steps work on several surveys at the same time.
-  pipdata = paste0(
-    "local:", pipdata_checkout, "@593173cf01951d984c787d4863ada558f7a97154"
-  ),
+  # and the steps work on several surveys at the same time. M3 December 24:
+  # a file saved in part is never accepted, imputed surveys are averaged over
+  # their imputations, and the estimates use only the file PFW asks for.
+  pipdata = "PIP-Technical-Team/pipdata@cf5f5746f272d58305be1bf1a33fec84f9446ebb",
   # Direct GMD reads are optional. This revision also keeps the fix for
   # mixed-case filenames. The private drive setting belongs to the caller.
   dlw = "worldbank/dlw@602de5b76638b475d9adeb79e13adde191e0d758"
 )
 references[names(overrides)] <- overrides
 
-Sys.setenv(GITHUB_PAT = system2("gh", c("auth", "token"), stdout = TRUE))
+# The repositories are public. The sign-in only avoids GitHub's limit for
+# visitors, so a computer without gh goes on without it.
+if (!nzchar(Sys.getenv("GITHUB_PAT")) && nzchar(Sys.which("gh"))) {
+  Sys.setenv(GITHUB_PAT = system2("gh", c("auth", "token"), stdout = TRUE))
+}
 
 # Optional: package names on the command line install only those.
 wanted <- commandArgs(trailingOnly = TRUE)
@@ -124,30 +128,36 @@ if (length(wanted)) {
   references <- references[wanted]
 }
 
-# A reference "local:<folder>@<commit>" installs a commit of a local Git
-# checkout that is not pushed yet (step 1 decision D11 of M3): the commit is
-# cloned from the folder, so uncommitted files there are never installed.
-install_local_commit <- function(reference) {
-  pattern <- "^local:(.+)@([0-9a-f]{40})$"
-  parts <- regmatches(reference, regexec(pattern, reference))[[1L]]
-  stopifnot(length(parts) == 3L)
-  remotes::install_git(
-    paste0("file://", parts[[2L]]),
-    ref          = parts[[3L]],
-    lib          = main_library,
-    dependencies = FALSE,
-    upgrade      = "never",
-    force        = TRUE,
-    quiet        = TRUE
+# The other packages they need (data.table, qs2, ...) are not installed here.
+# Without them the install fails with an unclear message, so look first.
+needed <- lapply(references, function(reference) {
+  description <- tempfile()
+  utils::download.file(
+    paste0(
+      "https://raw.githubusercontent.com/",
+      sub("@", "/", reference, fixed = TRUE), "/DESCRIPTION"
+    ),
+    description,
+    quiet = TRUE
+  )
+  fields <- read.dcf(description, fields = c("Depends", "Imports", "LinkingTo"))
+  fields <- unlist(strsplit(fields[!is.na(fields)], ","))
+  trimws(sub("[(].*", "", fields))
+})
+missing_packages <- setdiff(
+  unlist(needed),
+  c("R", "", names(references), rownames(utils::installed.packages()))
+)
+if (length(missing_packages)) {
+  stop(
+    "Nothing was installed. This computer first needs: install.packages(c(",
+    paste0('"', missing_packages, '"', collapse = ", "), "))",
+    call. = FALSE
   )
 }
 
 for (reference in references) {
   message("Installing ", reference)
-  if (startsWith(reference, "local:")) {
-    install_local_commit(reference)
-    next
-  }
   remotes::install_github(
     reference,
     lib          = main_library,
