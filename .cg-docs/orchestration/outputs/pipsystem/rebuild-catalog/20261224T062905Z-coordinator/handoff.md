@@ -8,9 +8,9 @@ updated: 2026-12-24T08:42:00Z
 owner: coordinator (Opus), timer thread b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b (sessions of 06:29Z, 07:29Z and 08:29Z)
 repo: /Users/acastanedaa/Developer/pub-Rpackages/stamp
 branch: feat/rebuild-catalog (local, not pushed)
-head: 73e7a6a1066dd27f69beafee5bc28f0f44db2395
+head: 610a2ce574874c820fccb97ef1013b155c2fc83a
 plan: .cg-docs/plans/2026-12-24-stamp-rebuild-catalog.md, revision 3
-next: fifth fresh Astra (codex, gpt-6.3-astra, high) with astra-brief-5.md on 73e7a6a; if PUSH, push the stamp branch
+next: sixth fresh Astra (codex, gpt-6.3-astra, high) with astra-brief-6.md on 610a2ce; if PUSH, push the stamp branch
 ---
 
 # stamp rebuilds its own damaged catalog
@@ -23,15 +23,18 @@ gone out of date, now only calls it. No real store was rebuilt.
 ## Changes
 - stamp `feat/rebuild-catalog`, on `615d88beed0025c971586cf08fec8d867c788627`: `780b6bc`
   (`st_rebuild_catalog()`), `5d88123` (repairs after the first review), `d011c19`
-  (repairs after the check before the push), `e8c4862` (after the second check), `87e0e76` (after the third), `73e7a6a` (after the fourth).
+  (repairs after the check before the push), `e8c4862` (after the second check), `87e0e76` (after the third), `73e7a6a` (after the fourth), `610a2ce` (after the fifth).
 - pipdata `feat/m3-working-version`: `965511cb1bcc245353348bec1d403b7816eeaba2` (the script calls stamp),
   local. The installed stamp lacks the function, so the script stops with a message until stamp is installed.
 - pipsystem: the plan, this folder, NEXT.md; rows in `experiments/m3/steps.md` (not committed, question 3).
 
-## Checks run (on 73e7a6a, session of 08:29Z; the same on e8c4862 and 87e0e76)
-- `damage-sweep.R`: every file and folder of a made-up store damaged one at a time, 482 damages in three note formats.
-  No cut, emptied or altered file gave a silent wrong list. Silent: only deletions that leave no trace (help).
-- Full suite in parallel: 46 files, 553 blocks, 5,385 checks, 0 failed, 0 errors, 0 skipped. Each new test failed on the commit before.
+## Checks run (on 610a2ce, session of 08:29Z; suite and real stores also on e8c4862, 87e0e76 and 73e7a6a)
+- `damage-sweep.R`: 847 damages, one at a time, in a made-up store and three note formats: 453 same, 280 reported,
+  84 stopped, 30 silent. The 30 are deletions (a whole file or older version; one of two copies of a note), stated in
+  the help. On `73e7a6a` the same sweep had 49 silent, 10 of them changed field names. A flipped bit can also change
+  a time or hash in a single note without notice (seen by Astra): a stated limit.
+- Full suite in parallel: 46 files, 556 blocks, 5,405 checks, 0 failed, 0 errors, 0 skipped. The new tests failed on
+  the commit before.
 - The same comparison with the 12 real stores, read-only: 0 differences in hash, code, size, time, notes and
   newest version; the same 3 interrupted saves only in the rebuilt list. No real version has two copies of its note.
 - `pip_master` now stops first: an old test store lies inside it (`old_files/stamp_tst`, with its own list).
@@ -67,7 +70,9 @@ gone out of date, now only calls it. No real store was rebuilt.
   ends in the list or in `left_out`), and clues were used only in part (lock file, both current notes).
 - Fourth fresh Astra (high), on `87e0e76` (`astra-brief-4.md`): HOLD, 2 blocking findings and 2 small ones, all repaired in
   `73e7a6a`: the check that everything is listed or named did not cover files without versions, nor records.
-- Fifth fresh Astra (high), on `73e7a6a` (`astra-brief-5.md`): started, no answer yet.
+- Fifth fresh Astra (high), on `73e7a6a` (`astra-brief-5.md`): HOLD, 2 blocking findings and 1 small one, all reproduced
+  and repaired in `610a2ce`: a lost newest record lost the store ID; a field lost by the only note became empty.
+- Sixth fresh Astra (high), on `610a2ce` (`astra-brief-6.md`): started, no answer yet.
 
 ## Gaps
 - Later: `st_save()` accepts a file inside the store's own state folder; it should refuse. The rebuild names such files.

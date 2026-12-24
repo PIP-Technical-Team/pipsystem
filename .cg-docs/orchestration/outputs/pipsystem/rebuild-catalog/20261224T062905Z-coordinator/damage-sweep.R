@@ -1,4 +1,5 @@
 # Damage every file and folder of a made-up store, one at a time, and rebuild its catalog.
+# Four damages: delete, halve, empty, flip one bit; and, in JSON files, change one field name.
 # Each rebuild must be the same as before the damage, or report something, or stop. Prints the others.
 # Usage: Rscript damage-sweep.R <part> <parts>   (from pipsystem)
 arguments <- as.integer(commandArgs(TRUE))
@@ -29,6 +30,7 @@ facts <- function(r) list(v = r$catalog$versions[order(artifact_id, version_id),
   p = r$catalog$parents_index[order(child_artifact_id, child_version_id, parent_artifact_id)],
   a = r$catalog$artifacts[order(artifact_id)], s = r$catalog$store_id)
 reports <- function(r) lapply(r[c("left_out", "uncertain", "parents_differ", "notes_differ")], function(x) x[])
+field <- '"[A-Za-z_]+" *:'
 total <- c(same = 0L, reported = 0L, stopped = 0L, SILENT = 0L)
 for (mode in c("json", "qs2", "both")) {
   root <- make(mode)
@@ -36,12 +38,25 @@ for (mode in c("json", "qs2", "both")) {
   paths <- as.character(fs::dir_ls(root, all = TRUE, recurse = TRUE))
   jobs <- CJ(path = paths, how = c("delete", "half", "empty", "byte"), sorted = FALSE)
   jobs <- jobs[how == "delete" | !dir.exists(path)]
+  # Also the name of every field of every JSON file: "key 1" is the first one.
+  keys <- rbindlist(lapply(grep("[.]json$", paths, value = TRUE), function(path) {
+    if (dir.exists(path)) return(NULL)
+    n <- lengths(regmatches(x <- paste(readLines(path, warn = FALSE), collapse = "\n"), gregexpr(field, x)))
+    if (n) data.table(path = path, how = paste("key", seq_len(n)))
+  }))
+  jobs <- rbind(jobs, keys)
   jobs <- jobs[seq_len(.N) %% arguments[2L] == arguments[1L] - 1L]
   copy <- paste0(root, "-copy"); fs::dir_copy(root, copy)
   for (i in seq_len(nrow(jobs))) {
     path <- jobs$path[i]; how <- jobs$how[i]
     if (how == "delete") {
       if (dir.exists(path)) fs::dir_delete(path) else fs::file_delete(path)
+    } else if (startsWith(how, "key")) {
+      text <- paste(readLines(path, warn = FALSE), collapse = "\n")
+      at <- gregexpr(field, text)[[1L]][as.integer(sub("key ", "", how))]
+      name <- sub('".*', "", substring(text, at + 1L))
+      substr(text, at + 1L, at + 1L) <- "~"; how <- paste("key", name)
+      writeLines(text, path)
     } else {
       bytes <- readBin(path, "raw", file.size(path)); n <- length(bytes)
       if (!n) next
