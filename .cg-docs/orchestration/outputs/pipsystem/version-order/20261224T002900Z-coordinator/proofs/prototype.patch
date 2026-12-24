@@ -1,0 +1,160 @@
+diff -ru a/R/batch.R /private/tmp/claude-502/-Users-acastanedaa-Developer-pip-backend-v2/62c0aa86-cafc-4a06-877e-00fc9729dfda/scratchpad/v2/R/batch.R
+--- a/R/batch.R	2026-12-23 16:57:25
++++ a/R/batch.R	2026-12-23 19:39:33
+@@ -105,7 +105,7 @@
+   catalogs[!present] <- list(.st_catalog_empty())
+   st_state_set(batch = list(
+     start = data.table::copy(catalogs), catalogs = catalogs,
+-    present = present, entries = list(), saves = 0L, seen = list(),
++    present = present, entries = list(), seen = list(),
+     id = basename(tempfile("batch-"))
+   ))
+ 
+@@ -202,7 +202,9 @@
+   }
+   notes <- notes[field("catalog_path") == path &
+     versions() %in% catalog$versions$version_id]
+-  notes <- notes[order(vapply(notes, `[[`, integer(1), "save"))]
++  notes <- notes[order(vapply(notes, function(note) {
++    note$version$save_number
++  }, integer(1)))]
+   notes <- notes[!duplicated(field("artifact_id"), fromLast = TRUE)]
+ 
+   files <- field("artifact_id")
+@@ -274,8 +276,6 @@
+   batch$catalogs[[key]] <- .st_catalog_add_entry(batch$catalogs[[key]], entry)
+   entry$catalog_path <- key
+   entry$batch <- batch$id
+-  batch$saves <- batch$saves + 1L
+-  entry$save <- batch$saves
+   batch$entries <- c(batch$entries, list(entry))
+   st_state_set(batch = batch)
+ 
+diff -ru a/R/retention.R /private/tmp/claude-502/-Users-acastanedaa-Developer-pip-backend-v2/62c0aa86-cafc-4a06-877e-00fc9729dfda/scratchpad/v2/R/retention.R
+--- a/R/retention.R	2026-12-23 16:57:25
++++ a/R/retention.R	2026-12-23 19:39:33
+@@ -177,7 +177,7 @@
+     # Attach artifact paths to versions (data.table safe subset)
+     arts <- cat$artifacts[, .(artifact_id, path)]
+     vers <- merge(
+-      cat$versions,
++      cat$versions[.st_newest_first(cat$versions)],
+       arts,
+       by = "artifact_id",
+       all.x = TRUE,
+@@ -191,7 +191,6 @@
+     # Use version_id as secondary key (descending) to avoid flakiness when multiple versions
+     # share the identical created_at second.
+     # Sort ONCE with artifact_id as primary key to enable efficient grouping
+-    setorder(vers, artifact_id, -created_at, -version_id)
+ 
+     # Group by artifact and choose which versions to KEEP under policy
+     split_idx <- split(seq_len(nrow(vers)), vers$artifact_id)
+@@ -209,6 +208,9 @@
+       # Compute "keep" set from normalized policy
+       kid <- .st_policy_keep_ids(block, pol)
+ 
++      # The newest version stays, whatever its date.
++      kid <- unique(c(block$version_id[1L], kid))
++
+       # Enforce min_keep (pad with newest if policy returned fewer)
+       if (length(kid) < min_keep && nrow(block) > 0L) {
+         kid <- unique(c(
+@@ -388,7 +390,7 @@
+     affected_artifacts <- unique(candidates$artifact_id)
+ 
+     # For each affected artifact, compute updated stats from remaining versions
+-    artifact_updates <- cat$versions[
++    artifact_updates <- cat$versions[.st_newest_first(cat$versions)][
+       artifact_id %in% affected_artifacts,
+       {
+         if (.N == 0L) {
+@@ -400,11 +402,10 @@
+           )
+         } else {
+           # Find newest version (already ordered by created_at desc from merge)
+-          ord <- order(created_at, version_id, decreasing = TRUE)
+           list(
+             artifact_id = artifact_id[1L],
+             n_versions = .N,
+-            latest_version_id = version_id[ord[1L]]
++            latest_version_id = version_id[1L]
+           )
+         }
+       },
+diff -ru a/R/version_store.R /private/tmp/claude-502/-Users-acastanedaa-Developer-pip-backend-v2/62c0aa86-cafc-4a06-877e-00fc9729dfda/scratchpad/v2/R/version_store.R
+--- a/R/version_store.R	2026-12-23 16:57:25
++++ a/R/version_store.R	2026-12-23 19:40:40
+@@ -260,7 +260,8 @@
+       code_hash = character(),
+       size_bytes = numeric(),
+       created_at = character(),
+-      sidecar_format = character()
++      sidecar_format = character(),
++      save_number = integer()
+     ),
+     parents_index = data.table(
+       parent_artifact_id = character(),
+@@ -407,6 +408,7 @@
+   # Subset first so coercion and sorting only modify the selected copy.
+   out <- ver[which(ver$artifact_id == aid)]
+   if (nrow(out) == 0L) {
++    if ("save_number" %in% names(out)) out[, save_number := NULL]
+     return(out)
+   }
+ 
+@@ -438,14 +440,30 @@
+     ))
+     out <- out[!bad]
+   }
+-  if (nrow(out) == 0L) {
+-    return(out) # empty data.table
+-  }
+-
+-  setorder(out, -created_at, -version_id)
++  out <- out[.st_newest_first(out)]
++  # An internal column: callers keep the columns they know.
++  if ("save_number" %in% names(out)) out[, save_number := NULL]
+   out
+ }
+ 
++# Row numbers of a versions table (rows as they stand in the catalog), file by
++# file, newest first. The catalog numbers the saves of each file under its
++# lock. Older stamps add rows without a number, always at the end. So the
++# numbers count from the last row without one; what stands before keeps the
++# order by time.
++.st_newest_first <- function(versions) {
++  number <- versions[["save_number"]] %||% rep(NA_integer_, nrow(versions))
++  rows <- data.table(
++    file = versions$artifact_id, number = number,
++    place = seq_len(nrow(versions)),
++    time = as.character(versions$created_at), id = versions$version_id
++  )
++  rows[, last_open := max(0L, place[is.na(number)]), by = file]
++  rows[, order := fifelse(place > last_open, number, 0L)]
++  setorder(rows, file, -order, -time, -id)
++  rows$place
++}
++
+ #' Get the latest version_id for an artifact path
+ #' @inheritParams st_path
+ #' @param alias Optional stamp alias to target a specific stamp folder.
+@@ -1133,6 +1151,8 @@
+     vid <- paste0(base_vid, sprintf("-%010d", suffix))
+   }
+ 
++  known <- cat$versions[["save_number"]][cat$versions$artifact_id == aid]
++
+   parent_rows <- lapply(.st_parents_normalize(parents), function(p) {
+     data.table(
+       # The same identifier as for the child. A parent outside this alias
+@@ -1158,7 +1178,8 @@
+       code_hash = code_hash %||% NA_character_,
+       size_bytes = as.numeric(size_bytes),
+       created_at = as.character(created_at),
+-      sidecar_format = sidecar_format
++      sidecar_format = sidecar_format,
++      save_number = max(0L, known, na.rm = TRUE) + 1L
+     ),
+     parents = rbindlist(parent_rows, use.names = TRUE, fill = TRUE)
+   )
