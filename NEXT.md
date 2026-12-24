@@ -21,7 +21,7 @@ functionality into `dlw`" (the `fileserver` option of the Stata package `datalib
 
 - **Session 1** finished locally with a clean review. See questions 5, 7 and 8 and handoff
   `session-1-answers/20261224T004103Z-coordinator`. No release files changed.
-- **Session 2** is running question 4 A. Leave the release and dlw to this session.
+- **Session 2** finished 4 A. The drive worked. Estimates are saved for 15 of 16 surveys.
   See question 4 and handoff `session-2-dlw-fileserver/20261224T010006Z-coordinator`.
   The main coordinator reports that a separate dlw test run removed the Mac's
   saved Datalibweb token, so isolate future tests with `R_KEYRING_BACKEND=env`.
@@ -79,17 +79,20 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 
 4. **Drive run for the 16 missing surveys.** Andres answered “4 A. Please go ahead.”
    on 2026-12-23 in “PIP session 2: files from the drive in dlw”. One run only.
-   The online service refused these downloads (674, “Not subscribed”). The Mac opened all 28
-   exact files on the drive, reading one row each. Eight complete files from
-   five other surveys matched PIP. Only the 16 surveys are blocked.
-   - A (recommended) lets the coordinator push only `dlw` branch
-     `feat/fileserver` at `602de5b`, install that version in the test release
-     library and run download, validation, processing and estimates once for
-     these 16 surveys in test release `20261207`. Use the saved list of 28
-     files and drive access, with no live API calls. Full reads can still
-     fail. The run adds saved versions. The old package and previous results
-     can be restored, but public code may remain visible.
-   - B leaves the test release unchanged while Andres requests subscriptions.
+   The approved scope is in `b359b5b`. Session 2 pushed `dlw` branch
+   `feat/fileserver` at `602de5b` and installed it in the Mac test library.
+   In `20261207_TEST` the drive supplied all 28 files without the online
+   service. All passed validation. Of the 27 processed, 12 are for Table
+   Maker and 15 gave all seven estimates. None of the 16 uses imputed welfare.
+   India 1987 has 24 points with no area labels and separate urban and rural
+   means. Obtain the original area labels before attempting an estimate.
+   The newest worldwide release record still contains none of the 16.
+   Saving a record for just these countries would replace the worldwide list.
+   **Should the next worldwide record include the 15 or wait for India?**
+   - C (recommended) includes the 15 at the next approved worldwide update
+     and leaves India pending. The previous record can be restored.
+   - D waits for verified labels and a separately approved India run. This
+     delays listing the 15 other surveys. Neither option repeats the download.
    The 16 are BRA 2024, CAN 2022, CHE 2024, COM 2020 and 2024, CRI 2025,
    ECU 2025, IND 1987, ISR 2022, MDA 2024, MEX 2024, MLT 2024, UGA 2023,
    USA 2024, UZB 2025 and ZAF 2022.
