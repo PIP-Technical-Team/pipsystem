@@ -185,7 +185,7 @@ Approval source: [remaining M0 decisions](.cg-docs/brainstorms/2026-10-07-m0-rem
 
 **Stage 5. Decided.** Estimates are computed for each PPP year. Some estimates are one value, others are many, such as deciles.
 
-**Decided. Independent estimate results and separate assembly.** Each estimate returns a list or data.table under a defined output contract. A separate storage layer independently saves and versions each successful result through stamp before reuse. Combining, appending, or joining saved outputs is separate work with its own inputs and outcome. Assembly failure must not discard or recompute successful unchanged estimates. Actual estimate dependencies still apply. Reject the mandatory long-table proposal. API-bound files retain current required names, shapes, keys, and units. Exact result contracts, physical storage, and assembly granularity remain Open.
+**Decided. Independent estimate results and separate assembly.** Each estimate returns a list or data.table under a defined output contract. A separate storage layer independently saves and versions each successful result through stamp before reuse. Combining, appending, or joining saved outputs is separate work with its own inputs and outcome. Assembly failure must not discard or recompute successful unchanged estimates. Actual estimate dependencies still apply. Reject the mandatory long-table proposal. API-bound files retain current required names, shapes, keys, and units. For the survey estimates, physical storage is Decided: seven tables, one per estimate (section 6). Exact result contracts, and storage and assembly of the other estimates, remain Open.
 
 Approval source: [remaining M0 decisions](.cg-docs/brainstorms/2026-10-07-m0-remaining-design-decisions.md), lines 206-223. Decile shares and cutpoints require distinct semantics; neither the reference list outputs nor current wide API fields fix the internal contracts (W, `R/md_compute_dist_stats.R:58-64`; `R/gd_compute_dist_stats.R:95-105`; I, `R/utils-stats.R:26-60,338-377`; [findings](notes/FINDINGS.md), line 39).
 
@@ -205,11 +205,19 @@ Approval source: [remaining M0 decisions](.cg-docs/brainstorms/2026-10-07-m0-rem
 
 ## 6. Dependencies and rebuild rules
 
-**Decided.** `stamp` tracks every artifact, its parents, and its versions, and decides what reruns.
+**Decided.** `stamp` tracks every artifact, its parents, and its versions, and decides what reruns. The survey estimates are the one exception, below.
 
 **Decided.** `stamp` knows a store by an ID saved inside it, and a file by its place in that store, never by its address.
 
 **Decided. Dependencies are tracked per estimation, not per survey.** If an estimate for Colombia 2010 depends on CPI and another depends on population, a population change reruns only the second.
+
+**Decided. The survey estimates of stage 5 are saved in seven tables, and `pipdata` decides which of their rows are calculated again.** There is one table per estimate, with the rows of every survey. `stamp` versions each table. `pipdata` keeps a survey's rows in a table only while the price-adjusted file they came from, the method of that estimate, and PFW's coverage of the survey are all still the current ones, and the rows are complete. So a change in one method repeats only that estimate, and a change in one survey repeats only that survey.
+
+- **Why:** `stamp` works by file. For it to decide, each estimate of each survey needs its own file, about 20,000 files. At the speed measured on the Mac on 2026-12-24, saving them would take about 17 h 40 min; one table of the same rows takes seconds.
+- **Risk accepted:** a new input of an estimate that is not added to this check would leave old numbers in the table. It happened once, with coverage. Whoever adds an input to an estimate adds it to the check and to its test.
+- **Scope:** only these seven tables. Everywhere else `stamp` decides.
+
+Approval source: Andres, in chat, 2026-12-24 ("8 B"), recorded in [the handoff of that day](.cg-docs/orchestration/outputs/pipsystem/answers-20261224/20261224T145500Z-coordinator/handoff.md). Code: `pd_estimate_invalid()` and `pd_estimate_method()` in pipdata, `R/pd_survey_estimates.R`.
 
 **Decided. Rebuild and failure policy.** Artifacts are eligible to rerun when an input or rule changes. In incremental mode, successful unchanged work is skipped. An unchanged deterministic failure waits for analyst review and an input or rule change. An external service failure is eligible on the next analyst-started execution. There are no automatic runs or retry loops.
 
@@ -238,7 +246,7 @@ Approval source: [confirmed M1 decisions](.cg-docs/brainstorms/2026-10-07-m1-cod
 
 **Decided. End-of-run feedback.** At the end of every run, return an R `data.table` with a short summary, attempted-work outcomes, failure details, and blocked work. Keep persistent run records separate. Automatic Markdown export is deferred; exact columns remain Open.
 
-**Decided. The log records. It never decides.** What reruns is decided by `stamp`. The log only records what happened.
+**Decided. The log records. It never decides.** What reruns is decided by `stamp`, or by `pipdata` for the survey estimates (section 6). The log only records what happened.
 
 **Decided.** Logging lives in `pipfun` today.
 
@@ -338,7 +346,7 @@ Approval source: Andres, in chat, 2026-12-08, recorded in [the survey-flow hando
 | `pipfaker` | Synthetic data for tests | | Decided |
 | `metapip` | Installing the ecosystem, SHA pinned lockfile | | Decided |
 | `piptm` | Table Maker API | | Out of scope |
-| Orchestrator (`pipdata`) | Release coordination, calling every stage, writing releases; stamp selects rebuild work | Calculations; independent rebuild authority | Decided |
+| Orchestrator (`pipdata`) | Release coordination, calling every stage, writing releases; which rows of the survey estimate tables are repeated (section 6); stamp selects all other rebuild work | Calculations; independent rebuild authority beyond those tables | Decided |
 
 **Decided.** `pipdata` belongs to the new pipeline only. The current pipeline does not use it.
 
@@ -374,13 +382,14 @@ Approval for registered-repository write access: direct user instruction to remo
 6. Generated selection data is Decided. HIST/BIN and competing-survey rules, source input locations, and exact selection schema remain UNKNOWN/Open. The legacy HIST-before-BIN ranking is not adopted (section 3.3; D1).
 7. Lineup methodology and its inputs.
 8. Inputs of the missing data method.
-9. Independent list/data.table estimate results and separate saving/assembly are Decided. Exact keys, types, null rules, units, physical storage, and assembly granularity remain Open. Distinguish decile shares from cutpoints (section 5).
+9. Independent list/data.table estimate results and separate saving/assembly are Decided. The seven survey estimate tables are Decided (section 6). Exact keys, types, null rules, units, and the storage and assembly of the other estimates remain Open. Distinguish decile shares from cutpoints (section 5).
 10. pipdata orchestration is Decided. Existing manifest authority reconciliation and exact entry point remain Open; platform remains unselected (section 10).
 11. Whether `targets` is fully replaced.
 12. pipload's adapter boundary is Decided. fst/qs2 compatibility, separate metadata-artifact paths versus sidecars, and pinned metadata integration remain Open (section 10).
 13. Interface and platform.
 14. The revised failure policy is Decided, with no automatic runs or retry loops. Classification, Force interaction, persistent failure/status integration, and exact record schema remain Open (sections 6-7).
 15. Correction history is Decided: retain replaced versions and dated references. Atomic capture, historical reads, freeze enforcement, and release-aware retention mechanisms remain Open (section 8).
+16. The method of the decile shares, to decide before a release. When people at the limit of a tenth have the same income, the share depends on the order of the rows, because `wbpip` gives a whole observation to one tenth instead of dividing its weight. For now the published method stays (Andres, 2026-12-24, "9 A"). Against public PIP, 1,556 of 25,300 shares differ, by 0.002 percentage points in the middle case and 0.13 at most; the order of the rows may not explain all of them.
 
 Items 7, 8, and 11 await the M4 targets harvest; full lineup and cross-country missing-data inputs are UNKNOWN. M1 source inspection does not supply those methods ([HARVEST_BRIEF](HARVEST_BRIEF.md), lines 129-131; [findings](notes/FINDINGS.md), lines 37-38,41). Logging relocation, detailed analyst workflows, exact engine/table signatures, and result contracts also remain Open.
 
