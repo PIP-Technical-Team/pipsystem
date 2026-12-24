@@ -7,7 +7,7 @@ source("tools/release-run/main-library.R"); use_main_library()
 pkgload::load_all("/Users/acastanedaa/Developer/pub-Rpackages/stamp", quiet = TRUE)
 suppressMessages(library(data.table))
 make <- function(mode) {
-  root <- as.character(fs::path_real(fs::dir_create(tempfile("sweep-"))))
+  root <- as.character(fs::path_real(fs::dir_create(file.path(tempdir(), paste0("sweep-", mode)))))
   st_init(root, alias = mode, state_dir = "meta", verbose = FALSE)
   st_opts(meta_format = mode, versioning = "content", retain_versions = Inf, store_file_hash = TRUE)
   save <- function(x, file, ...) st_save(x, file, alias = mode, verbose = FALSE, ...)
@@ -36,6 +36,15 @@ for (mode in c("json", "qs2", "both")) {
   root <- make(mode)
   before <- .st_catalog_from_folders(mode)
   paths <- as.character(fs::dir_ls(root, all = TRUE, recurse = TRUE))
+  # Every part makes its own store, with other version IDs. Name each version by its place in time,
+  # so that all parts see the same list of damages and share it without gaps.
+  ids <- before$catalog$versions[order(created_at), version_id]
+  ids <- c(ids, setdiff(basename(paths[grepl("/versions/[^/]+$", paths)]), ids))
+  label <- function(path) {
+    for (i in seq_along(ids)) path <- sub(ids[i], paste0("v", i), path, fixed = TRUE)
+    sub("[0-9a-f]{16}", "<id>", sub(root, "", path, fixed = TRUE))
+  }
+  paths <- paths[order(label(paths), method = "radix")]
   jobs <- CJ(path = paths, how = c("delete", "half", "empty", "byte"), sorted = FALSE)
   jobs <- jobs[how == "delete" | !dir.exists(path)]
   # Also the name of every field of every JSON file: "key 1" is the first one.
@@ -45,6 +54,14 @@ for (mode in c("json", "qs2", "both")) {
     if (n) data.table(path = path, how = paste("key", seq_len(n)))
   }))
   jobs <- rbind(jobs, keys)
+  # And one bit at every place of the notes of one old version (JSON) and of its parent list.
+  if (mode == "json") {
+    old <- paths[grepl("/a.rds/versions/v1/sidecar.json", label(paths), fixed = TRUE)]
+    list <- paths[grepl("/child.rds/versions/.*parents.json$", paths)][1L]
+    jobs <- rbind(jobs, rbindlist(lapply(c(old, list), function(path)
+      data.table(path = path, how = paste("bit", seq_len(file.size(path)))))))
+  }
+  if (arguments[1L] == 1L) cat("JOBS", mode, nrow(jobs), "\n")
   jobs <- jobs[seq_len(.N) %% arguments[2L] == arguments[1L] - 1L]
   copy <- paste0(root, "-copy"); fs::dir_copy(root, copy)
   for (i in seq_len(nrow(jobs))) {
@@ -60,14 +77,23 @@ for (mode in c("json", "qs2", "both")) {
     } else {
       bytes <- readBin(path, "raw", file.size(path)); n <- length(bytes)
       if (!n) next
+      if (startsWith(how, "bit")) {
+        at <- as.integer(sub("bit ", "", how))
+        bytes[at] <- xor(bytes[at], as.raw(2^(at %% 7L)))
+        from <- max(1L, at - 45L); shown <- bytes[from:min(n, at + 5L)]
+        shown[shown < 32L | shown > 126L] <- charToRaw("?"); shown <- rawToChar(shown)
+        how <- paste0("bit <", gsub("\n", " ", shown), ">")
+        writeBin(bytes, path)
+      } else {
       if (how == "byte") bytes[ceiling(n / 2)] <- xor(bytes[ceiling(n / 2)], as.raw(1L))
       writeBin(switch(how, half = bytes[seq_len(n %/% 2L)], empty = raw(), byte = bytes), path)
+      }
     }
     r <- tryCatch(.st_catalog_from_folders(mode), error = function(e) NULL)
     kind <- if (is.null(r)) "stopped" else if (!isTRUE(all.equal(reports(r), reports(before)))) "reported" else
       if (isTRUE(all.equal(facts(r), facts(before)))) "same" else "SILENT"
     total[kind] <- total[kind] + 1L
-    if (kind == "SILENT") cat("SILENT", mode, how, sub(root, "", path, fixed = TRUE), "|",
+    if (kind == "SILENT") cat("SILENT", mode, how, label(path), "|",
       toString(names(which(!mapply(function(x, y) isTRUE(all.equal(x, y)), facts(r), facts(before))))), "\n")
     fs::dir_delete(root); fs::dir_copy(copy, root)
   }
