@@ -2,7 +2,9 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** nobody
+**Running now:** the main coordinator, since 2026-12-24T15:32Z, in Andres's thread "Portable Stamp Record
+Lookup": question 13 A (install on this Mac, then `estimates` and `record` for all countries). It saves to the
+release `20261207_TEST`. A timer session that starts now ends at once.
 
 **Last daily page:** 2026-12-24
 
@@ -29,6 +31,10 @@ Done the same day, see handoff `answers-20261224/20261224T145500Z-coordinator`:
 - The token is saved again and Datalibweb accepts it. The `dlw` tests no longer touch it (`46a7121`, local).
 
 Questions 2, 3, 4, 6, 11 and 12 were not named and stay open. Question 13 is new.
+
+Andres, 2026-12-24T15:30Z, same thread: "13 A." It covers the install of the versions of `install-main.R` in the
+Mac's release library, and one run of `estimates` and `record` for all countries of `20261207_TEST`, with the 15
+surveys of question 4 (option C). He also ran the test of question 12 on Windows: PASS, 24 of 24.
 
 ## Ready, in this order
 
