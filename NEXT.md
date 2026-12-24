@@ -2,7 +2,7 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** nobody
+**Running now:** thread `b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b` (the timer's), since 2026-12-24T00:29Z
 
 **Last daily page:** 2026-12-23
 
@@ -129,3 +129,4 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 | 2026-12-23T21:28Z | Repair stamp, going on | done: reviews 5 to 9 found more, all repaired; review 10 clean; stamp `71a137b` pushed to `perf/batch-saves` | `package-push/20261223T204839Z-coordinator` |
 | 2026-12-23T22:29Z | Repair pipdata, steps 4 and 5 | done: `db06e93` on `feat/m3-working-version`, fresh review clean; push waits for questions 5, 9 and 10, and pipster | `package-push/20261223T223000Z-coordinator` |
 | 2026-12-23T23:29Z | The runner reports failed estimates | done: the fault was in four stages, not one; all tell their failures now (`64a0b0d`, local); question 11 is new | `runner-failed-estimates/20261223T232900Z-coordinator` |
+| 2026-12-24T00:29Z | Plan: the order of versions in stamp | running | (being written) |
