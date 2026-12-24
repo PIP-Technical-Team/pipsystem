@@ -2,7 +2,7 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** nobody
+**Running now:** thread `b604a50b-b78a-4fe0-b4d7-2a0b35dfa22b` (the timer's thread), since 2026-12-24T06:29Z
 
 **Last daily page:** 2026-12-23
 
@@ -163,3 +163,4 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 | 2026-12-23T23:29Z | The runner reports failed estimates | done: the fault was in four stages, not one; all tell their failures now (`64a0b0d`, local); question 11 is new | `runner-failed-estimates/20261223T232900Z-coordinator` |
 | 2026-12-24T00:29Z | Plan: the order of versions in stamp | done: plan checked twice and corrected; a prototype works on made-up files; no package changed | `version-order/20261224T002900Z-coordinator` |
 | 2026-12-24T05:29Z | M3 task 11, step 6 (the part on this Mac), then stamp numbers its saves | done: the Mac half passed, question 12 is new; stamp `615d88b` pushed to `fix/version-order` after two clean reviews | `version-order/20261224T052900Z-coordinator` |
+| 2026-12-24T06:29Z | Repair pipdata's `rebuild_stamp_catalog.R` | running | |
