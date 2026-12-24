@@ -2,9 +2,7 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** the main coordinator, since 2026-12-24T15:32Z, in Andres's thread "Portable Stamp Record
-Lookup": question 13 A (install on this Mac, then `estimates` and `record` for all countries). It saves to the
-release `20261207_TEST`. A timer session that starts now ends at once.
+**Running now:** nobody.
 
 **Last daily page:** 2026-12-24
 
@@ -30,11 +28,18 @@ Done the same day, see handoff `answers-20261224/20261224T145500Z-coordinator`:
 - **10 A:** the estimates use only the file PFW asks for. pipdata `cf5f574` pushed to `feat/m3-working-version`.
 - The token is saved again and Datalibweb accepts it. The `dlw` tests no longer touch it (`46a7121`, local).
 
-Questions 2, 3, 4, 6, 11 and 12 were not named and stay open. Question 13 is new.
+Questions 2, 3, 6 and 11 were not named and stay open.
 
 Andres, 2026-12-24T15:30Z, same thread: "13 A." It covers the install of the versions of `install-main.R` in the
 Mac's release library, and one run of `estimates` and `record` for all countries of `20261207_TEST`, with the 15
 surveys of question 4 (option C). He also ran the test of question 12 on Windows: PASS, 24 of 24.
+
+Done the same day, 15:32Z to 15:43Z, same handoff:
+
+- **13 A:** the Mac's release library has the new versions. All estimates were calculated again (2,540 files, 0 failed).
+  The 385 extra files, which made surveys count twice, are gone. The worldwide record `67d23f16b0435d61` holds 2,943
+  processed files, with the 15 surveys of question 4. The approval is used up.
+- **12:** the records test passed on both computers. Its folder is deleted. M3 task 11, step 6 is done.
 
 ## Ready, in this order
 
@@ -65,34 +70,19 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
    current branch, and pushes nothing. Blocks nothing, but a loss could not be
    repaired.
 
-4. **Drive run for the 16 missing surveys.** Andres answered “4 A. Please go ahead.”
-   on 2026-12-23 in “PIP session 2: files from the drive in dlw”. One run only.
-   The approved scope is in `b359b5b`. Session 2 pushed `dlw` branch
-   `feat/fileserver` at `602de5b` and installed it in the Mac test library.
-   In `20261207_TEST` the drive supplied all 28 files without the online
-   service. All passed validation. Of the 27 processed, 12 are for Table
-   Maker and 15 gave all seven estimates. None of the 16 uses imputed welfare.
-   India 1987 has 24 points with no area labels and separate urban and rural
-   means. Obtain the original area labels before attempting an estimate.
-   The newest worldwide release record still contains none of the 16.
-   Saving a record for just these countries would replace the worldwide list.
-   **Should the next worldwide record include the 15 or wait for India?**
-   - C (recommended) includes the 15 at the next approved worldwide update
-     and leaves India pending. The previous record can be restored.
-   - D waits for verified labels and a separately approved India run. This
-     delays listing the 15 other surveys. Neither option repeats the download.
-   The 16 are BRA 2024, CAN 2022, CHE 2024, COM 2020 and 2024, CRI 2025,
-   ECU 2025, IND 1987, ISR 2022, MDA 2024, MEX 2024, MLT 2024, UGA 2023,
-   USA 2024, UZB 2025 and ZAF 2022.
+4. **India 1987: area labels.** Its file has 24 points with no area labels, and separate urban and rural means, so there
+   is no estimate. Root cause: the file does not say which points are urban and which are rural. Andres's step: find the
+   original labels. The other 15 surveys of this question are in the record. Blocks this survey only.
 6. **India 1983 and 1977: which file?** 1983: the grouped file mixes rural and
    urban points without saying which is which, and gdm has a mean for each only, so
    there is no estimate. 1977: the mean agrees with public PIP, the Gini does not
    (0.322 against 0.297), and no use of this file gives 0.297. Blocks these two.
 
 7. **Andres's step: the Table Maker run on Windows** (M3 task 16). Approved ("7 yes" on 2026-12-23, "7 A" on
-   2026-12-24): one worldwide run for `20261207_TEST` and the install on Windows. No computer with Windows is linked to
-   T3 Code, so only Andres can start it. The commands are in the handoff of December 24, "On Windows". Do question 12
-   first. While it runs, no session may save to the release from the Mac.
+   2026-12-24): one worldwide run for `20261207_TEST` and the install on Windows. The Mac has finished, so it can start.
+   Only Andres can start it: no computer with Windows is linked to T3 Code. The commands are in the handoff of December
+   24, "On Windows". Until Andres says that it ended, no session saves to the release from the Mac. Afterwards the
+   worldwide `record` must be saved again, so that the Table Maker files enter it: a new run, which needs a new approval.
 11. **May the release runner try again by itself?** `run-release.R` tries failed surveys of
     `process` once more, and starts a stage that stopped with an error up to four more
     times. Root cause: the network drive can fail for a moment, but the design (section 6,
@@ -103,26 +93,6 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
       Saved work is not done again, and Datalibweb is not asked twice. A stage that
       stopped with an error starts again only when the drive was lost.
     - B: follow the design as written: take out both, and Andres starts the stage again.
-
-12. **Run one test on Windows** (M3 task 11, step 6). stamp must accept its own records when a
-    store is opened from Windows and from this Mac. Root cause it tests: records used to name a
-    store by its address, which differs between the two. The half on this Mac passed on
-    2026-12-24. Made-up files only; it installs nothing and takes a few minutes. Andres
-    approved step 6 on 2026-12-22. In R on Windows, with the kilo_temp folder of
-    `.pip-storage-map.md` in place of `<kilo_temp>`:
-    `source("<kilo_temp>/m3-records/records-test.R"); records_test()`
-    Then reply with the RESULT line. After that a session runs it on this Mac again, deletes the
-    folder and writes one ClickUp comment on 1gar0bknz55. Blocks the end of task 11.
-
-13. **Bring the test release up to date on this Mac?** The release library here still has the old packages. So the saved
-    estimates still use the old average for six imputed surveys, still hold 385 surveys twice, and the release record
-    lacks the 15 new surveys. The old stamp can also take a file saved in part for a good one.
-    - A (recommended): install the versions of `install-main.R` in the Mac's release library, then run `estimates` and
-      `record` for all countries. All estimates are calculated again once (about 15 minutes in the last full run). Do it
-      before the Windows run, because only one computer may save at a time. It includes the 15 surveys of question 4
-      (its option C). It can be undone: the earlier versions stay saved, and the old packages can be installed again.
-    - B: wait until the Windows run has ended.
-    Blocks a correct release record.
 
 ## Sessions started by the timer
 

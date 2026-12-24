@@ -4,13 +4,13 @@ project: pipsystem
 task: answers-20261224
 run: 20261224T145500Z-coordinator
 status: completed
-updated: 2026-12-24T15:12:00Z
+updated: 2026-12-24T15:50:00Z
 owner: main coordinator (Opus), thread "Portable Stamp Record Lookup"
 repo: /Users/acastanedaa/Developer/pip-backend-v2/pipsystem
 branch: plan/m3-widen-to-all-surveys
-head: c1040c73adb958dc27bfa93ed5fdeb35f6fb372c pushed; the commit that adds these last lines follows it
+head: efec26fe; the commit that adds these last lines follows it, pushed
 plan: NONE
-next: Andres answers question 13 and starts the Windows steps below (NEXT.md, questions 12 and 7)
+next: Andres starts the Windows steps below (NEXT.md, question 7)
 ---
 
 # Andres's answers of December 24
@@ -18,7 +18,7 @@ next: Andres answers question 13 and starts the Windows steps below (NEXT.md, qu
 ## Summary
 Andres, 2026-12-24T14:51Z: "go ahead with all your recommendations, including the pipsystem push. 1 A and push, 7 A, 8 B,
 9 A, 10 A. I also added the datalibweb token. Please confirm." All five are carried out as far as this Mac allows. The
-Windows part needs Andres. Nothing was installed in a release library, no stage was run, nothing was saved in the release.
+Windows part needs Andres. Later the same day he answered "13 A": see "The release on the Mac brought up to date".
 
 ## Changes
 - **1 A.** 29 files say `<pip-server>`, `<temp-server>` or `<povcalnet-server>` in place of the addresses. New private file
@@ -48,6 +48,37 @@ Windows part needs Andres. Nothing was installed in a release library, no stage 
 - dlw: with a stand-in token the old tests delete it and the new ones keep it; the real token was the same before and after.
   All test files: 0 failed. `dlw_test_token()`: Datalibweb accepts the token (one call, no survey).
 
+## The release on the Mac brought up to date (question 13 A)
+Andres, 2026-12-24T15:30Z: "13 A. Also, these are the results in Windows". Done from 15:32Z to 15:43Z.
+
+- **Install** in the Mac's release library: stamp `615d88b`, pipster `c0e404f`, pipdata `cf5f574` (before: `748bec3`,
+  `dfd8387`, `593173c`).
+- **`estimates`, all countries:** exit 0, 8.5 minutes, 2,540 files, 17,780 estimates, 0 failed. A second run would repeat 0.
+- **Old tables against new:** 385 files left (381 BIN, 4 HIST; each survey also has the file PFW asks for), 0 added, 0
+  held twice. Other numbers changed only in six imputed surveys (NGA 2010, 2012, 2015, SSD 2016, ZMB 2022, ZWE 2019),
+  and there not in the mean or poverty.
+- **`record`, all countries:** exit 0; 8,840 rows: 2,943 processed files (data, metadata and deflated), the seven
+  estimate tables and 4 auxiliary files. Of the 2,943, 2,540 have estimates; the other 403 are files PFW does not ask
+  for (385) and Table Maker files (18). Without a processed file: IND 1983 and IND 1987, as known.
+- **Against public PIP** (`20260922_2021_01_02_PROD`): mean agrees 2,552, differs 30 (before 2,537 of 2,567; the 15 new
+  ones all agree). Gini 2,581 and 5. Median 2,551 and 31. MLD 2,581 and 5. Polarization 2,580 and 6. Decile shares
+  24,252 and 1,608 (the method, `SYSTEM_DESIGN.md` item 16). Headcount 7,658 and 88.
+- **Records test (question 12):** Mac 4 of 4, Windows 24 of 24, Mac on the files Windows saved 12 of 12. The three
+  results are in this folder. Its kilo_temp folder is deleted.
+
+To undo: install the old versions, and make these earlier versions the current ones.
+
+| Table | Before | Now |
+|---|---|---|
+| mean | f60e4a32dfb8fd7e | 93184373284a954c |
+| median | 4cf93142605d19f0 | 0534b3563f5be5e5 |
+| gini | 46cf9429927f3736 | 33c9b4c2650fd2ca |
+| mld | 7b6a8d45f6167a37 | 67efed72a2cf35e5 |
+| polarization | a8e4f349e16e3072 | b26fb8804738d277 |
+| decile_shares | b3b9eb2b45b7a8fe | 66ef347bc1b866ad |
+| poverty | 604aa3e95a032d77 | 66974a19fb3a0a0e |
+| release record | 3424722d3de81116 | 67d23f16b0435d61 |
+
 ## On Windows
 In a terminal (PowerShell or Git Bash). A new folder, because the old checkout there is on `main` from November and has a
 saved stash; whether it has uncommitted work could not be read from the Mac.
@@ -66,17 +97,24 @@ Rscript --no-init-file tools/release-run/run-release.R process --modules=ALL --b
 - The installer writes to a new library in the user's application folder. It changes no other library. To undo: delete it.
 - If it says that packages are missing, run the `install.packages()` line it prints, then repeat it.
 - `check` must show stamp `615d88beed`, pipster `c0e404ffef`, pipdata `cf5f5746f2` and "registered: TRUE".
+- Size of `validate`: 3,837 Table Maker (ALL) files are downloaded, 117 GB, and 108 are validated. It reads every version of
+  a survey, not only the newest: 3,729 files wait, of which 1,556 are the newest of their survey. Its time on Windows is
+  UNKNOWN. It works in 18 groups of countries and writes one line with the hour after each.
 - `validate` and `process` may take several hours. If one stops, give the same command again: saved work is not repeated.
 - Good end: "Finished" without failures, or a list of the surveys that failed with their reasons.
 
 ## Gaps
 - Nothing of this was run on Windows. The library folder and the start of the stages there are read from the code only.
-- The Mac's release library still has stamp `748bec3`, pipster `dfd8387`, pipdata `593173c` (question 13).
+- The records test ran with stamp `71a137b`. The installed `615d88b` contains it, but was not tested on Windows itself.
+- Only 18 Table Maker files are in the release record. After the Windows run `record` must run again for all countries.
+- Validation also reads old versions that no release uses (about 2,170 of the 3,729 files). Whether to skip them is not
+  decided; it only costs time.
 - If a survey's GPWG exists but was refused in cleaning and it also has HIST, HIST would be used. No such survey today.
 - The approval and the plan of 2026-12-14 (superseded) no longer match their recorded code, because an address was taken out.
 - Astra's pipdata tests and this run are local; the packages have no automatic check on GitHub for these branches (UNKNOWN).
 - Untracked `m3-continue/20261223T013443Z-coordinator/records-test.R` holds an address. Do not commit it as it is.
-- ClickUp sync: 2026-12-24T15:08Z, verified by read-back: comment 1700670000066420 on 1gar0bknz25, key
-  `[host-op:pipsystem-m3-answers-20261224-v1]`; it covers the notes that were pending since December 23. 4 calls. Pending:
-  1gar0bknz55 when M3 task 11 ends (question 12).
+- ClickUp sync: 2026-12-24T15:55Z, verified by read-back. 1gar0bknz25: comments 1700670000066420 (key
+  `[host-op:pipsystem-m3-answers-20261224-v1]`) and 1700670000066445 (`[host-op:pipsystem-m3-20261224-25-release-current]`,
+  corrected twice in place). 1gar0bknz55: comment 1700670000066435 (`[host-op:pipsystem-m3-20261224-55-records-both]`).
+  10 calls today. Nothing pending.
 - Scratch that can be deleted: `~/temp/pip-runs/q10a`. The install trial is already deleted.

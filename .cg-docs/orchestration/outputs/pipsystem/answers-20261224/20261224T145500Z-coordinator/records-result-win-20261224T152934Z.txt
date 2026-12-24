@@ -1,0 +1,43 @@
+RECORDS TEST | Windows | R 4.5.1 | stamp 71a137b | 2026-12-24 15:29 UTC
+RESULT: PASS (24 of 24 answers as expected)
+
+ saved_by        planned_by   file         answer                          as_expected
+ mac-net         network      b_list.rds   nothing to do                   TRUE       
+ mac-net         network      COL_2010.rds nothing to do                   TRUE       
+ mac-net         network      PER_2019.rds known failure, waits for review TRUE       
+ mac-net         drive letter b_list.rds   nothing to do                   TRUE       
+ mac-net         drive letter COL_2010.rds nothing to do                   TRUE       
+ mac-net         drive letter PER_2019.rds known failure, waits for review TRUE       
+ mac-net-other   network      PER_2019.rds refused                         TRUE       
+ mac-net-other   drive letter PER_2019.rds refused                         TRUE       
+ win-drive       network      b_list.rds   nothing to do                   TRUE       
+ win-drive       network      COL_2010.rds nothing to do                   TRUE       
+ win-drive       network      PER_2019.rds known failure, waits for review TRUE       
+ win-drive       drive letter b_list.rds   nothing to do                   TRUE       
+ win-drive       drive letter COL_2010.rds nothing to do                   TRUE       
+ win-drive       drive letter PER_2019.rds known failure, waits for review TRUE       
+ win-drive-other network      PER_2019.rds refused                         TRUE       
+ win-drive-other drive letter PER_2019.rds refused                         TRUE       
+ win-net         network      b_list.rds   nothing to do                   TRUE       
+ win-net         network      COL_2010.rds nothing to do                   TRUE       
+ win-net         network      PER_2019.rds known failure, waits for review TRUE       
+ win-net         drive letter b_list.rds   nothing to do                   TRUE       
+ win-net         drive letter COL_2010.rds nothing to do                   TRUE       
+ win-net         drive letter PER_2019.rds known failure, waits for review TRUE       
+ win-net-other   network      PER_2019.rds refused                         TRUE       
+ win-net-other   drive letter PER_2019.rds refused                         TRUE       
+
+Addresses as stamp reads them:
+  //<temp-server>/povcalnet/01.personal/wb384996/temp/kilo_temp/m3-records/mac-net
+  z:/01.personal/wb384996/temp/kilo_temp/m3-records/mac-net
+  //<temp-server>/povcalnet/01.personal/wb384996/temp/kilo_temp/m3-records/mac-net-other
+  z:/01.personal/wb384996/temp/kilo_temp/m3-records/mac-net-other
+  //<temp-server>/povcalnet/01.personal/wb384996/temp/kilo_temp/m3-records/win-drive
+  z:/01.personal/wb384996/temp/kilo_temp/m3-records/win-drive
+  //<temp-server>/povcalnet/01.personal/wb384996/temp/kilo_temp/m3-records/win-drive-other
+  z:/01.personal/wb384996/temp/kilo_temp/m3-records/win-drive-other
+  //<temp-server>/povcalnet/01.personal/wb384996/temp/kilo_temp/m3-records/win-net
+  z:/01.personal/wb384996/temp/kilo_temp/m3-records/win-net
+  //<temp-server>/povcalnet/01.personal/wb384996/temp/kilo_temp/m3-records/win-net-other
+  z:/01.personal/wb384996/temp/kilo_temp/m3-records/win-net-other
+drive letter connected with: net use

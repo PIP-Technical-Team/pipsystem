@@ -1,0 +1,37 @@
+RECORDS TEST | Darwin | R 4.6.2 | stamp 71a137b | 2026-12-24 15:32 UTC
+RESULT: PASS (12 of 12 answers as expected)
+
+ saved_by        planned_by file         answer                         
+ mac-net         network    b_list.rds   nothing to do                  
+ mac-net         network    COL_2010.rds nothing to do                  
+ mac-net         network    PER_2019.rds known failure, waits for review
+ mac-net-other   network    PER_2019.rds refused                        
+ win-drive       network    b_list.rds   nothing to do                  
+ win-drive       network    COL_2010.rds nothing to do                  
+ win-drive       network    PER_2019.rds known failure, waits for review
+ win-drive-other network    PER_2019.rds refused                        
+ win-net         network    b_list.rds   nothing to do                  
+ win-net         network    COL_2010.rds nothing to do                  
+ win-net         network    PER_2019.rds known failure, waits for review
+ win-net-other   network    PER_2019.rds refused                        
+ as_expected
+ TRUE       
+ TRUE       
+ TRUE       
+ TRUE       
+ TRUE       
+ TRUE       
+ TRUE       
+ TRUE       
+ TRUE       
+ TRUE       
+ TRUE       
+ TRUE       
+
+Addresses as stamp reads them:
+  /Volumes/povcalnet-1/01.personal/wb384996/temp/kilo_temp/m3-records/mac-net
+  /Volumes/povcalnet-1/01.personal/wb384996/temp/kilo_temp/m3-records/mac-net-other
+  /Volumes/povcalnet-1/01.personal/wb384996/temp/kilo_temp/m3-records/win-drive
+  /Volumes/povcalnet-1/01.personal/wb384996/temp/kilo_temp/m3-records/win-drive-other
+  /Volumes/povcalnet-1/01.personal/wb384996/temp/kilo_temp/m3-records/win-net
+  /Volumes/povcalnet-1/01.personal/wb384996/temp/kilo_temp/m3-records/win-net-other
