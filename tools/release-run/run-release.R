@@ -157,9 +157,16 @@ source("experiments/one-survey/local-root.R")
 
 run_one_stage <- function(stage) {
   script <- "tools/release-run/run-release.R"
-  # caffeinate keeps the Mac awake while the stage runs.
+  # caffeinate keeps the Mac awake while the stage runs. Windows has none.
+  on_windows <- .Platform$OS.type == "windows"
+  program <- if (on_windows) {
+    file.path(R.home("bin"), "Rscript.exe")
+  } else {
+    "/usr/bin/caffeinate"
+  }
   command <- c(
-    "-i", "Rscript", "--no-init-file", script, stage, countries,
+    if (!on_windows) c("-i", "Rscript"),
+    "--no-init-file", script, stage, countries,
     if (bootstrap) "--bootstrap",
     if (clean_only) "--clean-only",
     if (force) "--force",
@@ -173,7 +180,7 @@ run_one_stage <- function(stage) {
   tries <- 0L
   second_pass <- FALSE
   repeat {
-    status <- system2("/usr/bin/caffeinate", command)
+    status <- system2(program, command)
 
     # Some surveys failed. In `process`, a file on the network drive can fail
     # for a moment, so they are tried once more; the ones already saved are
@@ -260,7 +267,7 @@ options(pipfun.main_dir = pipeline_folder)
 # back to GH_PASS, so both are set. It still prints "Git credentials are
 # missing"; that message is harmless here.
 github_token <- Sys.getenv("GITHUB_PAT")
-if (!nzchar(github_token)) {
+if (!nzchar(github_token) && nzchar(Sys.which("gh"))) {
   github_token <- system2("gh", c("auth", "token"), stdout = TRUE)
 }
 # The Mac's keychain does not always answer. Only `release`, `aux` and
@@ -607,7 +614,11 @@ if (nzchar(Sys.getenv("PIP_PROFILE"))) {
 
 # The number macOS gives a drive when it attaches it. Another number later, or
 # none, means that the drive was lost during the stage, even if it is back.
+# Windows gives no number, so there it only says whether the folder answers.
 drive_number <- function() {
+  if (.Platform$OS.type == "windows") {
+    return(as.character(dir.exists(pipeline_folder)))
+  }
   number <- suppressWarnings(system2(
     "stat", c("-f", "%d", shQuote(pipeline_folder)),
     stdout = TRUE, stderr = FALSE

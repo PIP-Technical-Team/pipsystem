@@ -1,4 +1,4 @@
-# Where the main-branch PIP packages live on this Mac, and how to use them.
+# Where the main-branch PIP packages live on this computer, and how to use them.
 # The PIP packages come from this library. Other packages (data.table,
 # collapse, ...) come from the libraries that follow it.
 
@@ -6,9 +6,15 @@ main_library <- local({
   arch    <- if (R.version$arch == "aarch64") "arm64" else R.version$arch
   version <- paste(R.version$major, sub("\\..*", "", R.version$minor), sep = ".")
 
-  path.expand(
-    file.path("~/Library/Application Support/pipsystem/R", arch, version, "main")
-  )
+  # The user's folder for the files of applications. On Windows it is not in
+  # Documents, which OneDrive may copy.
+  applications <- if (.Platform$OS.type == "windows") {
+    normalizePath(Sys.getenv("LOCALAPPDATA"), winslash = "/", mustWork = TRUE)
+  } else {
+    path.expand("~/Library/Application Support")
+  }
+
+  file.path(applications, "pipsystem/R", arch, version, "main")
 })
 
 use_main_library <- function() {
