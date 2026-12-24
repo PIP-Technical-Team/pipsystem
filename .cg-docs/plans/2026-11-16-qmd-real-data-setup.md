@@ -41,7 +41,7 @@ of non-generated files. Approval covers review, safe fixes and verification.
 ## Requirements
 | ID | Requirement | Source |
 |---|---|---|
-| R1 | Show release `20260401`, identity `TEST`, main `//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2`, survey `COL_2010_GEIH_V04_M_V01_A_GMD_GPWG`, PIP ID `COL_2010_GEIH_INC_GPWG` | User decisions; discovery handoff `20261116T194917Z-col-geih` |
+| R1 | Show release `20260401`, identity `TEST`, main `//<pip-server>/pip/PIP_ingestion_pipeline_v2`, survey `COL_2010_GEIH_V04_M_V01_A_GMD_GPWG`, PIP ID `COL_2010_GEIH_INC_GPWG` | User decisions; discovery handoff `20261116T194917Z-col-geih` |
 | R2 | Configure only process-local `pipfun.main_dir` and parent `PIP_ROOT_DIR`; check directory existence and print actual results | Approved setup-only contract |
 | R3 | Manual real setup is not executed by the default synthetic render; initialization/aliases/processing remain NOT RUN | Approved contract; no shared writes |
 | R4 | Preserve every pre-existing synthetic R chunk and assertion exactly; clearly distinguish synthetic from real acceptance | Original completed Plan; user direction |

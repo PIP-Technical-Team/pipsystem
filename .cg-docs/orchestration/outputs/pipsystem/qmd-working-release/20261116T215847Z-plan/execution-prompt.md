@@ -27,7 +27,7 @@ Qmd/style reviews or B6. No new Agent Manager sessions/worktrees.
 
 Fixed context: 20260401 / TEST; PPP 2021 for every development test;
 COL_2010_GEIH_V04_M_V01_A_GMD_GPWG. The shared main folder remains
-//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2, but MUST NOT be initialized
+//<pip-server>/pip/PIP_ingestion_pipeline_v2, but MUST NOT be initialized
 or written by this task.
 
 Implement the manual public initialization/readback cell and explicit 2021

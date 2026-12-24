@@ -20,8 +20,8 @@ VERSIONS <- c(
 )
 # Short names: Windows allows about 260 characters for a full path.
 TASK <- "m3-planner-win"
-TEMP_SERVER    <- "wbgmsddg001.wb.ad.worldbank.org"
-RELEASE_SERVER <- "w1wbgencifs01.wb.ad.worldbank.org"
+TEMP_SERVER    <- "<temp-server>"
+RELEASE_SERVER <- "<pip-server>"
 ON_WINDOWS <- .Platform$OS.type == "windows"
 
 # ---- Addresses ---------------------------------------------------------------

@@ -38,8 +38,8 @@ shared-store changes. The previous sandbox handoff remains historical evidence.
   previously checked private contributed library before loading pipfun/stamp;
   check actual namespace origins; then run real-working-release only. No full
   render, synthetic cells, auxiliary producers or survey processing.
-- Main target: //w1wbgencifs01/pip/PIP_ingestion_pipeline_v2.
-- Explicit legacy root/out: //w1wbgencifs01/pip. Public setup also creates the
+- Main target: //<pip-server>/pip/PIP_ingestion_pipeline_v2.
+- Explicit legacy root/out: //<pip-server>/pip. Public setup also creates the
   legacy directory pip_ingestion_pipeline/pc_data/output-tfs-sync/
   ITSES-POVERTYSCORE-DATA under that parent, outside the new main folder.
 - Expected result: Public initialization PASS and Release/folder/alias readbacks

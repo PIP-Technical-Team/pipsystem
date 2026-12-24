@@ -21,9 +21,9 @@ The user fixed the development context to release `20260401`, identity
 `TEST`, and asked to verify the pipfun folders. This is a read-only folder
 diagnosis, not a pipeline run. Continue the agreed Qmd-led collaboration.
 
-Observed: the R startup configuration specifies `//w1wbgencifs01/pip/`.
+Observed: the R startup configuration specifies `//<pip-server>/pip/`.
 The inspected pipfun source derives main directory
-`//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2`. All 14 checked directories
+`//<pip-server>/pip/PIP_ingestion_pipeline_v2`. All 14 checked directories
 exist and are reachable by metadata lookup. Listing the main folder also
 succeeded. This is not confirmation of the active interactive R options or
 write permission. The Qmd still overrides both roots for synthetic fixtures.
@@ -56,7 +56,7 @@ survey chosen by the user, after reviewing setup.
 - `experiments/pip-pipeline.qmd:97-103` overrides `pipfun.main_dir` and
   `PIP_ROOT_DIR` with a per-render fixture store.
 - `C:/Users/wb384996/Documents/.Renviron:39` specifies
-  `PIP_ROOT_DIR=//w1wbgencifs01/pip/`. Only relevant startup path settings
+  `PIP_ROOT_DIR=//<pip-server>/pip/`. Only relevant startup path settings
   were searched; unrelated environment values were not copied.
 - `pipfun/R/zzz.R:2-14` derives the default main directory by appending
   `PIP_ingestion_pipeline_v2` to `PIP_ROOT_DIR`.
@@ -69,11 +69,11 @@ survey chosen by the user, after reviewing setup.
   normal startup files and sets its own private store.
 - PowerShell `Test-Path -PathType Container` returned `True`, without an
   access error, for every path in this table. `M` means
-  `//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2`.
+  `//<pip-server>/pip/PIP_ingestion_pipeline_v2`.
 
 | Name | Checked path | Result |
 |---|---|---|
-| PIP root | `//w1wbgencifs01/pip` | Exists |
+| PIP root | `//<pip-server>/pip` | Exists |
 | pipfun main | `M` | Exists; directory listing succeeded |
 | Stamp metadata | `M/.stamp` | Exists |
 | Auxiliary data | `M/aux_repository/aux_data/20260401_TEST` | Exists |
@@ -85,8 +85,8 @@ survey chosen by the user, after reviewing setup.
 | PIP metadata | `M/pip_repository/pip_data/surveys_metadata/20260401_TEST` | Exists |
 | PIP inventory | `M/pip_repository/pip_inventory/20260401_TEST` | Exists |
 | Master inventory | `M/pip_repository/pip_data/master_inventory` | Exists |
-| Legacy welfare input | `//w1wbgencifs01/pip/PIP-Data_QA` | Exists |
-| Legacy DLW input | `//w1wbgencifs01/pip/DLW-RAW` | Exists |
+| Legacy welfare input | `//<pip-server>/pip/PIP-Data_QA` | Exists |
+| Legacy DLW input | `//<pip-server>/pip/DLW-RAW` | Exists |
 
 - The first PowerShell attempt had a parser error because a `foreach`
   statement was piped directly. It performed no checks or writes; the

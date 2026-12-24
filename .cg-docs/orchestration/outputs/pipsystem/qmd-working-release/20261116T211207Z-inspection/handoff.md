@@ -19,7 +19,7 @@ next: Approved scope is now saved/reviewed as Plan revision 2; execution handoff
 
 The user selected working-release initialization as the next Qmd section.
 Context remains `20260401` / `TEST`, shared main directory
-`//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2`, survey
+`//<pip-server>/pip/PIP_ingestion_pipeline_v2`, survey
 `COL_2010_GEIH_V04_M_V01_A_GMD_GPWG`. This inspection does not authorize or
 execute shared writes, installations, package edits or pipeline processing.
 

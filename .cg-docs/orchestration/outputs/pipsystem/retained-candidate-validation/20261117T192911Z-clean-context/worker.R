@@ -101,7 +101,7 @@ main <- function() {
         file.path(library, package)
       ))
     }
-    shared_main <- "//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2"
+    shared_main <- "//<pip-server>/pip/PIP_ingestion_pipeline_v2"
     aux_root <- file.path(shared_main, "aux_repository/aux_data/20260401_TEST")
     catalog <- file.path(aux_root, ".stamp/catalog.qs2")
     stopifnot(dir.exists(shared_main), dir.exists(aux_root), file.exists(catalog))

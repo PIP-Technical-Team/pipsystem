@@ -145,7 +145,7 @@ only and, if nothing is found, note it and move on.
 for `COL_2023_GEIH_INC_GPWG`, the build record and the plan agree on
 version `8682cf8f1f999284` and hash `8557c92f3dc5cb2a`; only the path
 differs (`/Volumes/pip-1/…/COL_2023_GEIH_INC_GPWG.qs2` recorded by the Mac
-run, `\\w1wbgencifs01/pip/…/col_2023_geih_inc_gpwg.qs2` in the stamp
+run, `\\<pip-server>/pip/…/col_2023_geih_inc_gpwg.qs2` in the stamp
 catalog). The clean fingerprint included the path
 (`R/dependency_inputs.R:656-662` at `a01cb96`), so every run saw
 `output_drift`. The metadata and price steps use version and hash only.

@@ -1,5 +1,15 @@
-read_pip_main <- function(project_root, survey_folder = FALSE) {
-  settings <- file.path(project_root, ".pip-local-root")
+# The addresses of the shared folders are private, so they live in files that
+# Git ignores, one address per file, in the pipsystem folder:
+#   .pip-local-root   the pipeline folder
+#   .pip-kilo-temp    the folder for temporary PIP files (kilo_temp)
+# On macOS an address starts with smb://. On Windows it is the network path,
+# written with / and starting with //.
+read_pip_main <- function(
+  project_root,
+  survey_folder = FALSE,
+  settings_file = ".pip-local-root"
+) {
+  settings <- file.path(project_root, settings_file)
   if (!file.exists(settings)) {
     rlang::abort(paste("No pipeline folder configured in", settings))
   }

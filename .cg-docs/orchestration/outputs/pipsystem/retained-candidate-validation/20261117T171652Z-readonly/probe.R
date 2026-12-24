@@ -54,7 +54,7 @@ validate_retained_candidates <- function() {
             identical(probe_context$identity, "TEST"),
             identical(probe_context$ppp, 2021))
   aux_root <- paste0(
-    "//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2/",
+    "//<pip-server>/pip/PIP_ingestion_pipeline_v2/",
     "aux_repository/aux_data/20260401_TEST"
   )
   stopifnot(identical(

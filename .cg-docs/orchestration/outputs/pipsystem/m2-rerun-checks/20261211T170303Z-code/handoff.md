@@ -43,7 +43,7 @@ Andres to close.
 - pipsystem: this handoff only (commit below). No package code; pipdata
   unchanged and clean at 5b410d2b658c0eb1fe2a2544c908adaad23a2a6f.
 - Temp share, new folder `kilo_temp/m2-rerun-checks-20261211/`
-  (`kilo_temp` = `smb://wbgmsddg001.wb.ad.worldbank.org/povcalnet/01.personal/wb384996/temp/kilo_temp`):
+  (`kilo_temp` = `smb://<temp-server>/povcalnet/01.personal/wb384996/temp/kilo_temp`):
   - `plan-country.R`: read-only plan for one country, the same survey
     choice as `pd_run_pipeline(countries = ...)`; saves nothing, takes no
     lock (adapted from `release-run-20261207/plan-one-survey.R`).

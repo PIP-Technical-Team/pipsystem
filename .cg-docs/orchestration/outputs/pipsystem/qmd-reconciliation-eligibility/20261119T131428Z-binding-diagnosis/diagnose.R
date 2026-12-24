@@ -24,7 +24,7 @@ historical_ids <- c(
   gdp = "64322ec075203631", pce = "03542a9c6d4c04bf"
 )
 unc_root_text <- paste0(
-  "//w1wbgencifs01/pip/pip_ingestion_pipeline_v2/",
+  "//<pip-server>/pip/pip_ingestion_pipeline_v2/",
   "aux_repository/aux_data/20260401_test/"
 )
 lexical_id <- function(path) {

@@ -50,8 +50,6 @@ NO_FILE_REASON <- "no valid file in the validation list"
 TIMED_STAGES   <- c("validate", "process")
 SURVEY_KEYS    <- c("country_code", "surveyid_year", "survey_acronym")
 LINE_KEYS      <- c(SURVEY_KEYS, "welfare_type")
-KILO_SHARE     <- "wbgmsddg001.wb.ad.worldbank.org/povcalnet"
-KILO_FOLDER    <- "01.personal/wb384996/temp/kilo_temp"
 
 suppressPackageStartupMessages(library(data.table))
 
@@ -290,14 +288,6 @@ status_summary <- function(lines, times = NULL) {
 
 # ---- Reading the release ---------------------------------------------------
 
-resolve_path <- function(path) {
-  if (!startsWith(path, "m3-")) {
-    return(path)
-  }
-  root <- connect_pip_share(KILO_SHARE)
-  return(file.path(root, KILO_FOLDER, path))
-}
-
 read_countries <- function(path) {
   countries <- trimws(readLines(path, warn = FALSE))
   return(toupper(countries[nzchar(countries)]))
@@ -458,7 +448,7 @@ main <- function(arguments) {
     main_dir = pipeline_folder, verbose = FALSE
   )
 
-  out_file   <- resolve_path(out_file)
+  out_file   <- kilo_temp_path(out_file)
   countries  <- read_countries(countries_file)
   scope      <- load_scope(countries)
   conditions <- load_conditions(
@@ -472,7 +462,7 @@ main <- function(arguments) {
   problems <- character()
   times    <- NULL
   if (!is.na(times_file)) {
-    times <- fread(resolve_path(times_file))
+    times <- fread(kilo_temp_path(times_file))
     times[, `:=`(start = as.POSIXct(start), end = as.POSIXct(end))]
     problems <- c(problems, times_problems(times))
   }
@@ -481,7 +471,7 @@ main <- function(arguments) {
   if (means_mode) {
     saved <- load_record_means()
     record_version <- saved$record_version
-    published <- fread(resolve_path(published_file))
+    published <- fread(kilo_temp_path(published_file))
     published[, `:=`(
       welfare_type    = tolower(welfare_type),
       reporting_level = tolower(reporting_level),

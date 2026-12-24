@@ -27,7 +27,7 @@ main <- function() {
                  ppp = "c16e62d94f46e1bc", pop = "c059b971f5fc70cc",
                  gdp = "062e2d30b15b4661", pce = "4d57e305a0e3c86e")
   root <- paste0(
-    "//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2/",
+    "//<pip-server>/pip/PIP_ingestion_pipeline_v2/",
     "aux_repository/aux_data/20260401_TEST"
   )
   started <- format(Sys.time(), "%Y-%m-%dT%H:%M:%OS6Z", tz = "UTC")

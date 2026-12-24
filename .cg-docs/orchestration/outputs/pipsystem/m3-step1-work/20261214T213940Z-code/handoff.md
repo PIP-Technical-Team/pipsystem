@@ -64,7 +64,7 @@ Andres's reply, word for word: "I agree with check and validate now; process aft
 Actions taken:
 
 1. Overcomplication review dispatched (Opus, read only). Report: `.cg-docs/orchestration/outputs/pipsystem/process-complexity-assessment/20261214T230144Z-opus/handoff.md`.
-2. A1, partial, as approved: `check`, then `validate COL JPN BGD CHN`, both with `--times=m3-step1/stage-times.csv`. BRB left out: it was chosen to test missing prices (deflation, now set aside) and its Confidential status is not confirmed. Log: `kilo_temp/m3-step1/a1-check-validate-20261214T230144Z.log` (share `wbgmsddg001.wb.ad.worldbank.org/povcalnet`, mounted at `/Volumes/povcalnet-2` on this run).
+2. A1, partial, as approved: `check`, then `validate COL JPN BGD CHN`, both with `--times=m3-step1/stage-times.csv`. BRB left out: it was chosen to test missing prices (deflation, now set aside) and its Confidential status is not confirmed. Log: `kilo_temp/m3-step1/a1-check-validate-20261214T230144Z.log` (share `<temp-server>/povcalnet`, mounted at `/Volumes/povcalnet-2` on this run).
    - `check`: exit 0. Packages at the pinned commits (pipdata `5b410d2b65`, pipfun `a5b8ca60d1`, pipaux `aa712fbc13`, pipload `4ef0d90a97`, stamp `df67ba4b5a`, dlw `5315636f9a`, pipster `1a3555647f`; 10-character prefixes as printed). Release `20261207_TEST` registered: TRUE.
    - `validate`: exit 0, 23:02:14 to 23:04:32 UTC. 97 files for BGD, CHN and JPN: 97 valid, 0 invalid, 0 failed. The validation list now has 288 rows: BGD 44, CHN 23, COL 191, JPN 30, all `valid`.
    - Printed but not explained: "There were 50 or more warnings" (not shown), and "Git credentials are missing or invalid in non-interactive mode" three times.

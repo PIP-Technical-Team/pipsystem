@@ -23,7 +23,7 @@
   "before": {},
   "data": [
     {
-      "path": "smb:/w1wbgencifs01.wb.ad.worldbank.org/pip/PIP_ingestion_pipeline_v2/aux_repository",
+      "path": "smb:/<pip-server>/pip/PIP_ingestion_pipeline_v2/aux_repository",
       "level": "Public",
       "cleared": true
     }

@@ -60,7 +60,7 @@ blocked, and the subtask dates are set when the Plan is written.
 - Fact: the 46 data files in those three folders are tracked in Git and the GitHub repository is PUBLIC (`gh repo view --json visibility`); PFW's repository `PIP-Technical-Team/aux_pfw` is PUBLIC too.
 - Plan draft written: step 1 only (test countries, Mac). `cg.py validate`: problems 0, warnings 10, all from open Q1-Q3 and unrecorded dataset levels. Verifiers not run yet.
 
-- Round 1 answers (Andres, 2026-12-14) written into the Plan: test countries COL, JPN (BIN), BGD (HIST 1995, chosen from ALB 1996 / ARG / BGD 1995), CHN (GROUP, urban/rural prices), plus a fifth found by code in S3; Q3 "I don't have one ... investigate", so S3 finds the cases and R5 takes the recommended rule; predictions "no expectation" in his words. Recorded with `cg.py setup --data`: `github.com/PIP-Technical-Team/aux_pfw=Public`, `smb://w1wbgencifs01.wb.ad.worldbank.org/pip/PIP_ingestion_pipeline_v2/aux_repository=Public`. `validate`: problems 0, warnings 4, all from the open part of Q2.
+- Round 1 answers (Andres, 2026-12-14) written into the Plan: test countries COL, JPN (BIN), BGD (HIST 1995, chosen from ALB 1996 / ARG / BGD 1995), CHN (GROUP, urban/rural prices), plus a fifth found by code in S3; Q3 "I don't have one ... investigate", so S3 finds the cases and R5 takes the recommended rule; predictions "no expectation" in his words. Recorded with `cg.py setup --data`: `github.com/PIP-Technical-Team/aux_pfw=Public`, `smb://<pip-server>/pip/PIP_ingestion_pipeline_v2/aux_repository=Public`. `validate`: problems 0, warnings 4, all from the open part of Q2.
 
 - Round 2 (Andres): "Q2: pip_repository=Official Use Only; published PIP means=Public; kilo_temp/m3-step1=Official Use Only; none of COL, JPN, BGD, CHN is Confidential". Recorded with `cg.py setup --data`. Data agreement: survey data anonymized, estimates public; read/open/change by code without other limits (saved to agent memory and Plan Boundaries). Priority: "the processing of the data is more urgent and important" than the estimates; Plan reordered: S1 fifth country, S2 pipdata missing-price fix, S3 status tool, S4 validate+process test countries (C5), then S5-S7 mean comparison. `validate`: problems 0, warnings 0. Plan is about 2,900 words, above the two-page target, mostly cg template text.
 
@@ -185,7 +185,7 @@ blocked, and the subtask dates are set when the Plan is written.
      from `gdm`. Likely related to F16 (three Colombia GROUP files with no
      `gd_type`); not proven.
 7. **Check 3, published means.** Temporary share attached by address
-   with `connect_pip_share("wbgmsddg001.wb.ad.worldbank.org/povcalnet")`
+   with `connect_pip_share("<temp-server>/povcalnet")`
    (`experiments/one-survey/local-root.R`) → mounted; folder
    `kilo_temp/release-run-20261207/`.
    - `compare-published-COL.R` (177 lines, changed 2026-12-11 10:37):

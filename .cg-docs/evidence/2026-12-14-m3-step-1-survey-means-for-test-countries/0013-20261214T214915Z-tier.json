@@ -22,17 +22,17 @@
   "before": {},
   "data": [
     {
-      "path": "smb:/w1wbgencifs01.wb.ad.worldbank.org/pip/PIP_ingestion_pipeline_v2/pip_repository",
+      "path": "smb:/<pip-server>/pip/PIP_ingestion_pipeline_v2/pip_repository",
       "level": "Official Use Only",
       "cleared": true
     },
     {
-      "path": "smb:/w1wbgencifs01.wb.ad.worldbank.org/pip/PIP_ingestion_pipeline_v2/aux_repository",
+      "path": "smb:/<pip-server>/pip/PIP_ingestion_pipeline_v2/aux_repository",
       "level": "Public",
       "cleared": true
     },
     {
-      "path": "smb:/wbgmsddg001.wb.ad.worldbank.org/povcalnet/01.personal/wb384996/temp/kilo_temp/m3-step1",
+      "path": "smb:/<temp-server>/povcalnet/01.personal/wb384996/temp/kilo_temp/m3-step1",
       "level": "Official Use Only",
       "cleared": true
     }

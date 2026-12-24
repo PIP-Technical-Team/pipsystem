@@ -20,7 +20,7 @@ next: User reviews the new setup section; subsequent working-release initializat
 The user approved planning, review, implementation and verification of the
 setup-only slice on existing main. Fixed context: release `20260401`,
 identity `TEST`, main folder
-`//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2`, survey
+`//<pip-server>/pip/PIP_ingestion_pipeline_v2`, survey
 `COL_2010_GEIH_V04_M_V01_A_GMD_GPWG`, PIP ID `COL_2010_GEIH_INC_GPWG`.
 This approval excludes pipeline execution, shared writes and Git mutations.
 

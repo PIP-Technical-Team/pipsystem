@@ -19,7 +19,7 @@ next: Approved follow-up implementation is running; see 20261116T202500Z-impleme
 
 The user selected COL 2010 GEIH as the first real survey. The fixed context
 is release `20260401`, identity `TEST`, main folder
-`//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2`. Synthetic fixtures are for
+`//<pip-server>/pip/PIP_ingestion_pipeline_v2`. Synthetic fixtures are for
 isolated setup/tests, not replacements for real-data development.
 
 Read-only inspection found two matching entries in the stored TEST release
@@ -65,9 +65,9 @@ selection are complete; no fresh survey acceptance is claimed here.
   existing `Assert-OneSurveyTree`. No pipfun/pipdata setup or pipeline
   function was called.
 - Read only inventory metadata, not household data, from:
-  - `//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2/dlw_repository/dlw_inventory/dlw_gmd_inv.qs2/dlw_gmd_inv.qs2`
+  - `//<pip-server>/pip/PIP_ingestion_pipeline_v2/dlw_repository/dlw_inventory/dlw_gmd_inv.qs2/dlw_gmd_inv.qs2`
     (10,582 catalog rows, 11 matching COL 2010 GEIH file entries).
-  - `//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2/pip_repository/pip_inventory/20260401_TEST/pip_release_inventory.qs2/pip_release_inventory.qs2`
+  - `//<pip-server>/pip/PIP_ingestion_pipeline_v2/pip_repository/pip_inventory/20260401_TEST/pip_release_inventory.qs2/pip_release_inventory.qs2`
     (4,148 inventory rows, 2 matching COL 2010 GEIH entries).
 - Both reads succeeded. The release inventory contains these existing pins:
 

@@ -23,7 +23,7 @@ in an E:-only sandbox with real release metadata. Do not initialize the share.
 ## Context
 The user approved this slice and required GitHub release/PPP metadata reads on
 2026-11-16. Fixed: release `20260401`, identity `TEST`, PPP `2021` for all future
-development tests; shared main `//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2`;
+development tests; shared main `//<pip-server>/pip/PIP_ingestion_pipeline_v2`;
 survey `COL_2010_GEIH_V04_M_V01_A_GMD_GPWG`, PIP ID `COL_2010_GEIH_INC_GPWG`.
 Existing main checkout: `E:/PovcalNet/01.personal/wb384996/PIP/pipsystem`.
 No branch/worktree/Git changes. This follows the completed manual-context Plan;

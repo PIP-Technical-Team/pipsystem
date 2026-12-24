@@ -96,7 +96,7 @@ Blockers of the `surveys` stage (pipdata `PROD`
 
 1. **stamp identity is the full address.** `.st_artifact_id()` hashes the
    absolute path (stamp `R/version_store.R:11-24`). The shared inventory was
-   saved from Windows as `\\w1wbgencifs01/pip/...` (its `stmeta` sidecar).
+   saved from Windows as `\\<pip-server>/pip/...` (its `stmeta` sidecar).
    From the Mac, `stamp::st_versions("dlw_gmd_inv.qs2", alias = "dlw_inv")`
    returns 0 rows and `pipload::pip_read()` aborts with "No version files
    found". The same holds for the 10,533 files in `dlw_data`, and for the 25

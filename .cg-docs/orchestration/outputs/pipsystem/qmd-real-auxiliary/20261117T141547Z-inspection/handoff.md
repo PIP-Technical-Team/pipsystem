@@ -47,7 +47,7 @@ schema/count/readiness flags and catalog/version metadata only.
   evidence and obtained permitted Git provenance without bypassing restrictions.
 
 ### Executed shared-store inspection
-Root R = `//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2/aux_repository/aux_data/20260401_TEST`.
+Root R = `//<pip-server>/pip/PIP_ingestion_pipeline_v2/aux_repository/aux_data/20260401_TEST`.
 Read-only directory listings and stmeta JSON: CPI, PPP, PFW, population, GDP and
 PCE exist; main metadata records source branch 20260401_TEST and May 26 creation.
 Dates/source labels do not prove current freshness or consumer compatibility.

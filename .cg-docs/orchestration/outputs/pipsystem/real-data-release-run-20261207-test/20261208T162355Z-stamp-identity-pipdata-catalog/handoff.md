@@ -224,7 +224,7 @@ Not covered by the stamp change:
   rows; stamp uses the most recent row and does not merge the histories. The
   shared catalogs today record one address each (`dlw_inventory` 2
   artifacts, `dlw_data` 10,533, `pip_data/surveys` 4,148, all from
-  `\\w1wbgencifs01/pip/pip_ingestion_pipeline_v2`; `aux_data/20261207_TEST`
+  `\\<pip-server>/pip/pip_ingestion_pipeline_v2`; `aux_data/20261207_TEST`
   25 from `/Volumes/pip-1`), and their `parents_index` tables are empty.
 - A row whose `latest_version_id` points to a version folder that does not
   exist is not matched across addresses.

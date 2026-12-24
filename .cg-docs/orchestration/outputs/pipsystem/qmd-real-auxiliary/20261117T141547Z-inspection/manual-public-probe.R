@@ -19,7 +19,7 @@ for (package in c("stamp", "pipload")) {
 }
 stopifnot("metadata_only" %in% names(formals(pipload::pip_read)))
 expected_aux_root <- paste0(
-  "//w1wbgencifs01/pip/PIP_ingestion_pipeline_v2/",
+  "//<pip-server>/pip/PIP_ingestion_pipeline_v2/",
   "aux_repository/aux_data/20260401_TEST"
 )
 stopifnot(identical(

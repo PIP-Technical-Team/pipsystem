@@ -23,9 +23,9 @@
     "tables": "Public",
     "tools/pipsys": "Public",
     "github.com/PIP-Technical-Team/aux_pfw": "Public",
-    "smb://w1wbgencifs01.wb.ad.worldbank.org/pip/PIP_ingestion_pipeline_v2/aux_repository": "Public",
-    "smb://w1wbgencifs01.wb.ad.worldbank.org/pip/PIP_ingestion_pipeline_v2/pip_repository": "Official Use Only",
+    "/Volumes/pip/PIP_ingestion_pipeline_v2/aux_repository": "Public",
+    "/Volumes/pip/PIP_ingestion_pipeline_v2/pip_repository": "Official Use Only",
     "https://api.worldbank.org/pip": "Public",
-    "smb://wbgmsddg001.wb.ad.worldbank.org/povcalnet/01.personal/wb384996/temp/kilo_temp/m3-step1": "Official Use Only"
+    "/Volumes/povcalnet/01.personal/wb384996/temp/kilo_temp/m3-step1": "Official Use Only"
   }
 }
