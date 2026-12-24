@@ -112,3 +112,7 @@ when a version has both copies of its note they are compared, and `notes_differ`
 After the third check (`87e0e76`) two rules were added: every version folder on the drive ends in the list or in
 `left_out`; and a catalog's lock file marks another store as the catalog does. Two current notes that disagree on
 time or content make the newest version uncertain.
+
+After the seventh check (`a0aa9fe`) the rebuild uses the version ID as evidence: it is the hash of file, content, code
+and time, and every version in the 12 real lists fits it. This replaces the limit "a folder copied by hand counts as a
+real file": such copies are now left out as copies. A field that is lost or cannot be right is named too.
