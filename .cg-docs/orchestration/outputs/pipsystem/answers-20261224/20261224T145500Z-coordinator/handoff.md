@@ -4,7 +4,7 @@ project: pipsystem
 task: answers-20261224
 run: 20261224T145500Z-coordinator
 status: completed
-updated: 2026-12-24T17:26:06Z
+updated: 2026-12-24T22:17:29Z
 owner: main coordinator (Opus), thread "Portable Stamp Record Lookup"
 repo: /Users/acastanedaa/Developer/pip-backend-v2/pipsystem
 branch: plan/m3-widen-to-all-surveys
@@ -156,6 +156,14 @@ Rscript --no-init-file tools/release-run/run-release.R process --modules=ALL --b
 - **Checks:** throwaway libraries on the Mac, `wbpip`, `dlw` and `pipster`: a made-up sign-in that GitHub refuses (401) and
   the normal one both give the right commits. The three files of `tests/release-run` pass. Windows NOT RUN.
 - **To go on there without the push:** the line that installs `dlw` alone, then `install-main.R pipaux pipster pipdata`.
+- **Second try (Andres, 17:11 there):** `dlw` is installed. `pipaux` was not ("non-zero exit status"), cause UNKNOWN: the
+  installer hid the message, went on to `pipster` and `pipdata`, and only `check` stopped. pipdata needs `pipaux`; that it
+  gave no warning suggests that another library there has a `pipaux`, of a version not known. Do not run `validate` before
+  `check` passes.
+- **Fix of the installer (local, not pushed):** after each package it looks whether the asked commit is installed; if not, it
+  installs once more with every message, and stops. Tried on the Mac in throwaway libraries: four packages install; with a
+  made-up `data.validator` that cannot load, it stops at `pipaux` and prints the reason.
+- **Asked of Andres:** one line that loads each package `pipaux` needs and installs `pipaux` with every message.
 - **Path:** `Rscript` comes from one entry, `C:\Program Files\R\R-4.5.2\bin`; whether it is the user's or the computer's
   list is UNKNOWN, because the two lines printed no label.
 
