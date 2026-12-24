@@ -101,6 +101,9 @@ Only Andres can start it: no computer with Windows is linked to T3 Code. The com
 24, "On Windows". Until Andres says that it ended, no session saves to the release from the Mac. Afterwards the
 worldwide `record` must be saved again, so that the Table Maker files enter it: a new run, which needs a new approval.
 On 2026-12-24 `Rscript` on that computer started an incomplete R 4.5.2; the handoff has the lines that use R 4.5.1.
+The first install there stopped at `dlw`, because GitHub refused that computer's sign-in. Andres has lines that go on without
+it. The installer itself is corrected in a commit that is not pushed: **may the coordinator push `pipsystem`?** It blocks
+nothing today; without it, the next install on Windows stops at the same place.
 
 ## Sessions started by the timer
 

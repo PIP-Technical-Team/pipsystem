@@ -4,7 +4,7 @@ project: pipsystem
 task: answers-20261224
 run: 20261224T145500Z-coordinator
 status: completed
-updated: 2026-12-24T16:32:13Z
+updated: 2026-12-24T17:26:06Z
 owner: main coordinator (Opus), thread "Portable Stamp Record Lookup"
 repo: /Users/acastanedaa/Developer/pip-backend-v2/pipsystem
 branch: plan/m3-widen-to-all-surveys
@@ -144,6 +144,20 @@ Rscript --no-init-file tools/release-run/run-release.R process --modules=ALL --b
   UNKNOWN. It works in 18 groups of countries and writes one line with the hour after each.
 - `validate` and `process` may take several hours. If one stops, give the same command again: saved work is not repeated.
 - Good end: "Finished" without failures, or a list of the surveys that failed with their reasons.
+
+### First install on Windows (Andres, 2026-12-24, 12:04 there)
+- `stamp`, `pipfun`, `pipload` and `wbpip` were installed. `dlw` stopped with "HTTP error 403. Resource protected by
+  organization SAML enforcement", so `pipaux`, `pipster` and `pipdata` were not reached, and `check` stopped at `pipaux`.
+- **Cause:** the repositories are public, but the installer sends the computer's GitHub sign-in, and the `worldbank`
+  organization refuses one that it did not approve. The same file downloads without a sign-in (HTTP 200).
+- **Fix (local, not pushed):** `install-main.R` leaves out a refused sign-in for that package and goes on. `auth_token = NULL`
+  is not enough: `remotes` then looks for the stored one again. `check` now names the packages that are not installed, and
+  the last line says "give the same command again" only when the drive was lost.
+- **Checks:** throwaway libraries on the Mac, `wbpip`, `dlw` and `pipster`: a made-up sign-in that GitHub refuses (401) and
+  the normal one both give the right commits. The three files of `tests/release-run` pass. Windows NOT RUN.
+- **To go on there without the push:** the line that installs `dlw` alone, then `install-main.R pipaux pipster pipdata`.
+- **Path:** `Rscript` comes from one entry, `C:\Program Files\R\R-4.5.2\bin`; whether it is the user's or the computer's
+  list is UNKNOWN, because the two lines printed no label.
 
 ## Gaps
 - Nothing of this was run on Windows. The library folder and the start of the stages there are read from the code only.
