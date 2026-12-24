@@ -22,8 +22,8 @@ functionality into `dlw`" (the `fileserver` option of the Stata package `datalib
 - **Session 1**, thread "PIP session 1: imputations, Table Maker, storage". Owns `pipdata`
   and `pipster`. Question 5 in code; the way to the Windows run of question 7; for question
   8 only a timing on made-up files.
-- **Session 2**, thread "PIP session 2: files from the drive in dlw". Owns `dlw`. Read files
-  from the network drive, if this account still can. It may solve question 4.
+- **Session 2** finished locally. Direct drive access works for all 16 surveys.
+  See question 4 and handoff `session-2-dlw-fileserver/20261224T005540Z-coordinator`.
 
 ## Ready, in this order
 
@@ -76,13 +76,21 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
    current branch, and pushes nothing. Blocks nothing, but a loss could not be
    repaired.
 
-4. **16 surveys of PFW cannot be downloaded.** Root cause: Datalibweb says "Not
-   subscribed" (code 674) for this account, on December 7 and again on December 23.
-   Only Andres can ask for the subscriptions: BRA 2024, CAN 2022, CHE 2024, COM
-   2020 and 2024, CRI 2025, ECU 2025, IND 1987, ISR 2022, MDA 2024, MEX 2024, MLT
-   2024, UGA 2023, USA 2024, UZB 2025, ZAF 2022. Then
-   `run-release.R download` for those countries, `validate`, `process`,
-   `estimates`. Blocks only those surveys.
+4. **Approve one drive run for the 16 missing surveys?** The online service
+   refused these downloads (674, “Not subscribed”). The Mac opened all 28
+   exact files on the drive, reading one row each. Eight complete files from
+   five other surveys matched PIP. Only the 16 surveys are blocked.
+   - A (recommended) lets the coordinator push only `dlw` branch
+     `feat/fileserver` at `602de5b`, install that version in the test release
+     library and run download, validation, processing and estimates once for
+     these 16 surveys in test release `20261207`. Use the saved list of 28
+     files and drive access, with no live API calls. Full reads can still
+     fail. The run adds saved versions. The old package and previous results
+     can be restored, but public code may remain visible.
+   - B leaves the test release unchanged while Andres requests subscriptions.
+   The 16 are BRA 2024, CAN 2022, CHE 2024, COM 2020 and 2024, CRI 2025,
+   ECU 2025, IND 1987, ISR 2022, MDA 2024, MEX 2024, MLT 2024, UGA 2023,
+   USA 2024, UZB 2025 and ZAF 2022.
 5. **Imputed welfare: average or pool?** Six surveys (NGA 2010, 2012 and 2015, SSD
    2016, ZMB 2022, ZWE 2019). Root cause: the old pipeline calculates each number
    once per imputation and averages (rules R136, R137, without a mark); the new
