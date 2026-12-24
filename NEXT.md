@@ -28,7 +28,7 @@ functionality into `dlw`" (the `fileserver` option of the Stata package `datalib
 ## Ready, in this order
 
 1. **Finish the repair of a store's damaged list of files.** Stamp `6262855`, branch `feat/rebuild-catalog`,
-   and pipdata `965511c`, both only on this Mac. The tenth fresh Astra is checking `6262855` since 09:41Z of
+   and pipdata `965511c`, both only on this Mac. The tenth fresh Astra is checking `6262855` since 09:39Z of
    December 24, as a helper of the timer's thread. Its answer arrives in that thread by itself: do not start another
    one while it runs. If it says PUSH, push the stamp branch and close handoff
    `rebuild-catalog/20261224T062905Z-coordinator`. If HOLD, reproduce each finding, look for its common cause,
