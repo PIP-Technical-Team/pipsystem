@@ -2,7 +2,9 @@
 
 **Status: RUN** (write PAUSE to stop: a session that finds PAUSE ends at once)
 
-**Running now:** nobody
+**Running now:** the main coordinator, since 2026-12-24T14:55Z, in Andres's thread "Portable Stamp Record
+Lookup". It carries out the answers just below and holds `pipsystem`, `pipdata`, `pipster` and `stamp`. A timer
+session that starts now ends at once.
 
 **Last daily page:** 2026-12-24
 
@@ -10,6 +12,14 @@ The timer's sessions read this file first and update it last. Rules:
 `AGENTS.md`, "Working without Andres". The full task list is
 `DELIVERY_PLAN.md`; this file only points to it. "Andres" is the user;
 "coordinator" is the AI session.
+
+## Andres's answers of December 24
+
+In the thread "Portable Stamp Record Lookup", 2026-12-24T14:51Z, in Andres's words: "go ahead with all your
+recommendations, including the pipsystem push. 1 A and push, 7 A, 8 B, 9 A, 10 A. I also added the
+datalibweb token. Please confirm."
+
+These settle questions 1, 7, 8, 9 and 10. Questions 2, 3, 4, 6, 11 and 12 were not named and stay open.
 
 ## Finished: two sessions Andres asked for on December 23
 
