@@ -9,7 +9,7 @@ suppressMessages(library(data.table))
 make <- function(mode) {
   root <- as.character(fs::path_real(fs::dir_create(file.path(tempdir(), paste0("sweep-", mode)))))
   st_init(root, alias = mode, state_dir = "meta", verbose = FALSE)
-  st_opts(meta_format = mode, versioning = "content", retain_versions = Inf, store_file_hash = TRUE)
+  st_opts(meta_format = if (mode == "moved") "json" else mode, versioning = "content", retain_versions = Inf, store_file_hash = TRUE)
   save <- function(x, file, ...) st_save(x, file, alias = mode, verbose = FALSE, ...)
   a <- save(1L, "a.rds"); a2 <- save(2L, "a.rds"); b <- save("b", "sub/b.rds")
   parents <- list(a2[c("path", "version_id")], b[c("path", "version_id")])
@@ -32,8 +32,13 @@ facts <- function(r) list(v = r$catalog$versions[order(artifact_id, version_id),
 reports <- function(r) lapply(r[c("left_out", "uncertain", "parents_differ", "notes_differ")], function(x) x[])
 field <- '"[A-Za-z_]+" *:'
 total <- c(same = 0L, reported = 0L, stopped = 0L, SILENT = 0L)
-for (mode in c("json", "qs2", "both")) {
+for (mode in c("json", "qs2", "both", "moved")) {
   root <- make(mode)
+  if (mode == "moved") {
+    # The same store at another address: the notes still record the old one.
+    there <- paste0(root, "-there"); fs::file_move(root, there); root <- there
+    st_init(root, alias = "there", state_dir = "meta", verbose = FALSE); mode <- "there"
+  }
   before <- .st_catalog_from_folders(mode)
   paths <- as.character(fs::dir_ls(root, all = TRUE, recurse = TRUE))
   # Every part makes its own store, with other version IDs. Name each version by its place in time,
@@ -54,11 +59,12 @@ for (mode in c("json", "qs2", "both")) {
     if (n) data.table(path = path, how = paste("key", seq_len(n)))
   }))
   jobs <- rbind(jobs, keys)
-  # And one bit at every place of the notes of one old version (JSON) and of its parent list.
-  if (mode == "json") {
+  # And one bit at every place of the JSON note of an old version, and of the note and parent list of a child.
+  if (mode %in% c("json", "there")) {
     old <- paths[grepl("/a.rds/versions/v1/sidecar.json", label(paths), fixed = TRUE)]
     list <- paths[grepl("/child.rds/versions/.*parents.json$", paths)][1L]
-    jobs <- rbind(jobs, rbindlist(lapply(c(old, list), function(path)
+    child <- paths[grepl("/child.rds/versions/.*sidecar.json$", paths)][1L]
+    jobs <- rbind(jobs, rbindlist(lapply(c(old, list, child), function(path)
       data.table(path = path, how = paste("bit", seq_len(file.size(path)))))))
   }
   if (arguments[1L] == 1L) cat("JOBS", mode, nrow(jobs), "\n")

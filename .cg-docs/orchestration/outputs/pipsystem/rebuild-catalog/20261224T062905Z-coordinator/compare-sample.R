@@ -35,12 +35,12 @@ for (a in arguments[-1L]) {
   newest <- function(x) { v <- x$versions[.st_newest_first(x$versions)]; v <- v[!duplicated(artifact_id)]
     setNames(v$version_id, place(x$artifacts$path, root)[match(v$artifact_id, x$artifacts$artifact_id)]) }
   nr <- newest(real); nn <- newest(new); shared <- intersect(names(nr), names(nn))
-  cat(sprintf("STORE %-12s files %d/%d versions %d/%d only_real=%d only_built=%d hash=%d code=%d size=%d time=%d notes=%d newest_differs=%d pointer_differs=%d numbered=%d two_notes_differ=%d both_copies=%d seconds=%.0f\n",
+  cat(sprintf("STORE %-12s files %d/%d versions %d/%d only_real=%d only_built=%d hash=%d code=%d size=%d time=%d notes=%d newest_differs=%d pointer_differs=%d numbered=%d parents_differ=%d two_notes_differ=%d both_copies=%d seconds=%.0f\n",
     a, nrow(real$artifacts), nrow(new$artifacts), nrow(real$versions), nrow(new$versions),
     sum(is.na(m$created_at.n)), sum(is.na(m$created_at.r)), differs("content_hash"), differs("code_hash"),
     differs("size_bytes"), differs("created_at"), differs("sidecar_format"), sum(nr[shared] != nn[shared]),
     sum(real$artifacts$latest_version_id[match(shared, place(real$artifacts$path, root))] != nn[shared]),
     sum(!is.na(new$versions$save_number)),
-    nrow(built$notes_differ), sum(new$versions$sidecar_format == "both"), seconds))
+    nrow(built$parents_differ), nrow(built$notes_differ), sum(new$versions$sidecar_format == "both"), seconds))
   if (nrow(built$left_out)) print(built$left_out[, .N, by = .(reason)])
 }
