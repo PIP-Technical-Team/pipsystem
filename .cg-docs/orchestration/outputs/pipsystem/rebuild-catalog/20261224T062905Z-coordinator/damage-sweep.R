@@ -24,6 +24,11 @@ make <- function(mode) {
   failed$path <- file.path(root, "fail.rds"); failed$root <- TRUE; failed$parents <- list()
   st_record_outcome("fail.rds", "failed", failed, alias = mode, failure = list(class = "deterministic", message = "x"))
   save(5L, "meta/inner.rds")
+  if (mode == "moved") {
+    # A child of a version that was pruned: only the address in its note places that parent.
+    gone <- save(6L, "p.rds"); save(7L, "q.rds", parents = list(gone[c("path", "version_id")])); save(8L, "p.rds")
+    suppressMessages(st_prune_versions("p.rds", 1L, dry_run = FALSE, alias = mode))
+  }
   root
 }
 facts <- function(r) list(v = r$catalog$versions[order(artifact_id, version_id), !"save_number"],
@@ -64,6 +69,7 @@ for (mode in c("json", "qs2", "both", "moved")) {
     old <- paths[grepl("/a.rds/versions/v1/sidecar.json", label(paths), fixed = TRUE)]
     list <- paths[grepl("/child.rds/versions/.*parents.json$", paths)][1L]
     child <- paths[grepl("/child.rds/versions/.*sidecar.json$", paths)][1L]
+    if (mode == "there") child <- c(child, paths[grepl("/q.rds/versions/.*sidecar.json$", paths)][1L])
     jobs <- rbind(jobs, rbindlist(lapply(c(old, list, child), function(path)
       data.table(path = path, how = paste("bit", seq_len(file.size(path)))))))
   }

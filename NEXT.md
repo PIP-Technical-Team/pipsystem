@@ -27,13 +27,13 @@ functionality into `dlw`" (the `fileserver` option of the Stata package `datalib
 
 ## Ready, in this order
 
-1. **Finish the repair of a store's damaged list of files.** Stamp `cba8dbc`, branch `feat/rebuild-catalog`,
-   and pipdata `965511c`, both only on this Mac. The ninth fresh Astra is checking `cba8dbc` since 09:30Z of
+1. **Finish the repair of a store's damaged list of files.** Stamp `6262855`, branch `feat/rebuild-catalog`,
+   and pipdata `965511c`, both only on this Mac. The tenth fresh Astra is checking `6262855` since 09:41Z of
    December 24, as a helper of the timer's thread. Its answer arrives in that thread by itself: do not start another
    one while it runs. If it says PUSH, push the stamp branch and close handoff
    `rebuild-catalog/20261224T062905Z-coordinator`. If HOLD, reproduce each finding, look for its common cause,
    repair it, run `damage-sweep.R`, the suite and the comparison with the real stores, and ask a fresh Astra again
-   (`astra-brief-9.md` is the model). Do not run the repair on a real store: that needs Andres.
+   (`astra-brief-10.md` is the model). Do not run the repair on a real store: that needs Andres.
 2. **stamp takes a hand-copied folder for the original.** When somebody copies `sub/x.rds` to `x.rds` inside a store
    and saves `x.rds`, the save joins the versions of `sub/x.rds`. Cause: `.st_artifact_id_legacy()`. Low priority: checked
    on 2026-12-24, no registered store has a file in a subfolder, so it did not happen and cannot today. Repair in stamp
@@ -170,5 +170,5 @@ Answer in the timer's thread or in any PIP session, for example "1 A, 2 yes".
 | 2026-12-24T05:29Z | M3 task 11, step 6 (the part on this Mac), then stamp numbers its saves | done: the Mac half passed, question 12 is new; stamp `615d88b` pushed to `fix/version-order` after two clean reviews | `version-order/20261224T052900Z-coordinator` |
 | 2026-12-24T06:29Z | Repair pipdata's `rebuild_stamp_catalog.R` | built, reviewed and repaired; two last checks were running when the next session began | `rebuild-catalog/20261224T062905Z-coordinator` |
 | 2026-12-24T07:29Z | The same, going on | Astra said HOLD with 4 real faults; all repaired (`d011c19`, local), suite and 12 real stores clean; the last check could not be started from that session | `rebuild-catalog/20261224T062905Z-coordinator` |
-| 2026-12-24T08:29Z | Last check of the catalog rebuild, then its push | seven checks said HOLD, each with real faults, all repaired (`cba8dbc`, local); ninth check running | `rebuild-catalog/20261224T062905Z-coordinator` |
+| 2026-12-24T08:29Z | Last check of the catalog rebuild, then its push | eight checks (2 to 9) said HOLD, each with real faults, all repaired (`6262855`, local); tenth check running | `rebuild-catalog/20261224T062905Z-coordinator` |
 | 2026-12-24T09:30Z | Ninth check of the catalog rebuild; meanwhile, read-only, the 17 files of `pip_deflated` | running | `rebuild-catalog/20261224T062905Z-coordinator` |
